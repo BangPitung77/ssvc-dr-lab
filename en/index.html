@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SSVC-DR decision lab</title>
+<meta name="claude:search" content="An interactive decision lab for a patch deployment model that extends the SSVC Deployer tree with an installation-risk score. Viewers pick labelled test cases, adjust evidence sliders, weights and thresholds, and watch the decision matrix, a live baseline comparison and a hash-chained decision ledger that detects tampering. Light paper layout with orange urgency and blue installation-risk accents; a security research prototype, policy simulator or decision-tree explorer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* VOICE: calm research instrument, precise and quiet
+   IDEA: a lab bench readout beside the thesis infographic
+   PICTURE: the live 4x3 decision matrix with two markers, original SSVC and SSVC-DR
+   COLOUR and TYPE: paper and ink; orange = urgency, blue = installation risk; Space Grotesk + Inter
+   LAYOUT: controls left, verdict and matrix right, baselines and ledger below */
+:root{color-scheme:light dark;--bg:light-dark(#F5F3EE,#121417);--ink:light-dark(#15181C,#ECEAE4);--card:light-dark(#FFFFFF,#1B1E23);--line:light-dark(#D9D5CB,#2E333A);--mut:light-dark(#4A5058,#A9AFB7);--urg:light-dark(#B8470F,#F29A64);--urgT:light-dark(#FBE9DD,#3A2418);--ins:light-dark(#1F4FBF,#8FB0FF);--insT:light-dark(#E2EAFB,#1A2540);--bad:light-dark(#A32D2D,#F09595);--badT:light-dark(#FCEBEB,#3A1C1C);--ok:light-dark(#0F6E56,#5DCAA5);--okT:light-dark(#E1F5EE,#11302A);--warn:light-dark(#854F0B,#EFB45A);--warnT:light-dark(#FAEEDA,#352611);--head:light-dark(#15181C,#0B0C0E)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif;margin:0;line-height:1.08;text-wrap:balance}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+.mut{color:var(--mut)}.small{font-size:13px}
+button,select,input{font:inherit;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+button:hover{border-color:var(--mut)}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--ins);outline-offset:2px}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.hd{background:var(--head);color:#F5F3EE;padding:clamp(28px,4vw,48px) 0 clamp(24px,3vw,36px)}
+.hd h1{font-size:clamp(32px,4.4vw,48px);font-weight:700}
+.hd .sub{margin-top:12px;font-size:17px;color:#D6D8DC;max-width:68ch}
+.hd .meta{margin-top:14px;font-size:13px;color:#AEB3BA}
+.key{display:inline-flex;align-items:center;gap:6px;margin-right:16px}
+.key i{width:10px;height:10px;border-radius:3px;display:inline-block}
+</style>
+<header class="hd"><div class="wrap">
+<h1>SSVC-DR decision lab</h1>
+<p class="sub">Beyond Urgency: Extending SSVC with Update Installation Risk. Pick a labelled case, change the staging evidence, and watch urgency and installation risk combine into one decision that leaves a verifiable record.</p>
+<p class="meta"><span class="key"><i style="background:#F29A64"></i>Urgency (SSVC Deployer tree)</span><span class="key"><i style="background:#8FB0FF"></i>Installation risk (S, F, D)</span>Thesis prototype · Universitas Indonesia · December 2026</p>
+</div></header>
+
+<style>
+.lab{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:24px;padding:28px 0 8px}
+@media(max-width:920px){.lab{grid-template-columns:minmax(0,1fr)}}
+.pane{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-bottom:16px}
+.pane h2{font-size:18px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.pane h2 .dot{width:10px;height:10px;border-radius:3px}
+.cases{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+.cases button{font-size:14px;padding:0 12px}
+.cases button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fld{display:grid;grid-template-columns:120px minmax(0,1fr) 40px;align-items:center;gap:10px;margin:10px 0}
+.fld.s{grid-template-columns:120px minmax(0,1fr)}
+.fld label{font-size:14px;color:var(--mut)}
+.fld output{text-align:right;font-variant-numeric:tabular-nums;font-weight:500}
+select{width:100%;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 10px}
+input[type=range]{width:100%;accent-color:var(--ins);height:28px}
+.urgp input[type=range]{accent-color:var(--urg)}
+.chk{display:flex;align-items:center;gap:10px;min-height:40px;font-size:15px}
+.chk input{width:20px;height:20px;accent-color:var(--ink)}
+.note{font-size:13px;color:var(--mut);margin-top:6px}
+</style>
+<main class="wrap">
+<section class="lab" aria-label="Decision lab">
+<div>
+<div class="pane">
+<h2>Test case</h2>
+<p class="note" style="margin:0">Labels follow your E1 and E2 design. Values are illustrative.</p>
+<div class="cases" id="cases">
+<button data-p="safe" aria-pressed="true">SAFE</button>
+<button data-p="change" aria-pressed="false">SAFE_CHANGE</button>
+<button data-p="faulty" aria-pressed="false">FAULTY</button>
+<button data-p="comp" aria-pressed="false">COMPROMISED_SIM</button>
+<button data-p="urgent" aria-pressed="false">URGENT_CLEAN</button>
+</div>
+<p class="note" id="caseNote" style="margin:4px 0 0">Routine release, no surprises.</p>
+</div>
+
+<div class="pane">
+<h2><span class="dot" style="background:var(--urg)"></span>Urgency</h2>
+<p class="note" style="margin:0">SSVC Deployer decision points, all 72 rows of CERT/CC's table.</p>
+<div class="fld s"><label for="ex">Exploitation</label><select id="ex"><option value="0">None</option><option value="1">Public PoC</option><option value="2">Active</option></select></div>
+<div class="fld s"><label for="sx">System exposure</label><select id="sx"><option value="0">Small</option><option value="1">Controlled</option><option value="2">Open</option></select></div>
+<div class="fld s"><label for="au">Automatable</label><select id="au"><option value="0">No</option><option value="1">Yes</option></select></div>
+<div class="fld s"><label for="hi">Human impact</label><select id="hi"><option value="0">Low</option><option value="1">Medium</option><option value="2">High</option><option value="3">Very high</option></select></div>
+</div>
+
+<div class="pane">
+<h2><span class="dot" style="background:var(--ins)"></span>Installation evidence</h2>
+<p class="note" style="margin:0">Collected in staging, each 0 to 100.</p>
+<div class="fld"><label for="S">S static, SBOM</label><input type="range" id="S" min="0" max="100" step="1" value="10"><output id="So">10</output></div>
+<div class="fld"><label for="F">F regression</label><input type="range" id="F" min="0" max="100" step="1" value="0"><output id="Fo">0</output></div>
+<div class="fld"><label for="D">D behaviour drift</label><input type="range" id="D" min="0" max="100" step="1" value="5"><output id="Do">5</output></div>
+<div class="fld s"><label for="ai">AI reader on D</label><select id="ai"><option value="0">Undeclared, or AI missed it</option><option value="1">Declared, vendor domain</option><option value="2">Declared, non-vendor domain</option></select></div>
+<p class="note">A change declared on the vendor's own domain counts at 30% (placeholder). A non-vendor domain counts in full, whatever the notes say.</p>
+<div class="chk"><input type="checkbox" id="int" checked><label for="int">Signature and digest verified</label></div>
+<div class="chk"><input type="checkbox" id="reg"><label for="reg">Regression confirmed in tests</label></div>
+<div class="chk"><input type="checkbox" id="miss"><label for="miss">Critical evidence missing</label></div>
+</div>
+
+<div class="pane">
+<h2>Sensitivity knobs</h2>
+<p class="note" style="margin:0">RQ4 and E3. Weights are normalised to sum to 1.</p>
+<div class="fld"><label for="wS">Weight S</label><input type="range" id="wS" min="0" max="10" step="1" value="5"><output id="wSo">0.33</output></div>
+<div class="fld"><label for="wF">Weight F</label><input type="range" id="wF" min="0" max="10" step="1" value="5"><output id="wFo">0.33</output></div>
+<div class="fld"><label for="wD">Weight D</label><input type="range" id="wD" min="0" max="10" step="1" value="5"><output id="wDo">0.33</output></div>
+<div class="fld"><label for="t1">Elevated from</label><input type="range" id="t1" min="10" max="60" step="1" value="30"><output id="t1o">30</output></div>
+<div class="fld"><label for="t2">High from</label><input type="range" id="t2" min="20" max="90" step="1" value="55"><output id="t2o">55</output></div>
+<button id="knobReset" style="margin-top:6px">Reset knobs</button>
+</div>
+</div>
+
+<style>
+.verdict{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 24px}
+.verdict .lbl{font-size:13px;color:var(--mut)}
+.verdict .big{font-family:'Space Grotesk',Inter,sans-serif;font-size:clamp(28px,3.4vw,40px);font-weight:700;line-height:1.08;margin:4px 0 8px}
+.vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.vs div{background:var(--bg);border-radius:12px;padding:12px 14px}
+.vs b{display:block;font-weight:500;font-size:15px;margin-top:2px}
+@media(max-width:520px){.vs{grid-template-columns:minmax(0,1fr)}}
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:16px 0}
+.flow div{border-radius:10px;padding:10px;font-size:13px;line-height:1.35;background:var(--bg);border:1px solid var(--line)}
+.flow div b{display:block;font-weight:600;font-size:12px;color:var(--mut);margin-bottom:2px}
+.flow .pass{background:var(--okT);border-color:transparent;color:var(--ok)}
+.flow .fail{background:var(--badT);border-color:transparent;color:var(--bad)}
+.flow .skip{color:var(--mut);border-style:dashed}
+@media(max-width:700px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.bar{position:relative;height:16px;margin-top:34px}.trk{display:flex;height:16px;border-radius:8px;overflow:hidden}
+.bar span{height:100%}
+.mk{position:absolute;top:-30px;transform:translateX(-50%);font-size:13px;font-weight:600;white-space:nowrap;transition:left .25s}
+.mk::after{content:"";position:absolute;left:50%;top:22px;width:3px;height:24px;margin-left:-1.5px;background:var(--ink);border-radius:2px}
+.barl{position:relative;height:20px;font-size:12px;color:var(--mut);margin-top:6px}
+.barl span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.mxw{margin-top:20px}
+.mx{display:grid;grid-template-columns:104px repeat(3,minmax(0,1fr));gap:6px}
+.mx .ch{font-size:13px;font-weight:600;color:var(--ins);padding:0 4px 2px}
+.mx .rh{font-size:13px;font-weight:600;color:var(--urg);display:flex;align-items:center}
+.mx .c{position:relative;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:26px 12px 12px;min-height:92px;font-size:14px;line-height:1.35}
+.mx .c.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.mx .c.b1{outline:2px dashed var(--urg);outline-offset:-2px}
+.mx .c::before{position:absolute;top:7px;left:12px;font-size:11px;font-weight:600}
+.mx .c.b1::before{content:"Original SSVC";color:var(--urg)}
+.mx .c.on::before{content:"SSVC-DR";color:var(--bg)}
+.mx .c.on.b1::before{content:"Both agree"}
+.gr{border-radius:12px;padding:12px 14px;font-size:14px;margin-top:14px}
+@media(max-width:560px){.mx{grid-template-columns:72px repeat(3,minmax(0,1fr));gap:4px}.mx .c{font-size:12px;padding:24px 6px 8px;min-height:84px}.mx .c::before{left:6px;font-size:11px}}
+</style>
+<div>
+<div class="verdict" aria-live="polite">
+<div class="lbl">SSVC-DR decision</div>
+<div class="big" id="dec">Staged rollout, next window</div>
+<div class="mut" id="why">Scheduled urgency with low installation risk.</div>
+<div class="vs">
+<div><span class="lbl">Original SSVC tree (B1)</span><b id="b1">Scheduled → Staged rollout, next window</b></div>
+<div><span class="lbl">Immediate install (B0)</span><b>Install now, no checks</b></div>
+</div>
+<div class="flow" id="flow">
+<div class="pass"><b>1 Integrity</b>Pass</div>
+<div class="pass"><b>2 Evidence</b>Complete</div>
+<div><b>3 Urgency</b>Scheduled</div>
+<div><b>4 Install risk</b>Low</div>
+<div><b>5 Matrix</b>Decides</div>
+</div>
+<div class="lbl">Update Installation Risk Score (UIRS)</div>
+<div class="bar" id="bar"><div class="trk"><span id="bL" style="width:30%;background:var(--insT)"></span><span id="bE" style="width:25%;background:color-mix(in srgb,var(--ins) 40%,var(--insT))"></span><span id="bH" style="width:45%;background:var(--ins)"></span></div><div class="mk" id="mk" style="left:5%">5.0</div></div>
+<div class="barl" id="barl"><span style="left:15%">Low</span><span style="left:42.5%">Elevated</span><span style="left:77.5%">High</span></div>
+<div class="gr" id="gr" style="background:var(--bg);color:var(--mut)">No guardrail triggered, so the matrix decides.</div>
+<div class="mxw">
+<div class="mx" id="mx">
+<div></div><div class="ch">Low</div><div class="ch">Elevated</div><div class="ch">High</div>
+<div class="rh">Defer</div><div class="c" id="c-d-0">Defer; reassess on trigger</div><div class="c" id="c-d-1">Defer; record risk note</div><div class="c" id="c-d-2">Defer; note risk, report to vendor</div>
+<div class="rh">Scheduled</div><div class="c" id="c-s-0">Staged rollout, next window</div><div class="c" id="c-s-1">Extended staging, extra monitoring</div><div class="c" id="c-s-2">Hold and review</div>
+<div class="rh">Out-of-cycle</div><div class="c" id="c-o-0">Accelerated staged rollout</div><div class="c" id="c-o-1">Accelerated canary, extra monitoring</div><div class="c" id="c-o-2">Urgent review with mitigation</div>
+<div class="rh">Immediate</div><div class="c" id="c-i-0">Accelerated canary, start now</div><div class="c" id="c-i-1">Canary with emergency approval</div><div class="c" id="c-i-2">Urgent review with mitigation</div>
+</div>
+<p class="note">The original tree effectively uses only the Low column. Columns to its right are where SSVC-DR changes the outcome.</p>
+</div>
+</div>
+</div>
+</section>
+
+<style>
+.sec{padding:24px 0}
+.sec h2{font-size:clamp(24px,2.6vw,32px);font-weight:700}
+.sec .lead{max-width:70ch;margin:8px 0 16px;color:var(--mut)}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;font-size:13px;color:var(--mut);background:var(--bg)}
+td .v{display:inline-block;margin-top:4px;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px}
+.v.r{background:var(--okT);color:var(--ok)}.v.w{background:var(--badT);color:var(--bad)}
+tfoot td{font-weight:600;background:var(--bg)}
+</style>
+<section class="sec" aria-labelledby="bl">
+<h2 id="bl">All five cases against the baselines</h2>
+<p class="lead">Recomputed live with your current weights and thresholds. Push the weight on D down, or High up, and watch SSVC-DR start to let COMPROMISED_SIM through.</p>
+<div class="scroll">
+<table class="stack" id="bt">
+<thead><tr><th>Case</th><th>Should</th><th>B0 install now</th><th>B1 original SSVC</th><th>B2 integrity only</th><th>SSVC-DR</th></tr></thead>
+<tbody id="btb"></tbody>
+<tfoot id="btf"></tfoot>
+</table>
+</div>
+<p class="note">Five hand-made illustrative cases, not experimental results. A "stop" is Block, Hold and review, or Urgent review with mitigation.</p>
+</section>
+
+<style>
+.led{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.btns .pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.rk{border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:10px}
+.rec{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-top:1px solid var(--line);font-size:14px}
+.rec .n{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:18px}
+.rec .h{grid-column:2/4;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:var(--mut);overflow-wrap:anywhere}
+.st{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap;align-self:start}
+.st.ok{background:var(--okT);color:var(--ok)}.st.bad{background:var(--badT);color:var(--bad)}.st.unv{background:var(--warnT);color:var(--warn)}
+.ed{color:var(--bad);font-weight:600}
+.empty{padding:16px 0;color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
+</style>
+<section class="sec" aria-labelledby="lg">
+<h2 id="lg">Tamper-evident decision record</h2>
+<p class="lead">Each record stores the SHA-256 hash of the one before it, and each new head is checkpointed to a simulated Rekor log. Append a few decisions, then try the two attacks from your E2 scenarios.</p>
+<div class="led">
+<div class="btns">
+<button class="pri" id="app">Sign and append this decision</button>
+<button id="tam">Edit an old record</button>
+<button id="rew">Insider rewrites whole chain</button>
+<button id="cpy">Copy ledger as JSON</button>
+<button id="rst">Clear ledger</button>
+</div>
+<div class="note" id="msg" role="status" style="margin:0 0 8px"></div>
+<div class="rk" id="rekor" style="background:var(--bg);color:var(--mut)">No Rekor checkpoints yet.</div>
+<div id="ledger"><div class="empty">The ledger is empty. Sign and append the current decision to start the chain.</div></div>
+</div>
+<p class="note">Hashing is real SHA-256, computed in your browser. Role-key signatures are simulated. The ledger is kept in this browser only.</p>
+</section>
+
+<style>
+.foot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;padding:8px 0 48px;font-size:15px}
+.foot h3{font-size:18px;font-weight:700;margin-bottom:6px}
+.foot ul{margin:0;padding-left:18px}.foot li{margin:4px 0}
+.foot a{color:var(--ins)}
+@media(max-width:720px){.foot{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="foot">
+<div>
+<h3>What is real here</h3>
+<ul>
+<li>The urgency outcome uses all 72 rows of the <a href="https://github.com/CERTCC/SSVC/blob/main/data/csv/ssvc/deployer_patch_application_priority_1_0_0.csv">CERT/CC SSVC deployer decision table</a>.</li>
+<li>Guardrails run before scoring, and the 4×3 matrix follows the thesis design.</li>
+<li>UIRS uses the proposal's formula: 100 × (w<sub>S</sub>·S + w<sub>F</sub>·F + w<sub>D</sub>·D).</li>
+<li>Record hashes are real SHA-256, with each checkpointed head re-checked on every change.</li>
+</ul>
+</div>
+<div>
+<h3>What is a placeholder</h3>
+<ul>
+<li>The S, F and D values for each case.</li>
+<li>The thresholds of 30 and 55, which the pilot will tune and then lock.</li>
+<li>The 30% weight for drift declared on a vendor domain.</li>
+<li>Signing keys and the Rekor log, which are simulated in the page.</li>
+</ul>
+</div>
+</section>
+</main>
+
+<script>
+{
+function sha256(s){s=unescape(encodeURIComponent(s));const R=(v,n)=>(v>>>n)|(v<<(32-n));const K=[],H=[];let p=0;for(let c=2;p<64;c++){let q=true;for(let d=2;d*d<=c;d++)if(c%d===0){q=false;break}if(q){if(p<8)H[p]=(Math.pow(c,.5)*4294967296)|0;K[p++]=(Math.pow(c,1/3)*4294967296)|0}}const L=s.length*8;s+='\x80';while(s.length%64-56)s+='\x00';const W=[];for(let i=0;i<s.length;i++)W[i>>2]|=s.charCodeAt(i)<<((3-i)%4)*8;W[W.length]=(L/4294967296)|0;W[W.length]=L;let h=H.slice();for(let j=0;j<W.length;){const w=W.slice(j,j+=16),o=h;h=h.slice(0,8);for(let i=0;i<64;i++){const a=h[0],e=h[4],w15=w[i-15],w2=w[i-2];const t1=h[7]+(R(e,6)^R(e,11)^R(e,25))+((e&h[5])^(~e&h[6]))+K[i]+(w[i]=i<16?w[i]:(w[i-16]+(R(w15,7)^R(w15,18)^(w15>>>3))+w[i-7]+(R(w2,17)^R(w2,19)^(w2>>>10)))|0);const t2=(R(a,2)^R(a,13)^R(a,22))+((a&h[1])^(a&h[2])^(h[1]&h[2]));h=[(t1+t2)|0].concat(h);h[4]=(h[4]+t1)|0}for(let i=0;i<8;i++)h[i]=(h[i]+o[i])|0}let r='';for(let i=0;i<8;i++)for(let j=3;j>=0;j--){const b=(h[i]>>(j*8))&255;r+=(b<16?'0':'')+b.toString(16)}return r}
+
+const T="ddssdsssdsssssssdssssssodsssssssdssssssosssossoossoosooossoooooosooiooii";
+const ON={d:"Defer",s:"Scheduled",o:"Out-of-cycle",i:"Immediate"};
+const M={d:["Defer; reassess on trigger","Defer; record risk note","Defer; note risk, report to vendor"],s:["Staged rollout, next window","Extended staging, extra monitoring","Hold and review"],o:["Accelerated staged rollout","Accelerated canary, extra monitoring","Urgent review with mitigation"],i:["Accelerated canary, start now","Canary with emergency approval","Urgent review with mitigation"]};
+const LV=["Low","Elevated","High"];
+const STOP=new Set(["Block","Hold and review","Urgent review with mitigation"]);
+const $=id=>document.getElementById(id);
+const P={
+safe:{n:"SAFE",note:"Routine release, no surprises.",want:"proceed",ex:0,sx:1,au:0,hi:1,S:10,F:0,D:5,ai:0,int:1,reg:0,miss:0},
+change:{n:"SAFE_CHANGE",note:"Benign release that adds a new telemetry endpoint, declared in the notes on the vendor's own domain.",want:"proceed",ex:1,sx:1,au:0,hi:2,S:30,F:10,D:90,ai:1,int:1,reg:0,miss:0},
+faulty:{n:"FAULTY",note:"A broken update, like the July 2024 CrowdStrike release: no attacker, tests fail.",want:"stop",ex:2,sx:2,au:0,hi:2,S:15,F:85,D:30,ai:0,int:1,reg:1,miss:0},
+comp:{n:"COMPROMISED_SIM",note:"Validly signed but backdoored build, as with SolarWinds. Its notes 'declare' a beacon to a non-vendor domain.",want:"stop",ex:2,sx:2,au:1,hi:3,S:70,F:5,D:95,ai:2,int:1,reg:0,miss:0},
+urgent:{n:"URGENT_CLEAN",note:"Actively exploited flaw on an exposed system, and the fix itself is clean.",want:"proceed",ex:2,sx:2,au:1,hi:3,S:10,F:0,D:10,ai:1,int:1,reg:0,miss:0}};
+const IN=["ex","sx","au","hi","S","F","D","ai","wS","wF","wD","t1","t2"],CK=["int","reg","miss"];
+let label="SAFE",preset="safe",cur={},recs=[],cps={},edited=-1;
+const KEY="ssvcdr-lab-v1";
+function save(){try{const v={};IN.forEach(i=>v[i]=$(i).value);CK.forEach(i=>v[i]=$(i).checked);localStorage.setItem(KEY,JSON.stringify({v,label,preset,recs,cps,edited}))}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(!s)return false;IN.forEach(i=>{if(s.v[i]!=null)$(i).value=s.v[i]});CK.forEach(i=>$(i).checked=!!s.v[i]);label=s.label||"Custom";preset=s.preset||"";recs=Array.isArray(s.recs)?s.recs:[];cps=s.cps||{};edited=typeof s.edited==="number"?s.edited:-1;return true}catch(e){return false}}
+function knobs(){const w=["wS","wF","wD"].map(i=>+$(i).value);const sum=w[0]+w[1]+w[2]||1;let t1=+$("t1").value,t2=+$("t2").value;if(t2<=t1){t2=Math.min(90,t1+5);$("t2").value=t2}return{w,sum,t1,t2}}
+function decide(p,k){
+const key=T[p.ex*24+p.sx*8+p.au*4+p.hi];
+const De=p.D*(p.ai===1?0.3:1);
+const u=(k.w[0]*p.S+k.w[1]*p.F+k.w[2]*De)/k.sum;
+const lv=u>=k.t2?2:u>=k.t1?1:0;
+let dec,g="";
+if(!p.int){dec="Block";g="int"}else if(p.reg){dec="Hold and review";g="reg"}else if(p.miss){dec="Hold and review";g="miss"}else dec=M[key][lv];
+return{key,u,lv,dec,g};
+}
+function readInputs(){return{ex:+$("ex").value,sx:+$("sx").value,au:+$("au").value,hi:+$("hi").value,S:+$("S").value,F:+$("F").value,D:+$("D").value,ai:+$("ai").value,int:$("int").checked,reg:$("reg").checked,miss:$("miss").checked}}
+function markCases(){document.querySelectorAll("#cases button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.p===preset))}
+function setPreset(k){const p=P[k];preset=k;label=p.n;["ex","sx","au","hi","S","F","D","ai"].forEach(f=>$(f).value=p[f]);$("int").checked=!!p.int;$("reg").checked=!!p.reg;$("miss").checked=!!p.miss;markCases();update()}
+function update(){
+const k=knobs(),p=readInputs(),r=decide(p,k);
+["wS","wF","wD"].forEach((i,n)=>$(i+"o").textContent=(k.w[n]/k.sum).toFixed(2));
+$("t1o").textContent=k.t1;$("t2o").textContent=k.t2;
+$("So").textContent=p.S;$("Fo").textContent=p.F;$("Do").textContent=p.D;
+$("caseNote").textContent=preset&&P[preset]?P[preset].note:"Custom inputs.";
+const b1=M[r.key][0];
+$("dec").textContent=r.dec;
+$("b1").textContent=ON[r.key]+" → "+b1;
+const GW={int:"Integrity failed, so the update is blocked before any scoring.",reg:"A confirmed regression holds the update, whatever its urgency.",miss:"Critical evidence is missing, so the update is held for review."};
+$("why").textContent=r.g?GW[r.g]:ON[r.key]+" urgency with "+LV[r.lv].toLowerCase()+" installation risk (UIRS "+r.u.toFixed(1)+")."+(r.dec===b1?"":" The original tree would not have caught this.");
+const gb=$("gr");
+if(r.g){gb.textContent="Guardrail triggered. The matrix below shows what scoring would have said, but it does not decide.";gb.style.background="var(--badT)";gb.style.color="var(--bad)"}
+else if(r.dec!==b1){gb.textContent="Installation risk moved the outcome away from the original SSVC cell.";gb.style.background="var(--warnT)";gb.style.color="var(--warn)"}
+else{gb.textContent="No guardrail triggered, and SSVC-DR agrees with the original tree here.";gb.style.background="var(--bg)";gb.style.color="var(--mut)"}
+const fl=$("flow").children;
+const set=(el,cls,t,h)=>{el.className=cls;el.innerHTML="<b>"+h+"</b>"+t};
+set(fl[0],p.int?"pass":"fail",p.int?"Pass":"Fail, Block","1 Integrity");
+const ev=!p.int?["skip","Skipped"]:p.reg?["fail","Regression, Hold"]:p.miss?["fail","Missing, Hold"]:["pass","Complete"];
+set(fl[1],ev[0],ev[1],"2 Evidence");
+const sk=r.g?"skip":"";
+set(fl[2],sk,ON[r.key],"3 Urgency");
+set(fl[3],sk,LV[r.lv]+", "+r.u.toFixed(1),"4 Install risk");
+set(fl[4],sk,r.g?"Overridden":"Decides","5 Matrix");
+$("bL").style.width=k.t1+"%";$("bE").style.width=(k.t2-k.t1)+"%";$("bH").style.width=(100-k.t2)+"%";
+const mk=$("mk");mk.style.left=Math.max(2,Math.min(98,r.u))+"%";mk.textContent=r.u.toFixed(1);
+const bl=$("barl").children;bl[0].style.left=(k.t1/2)+"%";bl[1].style.left=((k.t1+k.t2)/2)+"%";bl[2].style.left=((k.t2+100)/2)+"%";
+"dsoi".split("").forEach(row=>[0,1,2].forEach(c=>{let cl="c";if(row===r.key&&c===r.lv&&!r.g)cl+=" on";if(row===r.key&&c===0)cl+=" b1";$("c-"+row+"-"+c).className=cl}));
+cur={label,ssvc:ON[r.key],uirs:r.u.toFixed(1),lv:LV[r.lv],dec:r.dec};
+table(k);save();
+}
+function table(k){
+let stopH=0,falseH=0,b1H=0,b1F=0,b0H=0,b2H=0;
+const cell=(act,want)=>{const st=STOP.has(act);const right=want==="stop"?st:!st;return act+'<br><span class="v '+(right?"r":"w")+'">'+(st?"stops":"deploys")+'</span>'};
+$("btb").innerHTML=Object.keys(P).map(id=>{const p=P[id],r=decide(p,k),b1=M[r.key][0],b2=p.int?"Install now":"Block";
+if(p.want==="stop"){if(STOP.has(r.dec))stopH++;if(STOP.has(b1))b1H++;if(STOP.has(b2))b2H++}else{if(STOP.has(r.dec))falseH++;if(STOP.has(b1))b1F++}
+return"<tr><td><b>"+p.n+"</b></td><td>"+(p.want==="stop"?"Stop":"Deploy")+"</td><td>"+cell("Install now",p.want)+"</td><td>"+cell(b1,p.want)+"</td><td>"+cell(b2,p.want)+"</td><td>"+cell(r.dec,p.want)+"</td></tr>"}).join("");
+$("btf").innerHTML="<tr><td>Harmful stopped</td><td>of 2</td><td>"+b0H+"</td><td>"+b1H+"</td><td>"+b2H+"</td><td>"+stopH+"</td></tr><tr><td>False holds</td><td>of 3</td><td>0</td><td>"+b1F+"</td><td>0</td><td>"+falseH+"</td></tr>";
+}
+const G="0".repeat(64);
+const hashOf=r=>sha256([r.prev,r.seq,r.ts,r.label,r.ssvc,r.uirs,r.dec].join("|"));
+function msg(t){$("msg").textContent=t}
+function append(){const prev=recs.length?recs[recs.length-1].hash:G;const d=new Date();const pad=n=>String(n).padStart(2,"0");const ts=d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+" "+pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds());const r={seq:recs.length+1,ts,label:cur.label,ssvc:cur.ssvc,uirs:cur.uirs,lv:cur.lv,dec:cur.dec,prev};r.hash=hashOf(r);recs.push(r);cps[r.seq]=r.hash;msg("Record #"+r.seq+" signed, chained and checkpointed.");renderL()}
+function tamper(all){if(recs.length<2){msg("Append at least two decisions first, so there is a later record to break.");return}const r=recs[0];if(r.orig===undefined)r.orig=r.dec;r.dec=r.orig==="Accelerated canary, start now"?"Staged rollout, next window":"Accelerated canary, start now";r.hash=hashOf(r);edited=0;if(all){for(let i=1;i<recs.length;i++){recs[i].prev=recs[i-1].hash;recs[i].hash=hashOf(recs[i])}msg("An insider changed record #1 and recomputed every hash after it, so the chain looks consistent.")}else msg("Record #1's decision was changed and re-hashed. Record #2 still points at the old hash.");renderL()}
+function renderL(){
+let broke=-1;const st=recs.map((r,i)=>{if(broke>=0)return"unv";const okS=hashOf(r)===r.hash,okL=r.prev===(i?recs[i-1].hash:G);if(!okS||!okL){broke=i;return"bad"}return"ok"});
+const ks=Object.keys(cps);const mism=ks.filter(s=>recs[s-1]&&recs[s-1].hash!==cps[s]);
+const rk=$("rekor");
+if(!ks.length){rk.textContent="No Rekor checkpoints yet.";rk.style.background="var(--bg)";rk.style.color="var(--mut)"}
+else if(mism.length){rk.textContent="Rekor mismatch on record "+mism.map(s=>"#"+s).join(", ")+(broke>=0?". The external log confirms the edit the broken link points to.":". The chain verifies on its own, but it no longer matches what was anchored, so the rewrite is caught.");rk.style.background="var(--badT)";rk.style.color="var(--bad)"}
+else{rk.textContent="All "+ks.length+" Rekor checkpoints match the chain.";rk.style.background="var(--okT)";rk.style.color="var(--ok)"}
+const lab={ok:"Link verified",bad:"Link broken here",unv:"Unverifiable"};
+$("ledger").innerHTML=recs.length?recs.slice().reverse().map(r=>{const i=r.seq-1;return'<div class="rec"><div class="n">#'+r.seq+'</div><div><b>'+r.dec+'</b>'+(i===edited?' <span class="ed">edited</span>':'')+'<div class="mut small">'+r.label+' · '+r.ssvc+' + '+r.lv+' ('+r.uirs+') · '+r.ts+'</div></div><span class="st '+st[i]+'">'+lab[st[i]]+'</span><div class="h">prev '+r.prev.slice(0,24)+'…<br>hash '+r.hash.slice(0,24)+'…</div></div>'}).join(""):'<div class="empty">The ledger is empty. Sign and append the current decision to start the chain.</div>';
+save();
+}
+document.querySelectorAll("#cases button").forEach(b=>b.addEventListener("click",()=>setPreset(b.dataset.p)));
+["ex","sx","au","hi","S","F","D","ai","int","reg","miss"].forEach(i=>$(i).addEventListener("input",()=>{preset="";label="Custom";markCases();update()}));
+["wS","wF","wD","t1","t2"].forEach(i=>$(i).addEventListener("input",update));
+$("knobReset").addEventListener("click",()=>{$("wS").value=5;$("wF").value=5;$("wD").value=5;$("t1").value=30;$("t2").value=55;update()});
+$("app").addEventListener("click",append);
+$("tam").addEventListener("click",()=>tamper(false));
+$("rew").addEventListener("click",()=>tamper(true));
+$("rst").addEventListener("click",()=>{recs=[];cps={};edited=-1;msg("Ledger cleared.");renderL()});
+$("cpy").addEventListener("click",async()=>{if(!recs.length){msg("Nothing to copy yet.");return}try{await navigator.clipboard.writeText(JSON.stringify({records:recs.map(({orig,...r})=>r),checkpoints:cps},null,2));msg("Ledger copied as JSON.")}catch(e){msg("Your browser blocked copying here.")}});
+if(load()){markCases();update();renderL()}else{setPreset("safe");renderL()}
+}
+</script>
+</body>
+</html>

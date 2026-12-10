@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab keputusan SSVC-DR</title>
+<meta name="claude:search" content="Lab keputusan interaktif untuk model deployment patch yang memperluas pohon SSVC Deployer dengan skor risiko pemasangan update. Pengguna memilih kasus uji berlabel, menggeser bukti, bobot, dan threshold, lalu melihat matriks keputusan, perbandingan baseline secara langsung, dan ledger keputusan berantai hash yang mendeteksi perubahan. Tata letak terang dengan aksen oranye untuk urgensi dan biru untuk risiko pemasangan; prototipe riset keamanan, simulator kebijakan, atau penjelajah pohon keputusan.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* VOICE: calm research instrument, precise and quiet
+   IDEA: a lab bench readout beside the thesis infographic
+   PICTURE: the live 4x3 decision matrix with two markers, original SSVC and SSVC-DR
+   COLOUR and TYPE: paper and ink; orange = urgency, blue = installation risk; Space Grotesk + Inter
+   LAYOUT: controls left, verdict and matrix right, baselines and ledger below */
+:root{color-scheme:light dark;--bg:light-dark(#F5F3EE,#121417);--ink:light-dark(#15181C,#ECEAE4);--card:light-dark(#FFFFFF,#1B1E23);--line:light-dark(#D9D5CB,#2E333A);--mut:light-dark(#4A5058,#A9AFB7);--urg:light-dark(#B8470F,#F29A64);--urgT:light-dark(#FBE9DD,#3A2418);--ins:light-dark(#1F4FBF,#8FB0FF);--insT:light-dark(#E2EAFB,#1A2540);--bad:light-dark(#A32D2D,#F09595);--badT:light-dark(#FCEBEB,#3A1C1C);--ok:light-dark(#0F6E56,#5DCAA5);--okT:light-dark(#E1F5EE,#11302A);--warn:light-dark(#854F0B,#EFB45A);--warnT:light-dark(#FAEEDA,#352611);--head:light-dark(#15181C,#0B0C0E)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif;margin:0;line-height:1.08;text-wrap:balance}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+.mut{color:var(--mut)}.small{font-size:13px}
+button,select,input{font:inherit;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+button:hover{border-color:var(--mut)}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--ins);outline-offset:2px}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.hd{background:var(--head);color:#F5F3EE;padding:clamp(28px,4vw,48px) 0 clamp(24px,3vw,36px)}
+.hd h1{font-size:clamp(32px,4.4vw,48px);font-weight:700}
+.hd .sub{margin-top:12px;font-size:17px;color:#D6D8DC;max-width:68ch}
+.hd .meta{margin-top:14px;font-size:13px;color:#AEB3BA}
+.key{display:inline-flex;align-items:center;gap:6px;margin-right:16px}
+.key i{width:10px;height:10px;border-radius:3px;display:inline-block}
+</style>
+<header class="hd"><div class="wrap">
+<h1>Lab keputusan SSVC-DR</h1>
+<p class="sub">Beyond Urgency: Extending SSVC with Update Installation Risk. Pilih kasus berlabel, ubah bukti dari staging, lalu lihat bagaimana urgensi dan risiko pemasangan digabung menjadi satu keputusan yang meninggalkan catatan yang dapat diverifikasi.</p>
+<p class="meta"><span class="key"><i style="background:#F29A64"></i>Urgensi (pohon SSVC Deployer)</span><span class="key"><i style="background:#8FB0FF"></i>Risiko pemasangan (S, F, D)</span>Prototipe tesis · Universitas Indonesia · Desember 2026</p>
+</div></header>
+
+<style>
+.lab{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:24px;padding:28px 0 8px}
+@media(max-width:920px){.lab{grid-template-columns:minmax(0,1fr)}}
+.pane{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-bottom:16px}
+.pane h2{font-size:18px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.pane h2 .dot{width:10px;height:10px;border-radius:3px}
+.cases{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+.cases button{font-size:14px;padding:0 12px}
+.cases button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fld{display:grid;grid-template-columns:124px minmax(0,1fr) 44px;align-items:center;gap:10px;margin:10px 0}
+.fld.s{grid-template-columns:124px minmax(0,1fr)}
+.fld label{font-size:14px;color:var(--mut)}
+.fld output{text-align:right;font-variant-numeric:tabular-nums;font-weight:500}
+select{width:100%;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 10px}
+input[type=range]{width:100%;accent-color:var(--ins);height:28px}
+.chk{display:flex;align-items:center;gap:10px;min-height:40px;font-size:15px}
+.chk input{width:20px;height:20px;accent-color:var(--ink)}
+.note{font-size:13px;color:var(--mut);margin-top:6px}
+</style>
+<main class="wrap">
+<section class="lab" aria-label="Lab keputusan">
+<div>
+<div class="pane">
+<h2>Kasus uji</h2>
+<p class="note" style="margin:0">Label mengikuti desain E1 dan E2. Nilainya ilustratif.</p>
+<div class="cases" id="cases">
+<button data-p="safe" aria-pressed="true">SAFE</button>
+<button data-p="change" aria-pressed="false">SAFE_CHANGE</button>
+<button data-p="faulty" aria-pressed="false">FAULTY</button>
+<button data-p="comp" aria-pressed="false">COMPROMISED_SIM</button>
+<button data-p="urgent" aria-pressed="false">URGENT_CLEAN</button>
+</div>
+<p class="note" id="caseNote" style="margin:4px 0 0">Rilis rutin, tanpa kejutan.</p>
+</div>
+
+<div class="pane">
+<h2><span class="dot" style="background:var(--urg)"></span>Urgensi</h2>
+<p class="note" style="margin:0">Titik keputusan SSVC Deployer (Exploitation, System Exposure, Automatable, Human Impact), memakai ke-72 baris tabel CERT/CC.</p>
+<div class="fld s"><label for="ex">Eksploitasi</label><select id="ex"><option value="0">Tidak ada</option><option value="1">PoC publik</option><option value="2">Aktif</option></select></div>
+<div class="fld s"><label for="sx">Paparan sistem</label><select id="sx"><option value="0">Kecil</option><option value="1">Terkendali</option><option value="2">Terbuka</option></select></div>
+<div class="fld s"><label for="au">Dapat diotomasi</label><select id="au"><option value="0">Tidak</option><option value="1">Ya</option></select></div>
+<div class="fld s"><label for="hi">Dampak manusia</label><select id="hi"><option value="0">Rendah</option><option value="1">Sedang</option><option value="2">Tinggi</option><option value="3">Sangat tinggi</option></select></div>
+</div>
+
+<div class="pane">
+<h2><span class="dot" style="background:var(--ins)"></span>Bukti pemasangan</h2>
+<p class="note" style="margin:0">Dikumpulkan di staging, masing-masing 0 sampai 100.</p>
+<div class="fld"><label for="S">S statis, SBOM</label><input type="range" id="S" min="0" max="100" step="1" value="10"><output id="So">10</output></div>
+<div class="fld"><label for="F">F regresi</label><input type="range" id="F" min="0" max="100" step="1" value="0"><output id="Fo">0</output></div>
+<div class="fld"><label for="D">D drift perilaku</label><input type="range" id="D" min="0" max="100" step="1" value="5"><output id="Do">5</output></div>
+<div class="fld s"><label for="ai">Pembaca AI atas D</label><select id="ai"><option value="0">Tidak dideklarasikan, atau terlewat AI</option><option value="1">Dideklarasikan, domain vendor</option><option value="2">Dideklarasikan, domain non-vendor</option></select></div>
+<p class="note">Perubahan yang dideklarasikan pada domain milik vendor dihitung 30% (placeholder). Domain non-vendor dihitung penuh, apa pun isi release notes.</p>
+<div class="chk"><input type="checkbox" id="int" checked><label for="int">Tanda tangan dan digest terverifikasi</label></div>
+<div class="chk"><input type="checkbox" id="reg"><label for="reg">Regresi terkonfirmasi dalam uji</label></div>
+<div class="chk"><input type="checkbox" id="miss"><label for="miss">Bukti kritis tidak tersedia</label></div>
+</div>
+
+<div class="pane">
+<h2>Kenop sensitivitas</h2>
+<p class="note" style="margin:0">RQ4 dan E3. Bobot dinormalisasi agar berjumlah 1.</p>
+<div class="fld"><label for="wS">Bobot S</label><input type="range" id="wS" min="0" max="10" step="1" value="5"><output id="wSo">0,33</output></div>
+<div class="fld"><label for="wF">Bobot F</label><input type="range" id="wF" min="0" max="10" step="1" value="5"><output id="wFo">0,33</output></div>
+<div class="fld"><label for="wD">Bobot D</label><input type="range" id="wD" min="0" max="10" step="1" value="5"><output id="wDo">0,33</output></div>
+<div class="fld"><label for="t1">Meningkat mulai</label><input type="range" id="t1" min="10" max="60" step="1" value="30"><output id="t1o">30</output></div>
+<div class="fld"><label for="t2">Tinggi mulai</label><input type="range" id="t2" min="20" max="90" step="1" value="55"><output id="t2o">55</output></div>
+<button id="knobReset" style="margin-top:6px">Atur ulang kenop</button>
+</div>
+</div>
+
+<style>
+.verdict{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 24px}
+.verdict .lbl{font-size:13px;color:var(--mut)}
+.verdict .big{font-family:'Space Grotesk',Inter,sans-serif;font-size:clamp(28px,3.4vw,40px);font-weight:700;line-height:1.08;margin:4px 0 8px}
+.vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.vs div{background:var(--bg);border-radius:12px;padding:12px 14px}
+.vs b{display:block;font-weight:500;font-size:15px;margin-top:2px}
+@media(max-width:520px){.vs{grid-template-columns:minmax(0,1fr)}}
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:16px 0}
+.flow div{border-radius:10px;padding:10px;font-size:13px;line-height:1.35;background:var(--bg);border:1px solid var(--line)}
+.flow div b{display:block;font-weight:600;font-size:12px;color:var(--mut);margin-bottom:2px}
+.flow .pass{background:var(--okT);border-color:transparent;color:var(--ok)}
+.flow .fail{background:var(--badT);border-color:transparent;color:var(--bad)}
+.flow .skip{color:var(--mut);border-style:dashed}
+@media(max-width:700px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.bar{position:relative;height:16px;margin-top:34px}.trk{display:flex;height:16px;border-radius:8px;overflow:hidden}
+.bar span{height:100%}
+.mk{position:absolute;top:-30px;transform:translateX(-50%);font-size:13px;font-weight:600;white-space:nowrap;transition:left .25s}
+.mk::after{content:"";position:absolute;left:50%;top:22px;width:3px;height:24px;margin-left:-1.5px;background:var(--ink);border-radius:2px}
+.barl{position:relative;height:20px;font-size:12px;color:var(--mut);margin-top:6px}
+.barl span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.mxw{margin-top:20px}
+.mx{display:grid;grid-template-columns:104px repeat(3,minmax(0,1fr));gap:6px}
+.mx .ch{font-size:13px;font-weight:600;color:var(--ins);padding:0 4px 2px}
+.mx .rh{font-size:13px;font-weight:600;color:var(--urg);display:flex;align-items:center}
+.mx .c{position:relative;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:26px 12px 12px;min-height:92px;font-size:14px;line-height:1.35}
+.mx .c.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.mx .c.b1{outline:2px dashed var(--urg);outline-offset:-2px}
+.mx .c::before{position:absolute;top:7px;left:12px;font-size:11px;font-weight:600}
+.mx .c.b1::before{content:"SSVC asli";color:var(--urg)}
+.mx .c.on::before{content:"SSVC-DR";color:var(--bg)}
+.mx .c.on.b1::before{content:"Keduanya sama"}
+.gr{border-radius:12px;padding:12px 14px;font-size:14px;margin-top:14px}
+@media(max-width:560px){.mx{grid-template-columns:72px repeat(3,minmax(0,1fr));gap:4px}.mx .c{font-size:12px;padding:24px 6px 8px;min-height:84px}.mx .c::before{left:6px;font-size:11px}}
+</style>
+<div>
+<div class="verdict" aria-live="polite">
+<div class="lbl">Keputusan SSVC-DR</div>
+<div class="big" id="dec">Staged rollout, jendela berikutnya</div>
+<div class="mut" id="why">Urgensi Scheduled dengan risiko pemasangan rendah.</div>
+<div class="vs">
+<div><span class="lbl">Pohon SSVC asli (B1)</span><b id="b1">Scheduled → Staged rollout, jendela berikutnya</b></div>
+<div><span class="lbl">Pasang langsung (B0)</span><b>Pasang langsung, tanpa pemeriksaan</b></div>
+</div>
+<div class="flow" id="flow">
+<div class="pass"><b>1 Integritas</b>Lolos</div>
+<div class="pass"><b>2 Bukti</b>Lengkap</div>
+<div><b>3 Urgensi</b>Scheduled</div>
+<div><b>4 Risiko pasang</b>Rendah</div>
+<div><b>5 Matriks</b>Menentukan</div>
+</div>
+<div class="lbl">Update Installation Risk Score (UIRS)</div>
+<div class="bar" id="bar"><div class="trk"><span id="bL" style="width:30%;background:var(--insT)"></span><span id="bE" style="width:25%;background:color-mix(in srgb,var(--ins) 40%,var(--insT))"></span><span id="bH" style="width:45%;background:var(--ins)"></span></div><div class="mk" id="mk" style="left:5%">5,0</div></div>
+<div class="barl" id="barl"><span style="left:15%">Rendah</span><span style="left:42.5%">Meningkat</span><span style="left:77.5%">Tinggi</span></div>
+<div class="gr" id="gr" style="background:var(--bg);color:var(--mut)">Tidak ada guardrail terpicu, jadi matriks yang menentukan.</div>
+<div class="mxw">
+<div class="mx" id="mx">
+<div></div><div class="ch">Rendah</div><div class="ch">Meningkat</div><div class="ch">Tinggi</div>
+<div class="rh">Defer</div><div class="c" id="c-d-0">Tunda; nilai ulang saat ada pemicu</div><div class="c" id="c-d-1">Tunda; catat risiko</div><div class="c" id="c-d-2">Tunda; catat risiko, laporkan ke vendor</div>
+<div class="rh">Scheduled</div><div class="c" id="c-s-0">Staged rollout, jendela berikutnya</div><div class="c" id="c-s-1">Staging diperpanjang, pemantauan tambahan</div><div class="c" id="c-s-2">Hold dan review</div>
+<div class="rh">Out-of-cycle</div><div class="c" id="c-o-0">Staged rollout dipercepat</div><div class="c" id="c-o-1">Canary dipercepat, pemantauan tambahan</div><div class="c" id="c-o-2">Review mendesak dan mitigasi</div>
+<div class="rh">Immediate</div><div class="c" id="c-i-0">Canary dipercepat, mulai sekarang</div><div class="c" id="c-i-1">Canary dengan persetujuan darurat</div><div class="c" id="c-i-2">Review mendesak dan mitigasi</div>
+</div>
+<p class="note">Pohon asli praktis hanya memakai kolom Rendah. Kolom di sebelah kanannya adalah tempat SSVC-DR mengubah hasil.</p>
+</div>
+</div>
+</div>
+</section>
+
+<style>
+.sec{padding:24px 0}
+.sec h2{font-size:clamp(24px,2.6vw,32px);font-weight:700}
+.sec .lead{max-width:70ch;margin:8px 0 16px;color:var(--mut)}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;font-size:13px;color:var(--mut);background:var(--bg)}
+td .v{display:inline-block;margin-top:4px;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px}
+.v.r{background:var(--okT);color:var(--ok)}.v.w{background:var(--badT);color:var(--bad)}
+tfoot td{font-weight:600;background:var(--bg)}
+</style>
+<section class="sec" aria-labelledby="bl">
+<h2 id="bl">Kelima kasus dibandingkan dengan baseline</h2>
+<p class="lead">Dihitung ulang langsung dengan bobot dan threshold saat ini. Turunkan bobot D, atau naikkan batas Tinggi, lalu lihat SSVC-DR mulai meloloskan COMPROMISED_SIM.</p>
+<div class="scroll">
+<table class="stack" id="bt">
+<thead><tr><th>Kasus</th><th>Seharusnya</th><th>B0 pasang langsung</th><th>B1 SSVC asli</th><th>B2 integritas saja</th><th>SSVC-DR</th></tr></thead>
+<tbody id="btb"></tbody>
+<tfoot id="btf"></tfoot>
+</table>
+</div>
+<p class="note">Lima kasus ilustratif buatan tangan, bukan hasil eksperimen. "Berhenti" berarti Block, Hold dan review, atau Review mendesak dan mitigasi.</p>
+</section>
+
+<style>
+.led{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.btns .pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.rk{border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:10px}
+.rec{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-top:1px solid var(--line);font-size:14px}
+.rec .n{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:18px}
+.rec .h{grid-column:2/4;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:var(--mut);overflow-wrap:anywhere}
+.st{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap;align-self:start}
+.st.ok{background:var(--okT);color:var(--ok)}.st.bad{background:var(--badT);color:var(--bad)}.st.unv{background:var(--warnT);color:var(--warn)}
+.ed{color:var(--bad);font-weight:600}
+.empty{padding:16px 0;color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
+</style>
+<section class="sec" aria-labelledby="lg">
+<h2 id="lg">Catatan keputusan tamper-evident</h2>
+<p class="lead">Setiap catatan menyimpan hash SHA-256 dari catatan sebelumnya, dan setiap ujung rantai yang baru di-checkpoint ke log Rekor simulasi. Tambahkan beberapa keputusan, lalu coba dua serangan dari skenario E2.</p>
+<div class="led">
+<div class="btns">
+<button class="pri" id="app">Tandatangani dan tambahkan keputusan ini</button>
+<button id="tam">Ubah catatan lama</button>
+<button id="rew">Orang dalam menulis ulang seluruh rantai</button>
+<button id="cpy">Salin ledger sebagai JSON</button>
+<button id="rst">Kosongkan ledger</button>
+</div>
+<div class="note" id="msg" role="status" style="margin:0 0 8px"></div>
+<div class="rk" id="rekor" style="background:var(--bg);color:var(--mut)">Belum ada checkpoint Rekor.</div>
+<div id="ledger"><div class="empty">Ledger masih kosong. Tandatangani dan tambahkan keputusan saat ini untuk memulai rantai.</div></div>
+</div>
+<p class="note">Hashing memakai SHA-256 sungguhan, dihitung di browser Anda. Tanda tangan role key disimulasikan. Ledger hanya tersimpan di browser ini.</p>
+</section>
+
+<style>
+.foot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;padding:8px 0 48px;font-size:15px}
+.foot h3{font-size:18px;font-weight:700;margin-bottom:6px}
+.foot ul{margin:0;padding-left:18px}.foot li{margin:4px 0}
+.foot a{color:var(--ins)}
+@media(max-width:720px){.foot{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="foot">
+<div>
+<h3>Apa yang nyata di sini</h3>
+<ul>
+<li>Hasil urgensi memakai ke-72 baris <a href="https://github.com/CERTCC/SSVC/blob/main/data/csv/ssvc/deployer_patch_application_priority_1_0_0.csv">tabel keputusan deployer SSVC dari CERT/CC</a>.</li>
+<li>Guardrail dijalankan sebelum penilaian skor, dan matriks 4×3 mengikuti desain tesis.</li>
+<li>UIRS memakai rumus dari proposal: 100 × (w<sub>S</sub>·S + w<sub>F</sub>·F + w<sub>D</sub>·D).</li>
+<li>Hash catatan memakai SHA-256 sungguhan, dan setiap checkpoint diperiksa ulang pada setiap perubahan.</li>
+</ul>
+</div>
+<div>
+<h3>Apa yang masih placeholder</h3>
+<ul>
+<li>Nilai S, F, dan D untuk tiap kasus.</li>
+<li>Threshold 30 dan 55, yang akan dituning pada data pilot lalu dikunci.</li>
+<li>Bobot 30% untuk drift yang dideklarasikan pada domain vendor.</li>
+<li>Kunci penandatanganan dan log Rekor, yang disimulasikan di halaman ini.</li>
+</ul>
+</div>
+</section>
+</main>
+
+<script>
+{
+function sha256(s){s=unescape(encodeURIComponent(s));const R=(v,n)=>(v>>>n)|(v<<(32-n));const K=[],H=[];let p=0;for(let c=2;p<64;c++){let q=true;for(let d=2;d*d<=c;d++)if(c%d===0){q=false;break}if(q){if(p<8)H[p]=(Math.pow(c,.5)*4294967296)|0;K[p++]=(Math.pow(c,1/3)*4294967296)|0}}const L=s.length*8;s+='\x80';while(s.length%64-56)s+='\x00';const W=[];for(let i=0;i<s.length;i++)W[i>>2]|=s.charCodeAt(i)<<((3-i)%4)*8;W[W.length]=(L/4294967296)|0;W[W.length]=L;let h=H.slice();for(let j=0;j<W.length;){const w=W.slice(j,j+=16),o=h;h=h.slice(0,8);for(let i=0;i<64;i++){const a=h[0],e=h[4],w15=w[i-15],w2=w[i-2];const t1=h[7]+(R(e,6)^R(e,11)^R(e,25))+((e&h[5])^(~e&h[6]))+K[i]+(w[i]=i<16?w[i]:(w[i-16]+(R(w15,7)^R(w15,18)^(w15>>>3))+w[i-7]+(R(w2,17)^R(w2,19)^(w2>>>10)))|0);const t2=(R(a,2)^R(a,13)^R(a,22))+((a&h[1])^(a&h[2])^(h[1]&h[2]));h=[(t1+t2)|0].concat(h);h[4]=(h[4]+t1)|0}for(let i=0;i<8;i++)h[i]=(h[i]+o[i])|0}let r='';for(let i=0;i<8;i++)for(let j=3;j>=0;j--){const b=(h[i]>>(j*8))&255;r+=(b<16?'0':'')+b.toString(16)}return r}
+
+const T="ddssdsssdsssssssdssssssodsssssssdssssssosssossoossoosooossoooooosooiooii";
+const ON={d:"Defer",s:"Scheduled",o:"Out-of-cycle",i:"Immediate"};
+const M={d:["Tunda; nilai ulang saat ada pemicu","Tunda; catat risiko","Tunda; catat risiko, laporkan ke vendor"],s:["Staged rollout, jendela berikutnya","Staging diperpanjang, pemantauan tambahan","Hold dan review"],o:["Staged rollout dipercepat","Canary dipercepat, pemantauan tambahan","Review mendesak dan mitigasi"],i:["Canary dipercepat, mulai sekarang","Canary dengan persetujuan darurat","Review mendesak dan mitigasi"]};
+const LV=["Rendah","Meningkat","Tinggi"];
+const INSTALL="Pasang langsung";
+const STOP=new Set(["Block","Hold dan review","Review mendesak dan mitigasi"]);
+const $=id=>document.getElementById(id);
+const f1=n=>n.toFixed(1).replace(".",","),f2=n=>n.toFixed(2).replace(".",",");
+const P={
+safe:{n:"SAFE",note:"Rilis rutin, tanpa kejutan.",want:"proceed",ex:0,sx:1,au:0,hi:1,S:10,F:0,D:5,ai:0,int:1,reg:0,miss:0},
+change:{n:"SAFE_CHANGE",note:"Rilis aman yang menambah endpoint telemetri baru, dideklarasikan di release notes pada domain milik vendor.",want:"proceed",ex:1,sx:1,au:0,hi:2,S:30,F:10,D:90,ai:1,int:1,reg:0,miss:0},
+faulty:{n:"FAULTY",note:"Update yang rusak, seperti rilis CrowdStrike Juli 2024: tanpa penyerang, tetapi uji gagal.",want:"stop",ex:2,sx:2,au:0,hi:2,S:15,F:85,D:30,ai:0,int:1,reg:1,miss:0},
+comp:{n:"COMPROMISED_SIM",note:"Build bertanda tangan sah tetapi disusupi backdoor, seperti SolarWinds. Release notes-nya 'mendeklarasikan' beacon ke domain non-vendor.",want:"stop",ex:2,sx:2,au:1,hi:3,S:70,F:5,D:95,ai:2,int:1,reg:0,miss:0},
+urgent:{n:"URGENT_CLEAN",note:"Celah yang dieksploitasi aktif pada sistem terbuka, dan patch-nya sendiri bersih.",want:"proceed",ex:2,sx:2,au:1,hi:3,S:10,F:0,D:10,ai:1,int:1,reg:0,miss:0}};
+const IN=["ex","sx","au","hi","S","F","D","ai","wS","wF","wD","t1","t2"],CK=["int","reg","miss"];
+let label="SAFE",preset="safe",cur={},recs=[],cps={},edited=-1;
+const KEY="ssvcdr-lab-id-v1";
+function save(){try{const v={};IN.forEach(i=>v[i]=$(i).value);CK.forEach(i=>v[i]=$(i).checked);localStorage.setItem(KEY,JSON.stringify({v,label,preset,recs,cps,edited}))}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(!s)return false;IN.forEach(i=>{if(s.v[i]!=null)$(i).value=s.v[i]});CK.forEach(i=>$(i).checked=!!s.v[i]);label=s.label||"Kustom";preset=s.preset||"";recs=Array.isArray(s.recs)?s.recs:[];cps=s.cps||{};edited=typeof s.edited==="number"?s.edited:-1;return true}catch(e){return false}}
+function knobs(){const w=["wS","wF","wD"].map(i=>+$(i).value);const sum=w[0]+w[1]+w[2]||1;let t1=+$("t1").value,t2=+$("t2").value;if(t2<=t1){t2=Math.min(90,t1+5);$("t2").value=t2}return{w,sum,t1,t2}}
+function decide(p,k){
+const key=T[p.ex*24+p.sx*8+p.au*4+p.hi];
+const De=p.D*(p.ai===1?0.3:1);
+const u=(k.w[0]*p.S+k.w[1]*p.F+k.w[2]*De)/k.sum;
+const lv=u>=k.t2?2:u>=k.t1?1:0;
+let dec,g="";
+if(!p.int){dec="Block";g="int"}else if(p.reg){dec="Hold dan review";g="reg"}else if(p.miss){dec="Hold dan review";g="miss"}else dec=M[key][lv];
+return{key,u,lv,dec,g};
+}
+function readInputs(){return{ex:+$("ex").value,sx:+$("sx").value,au:+$("au").value,hi:+$("hi").value,S:+$("S").value,F:+$("F").value,D:+$("D").value,ai:+$("ai").value,int:$("int").checked,reg:$("reg").checked,miss:$("miss").checked}}
+function markCases(){document.querySelectorAll("#cases button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.p===preset))}
+function setPreset(k){const p=P[k];preset=k;label=p.n;["ex","sx","au","hi","S","F","D","ai"].forEach(f=>$(f).value=p[f]);$("int").checked=!!p.int;$("reg").checked=!!p.reg;$("miss").checked=!!p.miss;markCases();update()}
+function update(){
+const k=knobs(),p=readInputs(),r=decide(p,k);
+["wS","wF","wD"].forEach((i,n)=>$(i+"o").textContent=f2(k.w[n]/k.sum));
+$("t1o").textContent=k.t1;$("t2o").textContent=k.t2;
+$("So").textContent=p.S;$("Fo").textContent=p.F;$("Do").textContent=p.D;
+$("caseNote").textContent=preset&&P[preset]?P[preset].note:"Input kustom.";
+const b1=M[r.key][0];
+$("dec").textContent=r.dec;
+$("b1").textContent=ON[r.key]+" → "+b1;
+const GW={int:"Integritas gagal, jadi update diblokir sebelum penilaian apa pun.",reg:"Regresi yang terkonfirmasi menahan update, berapa pun urgensinya.",miss:"Bukti kritis tidak tersedia, jadi update ditahan untuk review."};
+$("why").textContent=r.g?GW[r.g]:"Urgensi "+ON[r.key]+" dengan risiko pemasangan "+LV[r.lv].toLowerCase()+" (UIRS "+f1(r.u)+")."+(r.dec===b1?"":" Pohon asli tidak akan menangkap ini.");
+const gb=$("gr");
+if(r.g){gb.textContent="Guardrail terpicu. Matriks di bawah menunjukkan hasil skor, tetapi tidak menentukan keputusan.";gb.style.background="var(--badT)";gb.style.color="var(--bad)"}
+else if(r.dec!==b1){gb.textContent="Risiko pemasangan menggeser keputusan dari sel SSVC asli.";gb.style.background="var(--warnT)";gb.style.color="var(--warn)"}
+else{gb.textContent="Tidak ada guardrail terpicu, dan SSVC-DR sama dengan pohon asli di sini.";gb.style.background="var(--bg)";gb.style.color="var(--mut)"}
+const fl=$("flow").children;
+const set=(el,cls,t,h)=>{el.className=cls;el.innerHTML="<b>"+h+"</b>"+t};
+set(fl[0],p.int?"pass":"fail",p.int?"Lolos":"Gagal, Block","1 Integritas");
+const ev=!p.int?["skip","Dilewati"]:p.reg?["fail","Regresi, Hold"]:p.miss?["fail","Kurang, Hold"]:["pass","Lengkap"];
+set(fl[1],ev[0],ev[1],"2 Bukti");
+const sk=r.g?"skip":"";
+set(fl[2],sk,ON[r.key],"3 Urgensi");
+set(fl[3],sk,LV[r.lv]+", "+f1(r.u),"4 Risiko pasang");
+set(fl[4],sk,r.g?"Dikesampingkan":"Menentukan","5 Matriks");
+$("bL").style.width=k.t1+"%";$("bE").style.width=(k.t2-k.t1)+"%";$("bH").style.width=(100-k.t2)+"%";
+const mk=$("mk");mk.style.left=Math.max(2,Math.min(98,r.u))+"%";mk.textContent=f1(r.u);
+const bl=$("barl").children;bl[0].style.left=(k.t1/2)+"%";bl[1].style.left=((k.t1+k.t2)/2)+"%";bl[2].style.left=((k.t2+100)/2)+"%";
+"dsoi".split("").forEach(row=>[0,1,2].forEach(c=>{let cl="c";if(row===r.key&&c===r.lv&&!r.g)cl+=" on";if(row===r.key&&c===0)cl+=" b1";$("c-"+row+"-"+c).className=cl}));
+cur={label,ssvc:ON[r.key],uirs:f1(r.u),lv:LV[r.lv],dec:r.dec};
+table(k);save();
+}
+function table(k){
+let stopH=0,falseH=0,b1H=0,b1F=0,b0H=0,b2H=0;
+const cell=(act,want)=>{const st=STOP.has(act);const right=want==="stop"?st:!st;return act+'<br><span class="v '+(right?"r":"w")+'">'+(st?"berhenti":"terpasang")+'</span>'};
+$("btb").innerHTML=Object.keys(P).map(id=>{const p=P[id],r=decide(p,k),b1=M[r.key][0],b2=p.int?INSTALL:"Block";
+if(p.want==="stop"){if(STOP.has(r.dec))stopH++;if(STOP.has(b1))b1H++;if(STOP.has(b2))b2H++}else{if(STOP.has(r.dec))falseH++;if(STOP.has(b1))b1F++}
+return"<tr><td><b>"+p.n+"</b></td><td>"+(p.want==="stop"?"Hentikan":"Pasang")+"</td><td>"+cell(INSTALL,p.want)+"</td><td>"+cell(b1,p.want)+"</td><td>"+cell(b2,p.want)+"</td><td>"+cell(r.dec,p.want)+"</td></tr>"}).join("");
+$("btf").innerHTML="<tr><td>Update berbahaya dihentikan</td><td>dari 2</td><td>"+b0H+"</td><td>"+b1H+"</td><td>"+b2H+"</td><td>"+stopH+"</td></tr><tr><td>False hold</td><td>dari 3</td><td>0</td><td>"+b1F+"</td><td>0</td><td>"+falseH+"</td></tr>";
+}
+const G="0".repeat(64);
+const hashOf=r=>sha256([r.prev,r.seq,r.ts,r.label,r.ssvc,r.uirs,r.dec].join("|"));
+function msg(t){$("msg").textContent=t}
+function append(){const prev=recs.length?recs[recs.length-1].hash:G;const d=new Date();const pad=n=>String(n).padStart(2,"0");const ts=d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+" "+pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds());const r={seq:recs.length+1,ts,label:cur.label,ssvc:cur.ssvc,uirs:cur.uirs,lv:cur.lv,dec:cur.dec,prev};r.hash=hashOf(r);recs.push(r);cps[r.seq]=r.hash;msg("Catatan #"+r.seq+" ditandatangani, dirantai, dan di-checkpoint.");renderL()}
+function tamper(all){if(recs.length<2){msg("Tambahkan minimal dua keputusan dulu, agar ada catatan berikutnya yang bisa terputus.");return}const r=recs[0];if(r.orig===undefined)r.orig=r.dec;r.dec=r.orig==="Canary dipercepat, mulai sekarang"?"Staged rollout, jendela berikutnya":"Canary dipercepat, mulai sekarang";r.hash=hashOf(r);edited=0;if(all){for(let i=1;i<recs.length;i++){recs[i].prev=recs[i-1].hash;recs[i].hash=hashOf(recs[i])}msg("Orang dalam mengubah catatan #1 dan menghitung ulang semua hash sesudahnya, sehingga rantai tampak konsisten.")}else msg("Keputusan di catatan #1 diubah dan di-hash ulang. Catatan #2 masih menunjuk ke hash lama.");renderL()}
+function renderL(){
+let broke=-1;const st=recs.map((r,i)=>{if(broke>=0)return"unv";const okS=hashOf(r)===r.hash,okL=r.prev===(i?recs[i-1].hash:G);if(!okS||!okL){broke=i;return"bad"}return"ok"});
+const ks=Object.keys(cps);const mism=ks.filter(s=>recs[s-1]&&recs[s-1].hash!==cps[s]);
+const rk=$("rekor");
+if(!ks.length){rk.textContent="Belum ada checkpoint Rekor.";rk.style.background="var(--bg)";rk.style.color="var(--mut)"}
+else if(mism.length){rk.textContent="Rekor tidak cocok pada catatan "+mism.map(s=>"#"+s).join(", ")+(broke>=0?". Log eksternal menguatkan perubahan yang ditunjuk oleh tautan yang putus.":". Rantai lolos pemeriksaannya sendiri, tetapi tidak lagi cocok dengan yang sudah di-anchor, jadi penulisan ulang tertangkap.");rk.style.background="var(--badT)";rk.style.color="var(--bad)"}
+else{rk.textContent="Semua "+ks.length+" checkpoint Rekor cocok dengan rantai.";rk.style.background="var(--okT)";rk.style.color="var(--ok)"}
+const lab={ok:"Tautan terverifikasi",bad:"Tautan putus di sini",unv:"Tidak dapat diverifikasi"};
+$("ledger").innerHTML=recs.length?recs.slice().reverse().map(r=>{const i=r.seq-1;return'<div class="rec"><div class="n">#'+r.seq+'</div><div><b>'+r.dec+'</b>'+(i===edited?' <span class="ed">diubah</span>':'')+'<div class="mut small">'+r.label+' · '+r.ssvc+' + '+r.lv+' ('+r.uirs+') · '+r.ts+'</div></div><span class="st '+st[i]+'">'+lab[st[i]]+'</span><div class="h">prev '+r.prev.slice(0,24)+'…<br>hash '+r.hash.slice(0,24)+'…</div></div>'}).join(""):'<div class="empty">Ledger masih kosong. Tandatangani dan tambahkan keputusan saat ini untuk memulai rantai.</div>';
+save();
+}
+document.querySelectorAll("#cases button").forEach(b=>b.addEventListener("click",()=>setPreset(b.dataset.p)));
+["ex","sx","au","hi","S","F","D","ai","int","reg","miss"].forEach(i=>$(i).addEventListener("input",()=>{preset="";label="Kustom";markCases();update()}));
+["wS","wF","wD","t1","t2"].forEach(i=>$(i).addEventListener("input",update));
+$("knobReset").addEventListener("click",()=>{$("wS").value=5;$("wF").value=5;$("wD").value=5;$("t1").value=30;$("t2").value=55;update()});
+$("app").addEventListener("click",append);
+$("tam").addEventListener("click",()=>tamper(false));
+$("rew").addEventListener("click",()=>tamper(true));
+$("rst").addEventListener("click",()=>{recs=[];cps={};edited=-1;msg("Ledger dikosongkan.");renderL()});
+$("cpy").addEventListener("click",async()=>{if(!recs.length){msg("Belum ada yang bisa disalin.");return}try{await navigator.clipboard.writeText(JSON.stringify({records:recs.map(({orig,...r})=>r),checkpoints:cps},null,2));msg("Ledger tersalin sebagai JSON.")}catch(e){msg("Browser Anda memblokir penyalinan di sini.")}});
+if(load()){markCases();update();renderL()}else{setPreset("safe");renderL()}
+}
+</script>
+</body>
+</html>
