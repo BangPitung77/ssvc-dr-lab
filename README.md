@@ -9,6 +9,18 @@ SSVC-DR extends the SSVC Deployer decision tree with an Installation Risk decisi
 | English, v2 | [`en/index.html`](en/index.html) |
 | Bahasa Indonesia, v2 | [`id/index.html`](id/index.html) |
 
+Live site: <https://bangpitung77.github.io/ssvc-dr-lab/>
+
+## Feature guides
+
+Each guide explains every view of the lab, with screenshots of the lab in its own language, a diagram of the decision pipeline, and the default-setting results of the experiments.
+
+| Guide | Path |
+| --- | --- |
+| English | [`guide/en/`](guide/en/README.md) |
+| Bahasa Indonesia | [`guide/id/`](guide/id/README.md) |
+| Real-world cases: the documented incidents, their sources and suggested inputs (English) | [`guide/en/real-world-cases.md`](guide/en/real-world-cases.md) |
+
 ## Views in v2
 
 | View | What it does | Thesis link |
