@@ -7,7 +7,7 @@ SSVC-DR extends the SSVC Deployer decision tree with an Installation Risk decisi
 | Version | Path |
 | --- | --- |
 | English, v2 | [`en/index.html`](en/index.html) |
-| Bahasa Indonesia, v1 | [`id/index.html`](id/index.html) |
+| Bahasa Indonesia, v2 | [`id/index.html`](id/index.html) |
 
 ## Views in v2
 
