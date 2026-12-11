@@ -1,43 +1,50 @@
 # SSVC-DR decision lab
 
-An interactive prototype of the SSVC-DR decision model from the Master's thesis *Beyond Urgency: Extending SSVC with Update Installation Risk* (Universitas Indonesia).
+An interactive research workbench for the SSVC-DR decision model from the Master's thesis *Beyond Urgency: Extending SSVC with Update Installation Risk* (Universitas Indonesia).
 
-SSVC-DR extends the SSVC Deployer decision tree with an Installation Risk decision point. Guardrails run first, the SSVC tree gives urgency, the Update Installation Risk Score (UIRS) gives installation risk, and a 4×3 matrix combines the two. Every decision is written to a hash-chained record.
+SSVC-DR extends the SSVC Deployer decision tree with an Installation Risk decision point. Guardrails run first, the SSVC tree gives urgency, the Update Installation Risk Score (UIRS) gives installation risk, and a 4×3 matrix combines the two. Every decision is approved or overridden by a named role and written to a signed, hash-chained record.
 
 | Version | Path |
 | --- | --- |
-| English | [`en/index.html`](en/index.html) |
-| Bahasa Indonesia | [`id/index.html`](id/index.html) |
+| English, v2 | [`en/index.html`](en/index.html) |
+| Bahasa Indonesia, v1 | [`id/index.html`](id/index.html) |
 
-## What the lab does
+## Views in v2
 
-- Runs five labelled test cases (SAFE, SAFE_CHANGE, FAULTY, COMPROMISED_SIM, URGENT_CLEAN) or custom inputs.
-- Computes the SSVC Deployer outcome from all 72 rows of the official CERT/CC decision table.
-- Computes UIRS = 100 × (w<sub>S</sub>·S + w<sub>F</sub>·F + w<sub>D</sub>·D) and maps it to Low, Elevated or High.
-- Shows the original SSVC cell and the SSVC-DR cell on the same matrix.
-- Compares all five cases against baselines B0 (install immediately), B1 (original SSVC tree) and B2 (integrity check only), recomputed as weights and thresholds change.
-- Keeps a tamper-evident decision record: each record stores the SHA-256 hash of the previous one, and each head is checkpointed to a simulated Rekor log. Two attacks can be simulated: editing an old record, and an insider rewriting the whole chain.
+| View | What it does | Thesis link |
+| --- | --- | --- |
+| Lab | One decision: SSVC inputs, S/F/D evidence, guardrails, UIRS, the 4×3 matrix, three scoring rules | RQ1, RQ2 |
+| Case library | 13 variants of 9 documented incidents (CrowdStrike, Debian, SolarWinds, 3CX, XZ Utils, MOVEit, GitLab, n8n, Firefox) with sources | E1 |
+| Experiments | All cases × baselines B0–B2 and SSVC-DR; Clopper–Pearson 95% intervals; exact McNemar; exposure window; weight × threshold heatmap; ablation; CSV import and export | E1, E3, RQ3, RQ4 |
+| AI reader | Release-notes reader with fixed matching rules, vendor-domain and provenance checks; hidden-instruction and misleading-declaration attacks; optional live Claude reader on claude.ai | S11, S12 |
+| Audit trail | ECDSA P-256 role keys, approve or override with justification, hash chain, simulated transparency-log checkpoints, ten tamper scenarios, verification report, proposed ISO/IEC 27001:2022 evidence mapping | E2, E4 |
+
+## Importing your own cases
+
+The Experiments view accepts CSV with these columns:
+
+`id,name,class,exploitation,exposure,automatable,human_impact,S,F,D,ai_reader,integrity_ok,regression,missing_evidence`
+
+`class` is SAFE, SAFE_CHANGE, FAULTY or COMPROMISED. Use "Copy CSV template" in the page for accepted values.
 
 ## What is real and what is a placeholder
 
 | Real | Placeholder |
 | --- | --- |
-| SSVC Deployer outcomes (CERT/CC table, 72 rows) | S, F and D values for each test case |
-| Guardrail order and the 4×3 decision matrix from the thesis design | Thresholds of 30 and 55, to be tuned on pilot data and then locked |
-| UIRS formula from the proposal | 30% weight for drift declared on a vendor domain |
-| SHA-256 hashing, computed in the browser | Role-key signatures and the Rekor log |
+| SSVC Deployer outcomes (CERT/CC table, 72 rows) | S, F and D values, and SSVC judgements for documented cases |
+| Guardrail order, 4×3 matrix and UIRS formula of the thesis design | Thresholds, weights, declared-drift share, drift guardrail level, assumed hours |
+| SHA-256, ECDSA P-256 signing and verification (Web Crypto) | The transparency log (simulated in the page) and browser key storage |
+| Exact binomial statistics (checked against SciPy to within 1e-6) | The deterministic reader, standing in for the locally run model |
 
-The five test cases are hand-made illustrations, not experimental results.
+Documented cases summarise their linked sources; verify each primary source before citing it.
 
 ## Running it
 
-Each page is one self-contained HTML file with no build step and no server. Open it in a browser. The only outside request is for Google Fonts. The decision record is kept in the browser's local storage only.
-
-To publish with GitHub Pages: **Settings → Pages → Build and deployment → Deploy from a branch → `main` / root**. The root `index.html` links to both language versions.
+Each page is one self-contained HTML file with no build step. Open it in a browser served over HTTPS or localhost (Web Crypto needs a secure context). State is kept in the browser's local storage.
 
 ## Source data
 
-The SSVC urgency outcomes come from CERT/CC's `deployer_patch_application_priority_1_0_0.csv` in the [CERTCC/SSVC repository](https://github.com/CERTCC/SSVC/blob/main/data/csv/ssvc/deployer_patch_application_priority_1_0_0.csv). The lab stores its 72 outcomes as a lookup string.
+SSVC urgency outcomes come from CERT/CC's `deployer_patch_application_priority_1_0_0.csv` in the [CERTCC/SSVC repository](https://github.com/CERTCC/SSVC/blob/main/data/csv/ssvc/deployer_patch_application_priority_1_0_0.csv).
 
 ## Status
 
