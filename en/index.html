@@ -372,6 +372,14 @@ pre.out{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:12.5
 .rec .chips2{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .sum{font-size:14px;background:var(--bg);border-radius:10px;padding:10px 12px}
 .tick{font-weight:700}
+.dfs{border:1px solid var(--line);border-radius:10px;padding:4px 12px 6px;margin:10px 0}
+.dfs legend{font-size:13px;color:var(--mut);padding:0 4px}
+.dfbox{border:1px solid var(--warn);background:var(--warnT);border-radius:10px;padding:10px 12px;margin:10px 0}
+.dfbox[hidden]{display:none}
+.dfhead{margin:0 0 8px;font-size:14px;color:var(--warn);font-weight:600}
+input[type=date]{min-height:44px;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:inherit;padding:8px 10px;width:100%}
+#printRoot{display:none}
+@media print{body.pr>*:not(#printRoot){display:none!important}body.pr #printRoot{display:block!important}body.pr{background:#fff!important}}
 </style>
 <section class="view" id="v-audit" aria-label="Audit trail">
 <div class="sec">
@@ -385,6 +393,18 @@ pre.out{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:12.5
 <label class="radio"><input type="radio" name="auAct" value="override"><span>Override it</span></label>
 <div class="fld s"><label for="auFinal">Override to</label><select id="auFinal" disabled></select></div>
 <div class="fld s"><label for="auRole">Approver role</label><select id="auRole"><option value="seclead">Security lead</option><option value="change">Change manager</option></select></div>
+<fieldset class="dfs"><legend>Update and affected system</legend>
+<div class="fld s"><label for="auPatch">Update or patch</label><input type="text" id="auPatch" maxlength="160" placeholder="Vendor advisory or version, with CVE IDs"></div>
+<div class="fld s"><label for="auSys">Affected system</label><input type="text" id="auSys" maxlength="160" placeholder="System or asset, as named in the asset register"></div>
+</fieldset>
+<div class="dfbox" id="auDef" hidden>
+<p class="dfhead" id="auDefHead"></p>
+<label for="auCtl" class="small mut">Compensating controls while the patch waits</label>
+<textarea id="auCtl" style="min-height:70px" maxlength="600" placeholder="For example a WAF rule, a disabled feature, extra monitoring"></textarea>
+<div class="fld s"><label for="auOwner">Risk owner</label><input type="text" id="auOwner" maxlength="120" placeholder="Role of the person who accepts the risk"></div>
+<div class="fld s"><label for="auReview">Review by</label><input type="date" id="auReview"></div>
+<label class="chk"><input type="checkbox" id="auAccept"><span>The risk owner accepts the residual risk until the review date</span></label>
+</div>
 <label for="auJust" class="small mut">Justification (required for an override)</label>
 <textarea id="auJust" style="min-height:80px" placeholder="Vendor confirmed the new endpoint in ticket 4821"></textarea>
 <div class="msg err" id="auErr" role="alert"></div>
@@ -405,6 +425,15 @@ pre.out{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:12.5
 <div class="gr" id="auRekor" style="background:var(--bg);color:var(--mut);margin-top:6px">No records yet.</div>
 <div id="auLedger"></div>
 <div class="btns" style="margin-top:12px"><button id="auClear">Clear ledger</button></div>
+</div>
+
+<div class="pane" id="prPane">
+<h2>Printable records for audit</h2>
+<p class="note" style="margin:0">A4 records that an auditor can read and sign: one decision record per ledger entry, with a risk-acceptance section when the patch is postponed, and a register of every postponed patch with its review date. Saved records open in any browser, where Print and Save as PDF work.</p>
+<div class="fld s"><label for="prSel">Record</label><select id="prSel"></select></div>
+<div class="btns"><button class="pri" id="prPrint">Print record</button><button id="prSave">Save record (.html)</button></div>
+<div class="btns" style="margin-top:8px"><button id="prRegPrint">Print register</button><button id="prRegSave">Save register (.html)</button></div>
+<div class="msg" id="prMsg" role="status"></div>
 </div>
 
 <div class="pane">
@@ -531,10 +560,11 @@ if(r===2&&k===2){g.fillStyle="#4C8DFF";g.fill()}else{g.fillStyle="rgba(245,243,2
 rr(x0,y0+3*(ch+gy),cw,ch,7);g.setLineDash([6,4]);g.lineWidth=3;g.strokeStyle="#F29A64";g.stroke();g.setLineDash([]);
 g.fillStyle="#F5F3EE";g.font="700 30px system-ui,-apple-system,sans-serif";g.textAlign="center";g.textBaseline="alphabetic";g.fillText("EN",128,214);
 return c.toDataURL("image/png")}
+let DSKW=null;
 async function setupDesktop(){let d=null;
 try{if(window.claude&&typeof window.claude.use==="function")d=await window.claude.use("desktop")}catch(e){}
 if(!d)return;
-if(d.window&&d.app&&d.app.dock){
+if(d.window&&d.app&&d.app.dock){DSKW=d;
 d.app.dock.setIcon(drawIcon()).catch(()=>{});
 const go=h=>()=>{location.hash=h};
 if(d.Menu)d.Menu.setApplicationMenu([{role:"editMenu"},{label:"View",submenu:[
@@ -549,6 +579,87 @@ if(open||st==="available"){b.textContent=open?"Open app":"Install as app";b.hidd
 b.onclick=()=>d.install[open?"open":"request"]().then(offer,()=>{})}else b.hidden=true};
 try{offer(await d.install.state())}catch(e){}}
 setupDesktop();
+/* ---------- postponed patches and printable audit records ---------- */
+const PT={"legendSys": "Update and affected system", "patchL": "Update or patch", "patchPh": "Vendor advisory or version, with CVE IDs", "sysL": "Affected system", "sysPh": "System or asset, as named in the asset register", "defA": "This decision postpones the patch", "defB": "the original SSVC tree would choose", "defC": "Record the risk acceptance an ISO 27001 auditor will ask for.", "ctlL": "Compensating controls while the patch waits", "ctlPh": "For example a WAF rule, a disabled feature, extra monitoring", "ownerL": "Risk owner", "ownerPh": "Role of the person who accepts the risk", "reviewL": "Review by", "acceptL": "The risk owner accepts the residual risk until the review date", "errSys": "Name the update and the affected system before postponing a patch.", "errCtl": "Describe the compensating controls, or write “None” and say why.", "errOwner": "Name the risk owner.", "errReview": "Set a review date from today onwards.", "errAccept": "Confirm that the risk owner accepts the residual risk.", "prH": "Printable records for audit", "prNote": "A4 records that an auditor can read and sign: one decision record per ledger entry, with a risk-acceptance section when the patch is postponed, and a register of every postponed patch with its review date. Saved records open in any browser, where Print and Save as PDF work.", "prSelL": "Record", "prPrint": "Print record", "prSave": "Save record (.html)", "prRegPrint": "Print register", "prRegSave": "Save register (.html)", "prNone": "No records yet. Approve or override a decision first.", "prOpened": "Print dialog opened.", "prFail": "This view cannot open the print dialog; use the save button and print the file.", "optPost": "postponed", "pillPost": "Postponed", "pillReview": "review by", "pillOver": "Review overdue", "titleDef": "Patch postponement and risk acceptance record", "titleDec": "Patch deployment decision record", "titleReg": "Register of postponed patches", "ledgerRec": "Ledger record", "signed": "signed", "printed": "printed", "tool": "SSVC-DR decision lab v2 (research prototype)", "flagLess": "Patch postponed: “{final}” was chosen instead of “{b1}”, the action of the original SSVC tree for {ssvc} urgency.", "flagZero": "Patch not deployed in this cycle: “{final}”.", "h1": "Update and affected system", "h2": "Basis of the decision", "h3": "Decision and approval", "h4": "Postponement and risk acceptance", "h5": "Integrity evidence", "h6": "ISO/IEC 27001:2022 controls this record supports (proposed)", "h7": "Sign-off", "h8": "Outcome at review", "lPatch": "Update or patch", "lSys": "Affected system", "lCase": "Case in the lab", "lEx": "Exploitation", "lSx": "System exposure", "lAu": "Automatable", "lHi": "Human impact", "lUrg": "SSVC urgency (Deployer tree)", "lS": "Static evidence S", "lF": "Regression evidence F", "lD": "Behavioural drift D", "lAi": "AI reader on D", "lInt": "Signature and digest", "lReg": "Regression confirmed in tests", "lMiss": "Critical evidence missing", "lUirs": "Installation risk (UIRS)", "lCfg": "Model settings hash", "lB1": "Original SSVC tree (B1)", "lPol": "SSVC-DR policy decision", "lFin": "Final decision", "lAppr": "Approval", "lJust": "Justification", "approved": "Approved by", "overrode": "Overridden by", "noJust": "None given (the policy decision was approved as it stands)", "lReason": "Reason for postponement", "lCtl": "Compensating controls", "lOwner": "Risk owner", "lReview": "Review by", "lAcc": "Residual risk accepted", "accYes": "Yes, confirmed in the signed ledger entry", "accNo": "Not confirmed", "lHash": "Record hash", "lPrev": "Previous record hash", "lPk": "Pipeline key", "lAk": "Approver key", "lReader": "Reader record", "lVer": "Verification when printed", "vHash": "Hash", "vLink": "Link", "vSp": "Pipeline signature", "vSa": "Approver signature", "vCp": "Checkpoint", "ok": "verified", "bad": "FAILED", "none": "None", "verified": "Verified", "failed": "Failed", "yes": "Yes", "no": "No", "notRec": "Not recorded", "notRecOld": "Not recorded (entry made before this field existed)", "open": "open, {n} day(s) left", "due": "due today", "over": "OVERDUE by {n} day(s)", "isoPresent": "In this record", "isoAbsent": "Not in this record", "isoNote": "The mapping is a proposal for the auditor to validate. It shows which evidence the record holds, not that a control is effective.", "thCtl": "Control", "thEv": "Evidence", "thSt": "Status", "thRole": "Role", "thName": "Name", "thSig": "Signature", "thDate": "Date", "rowOwner": "Risk owner", "rowAudit": "Reviewer or auditor", "out1": "Patch installed on ____________  (change reference ____________)", "out2": "Postponement extended to ____________  (new ledger record no. ______)", "out3": "Risk closed for another reason: ________________________________", "foot": "The signed ledger entry is the primary record; this printout is a copy for review and wet signatures. The control mapping is a proposal, not a certification statement. Classification: ____________", "rOverride": "Override by the {role}: {just}", "rInt": "Guardrail: the signature or digest check failed", "rReg": "Guardrail: a regression was confirmed in tests", "rMiss": "Guardrail: critical evidence is missing", "rDrift": "Guardrail: undeclared behavioural drift above the drift limit", "rDefer": "SSVC urgency is Defer, so the original tree does not schedule the patch either", "rRisk": "Installation risk {level} (UIRS {uirs}) moved the decision from “{b1}” to “{policy}”", "regMeta": "{n} postponed of {total} ledger records · {od} overdue · ledger {ver}", "regOk": "verifies", "regBad": "FAILS verification", "regEmpty": "The ledger holds no postponed patches.", "cNo": "#", "cSigned": "Signed", "cUpd": "Update and system", "cUrg": "Urgency", "cDec": "Decision", "cReason": "Reason", "cOwner": "Risk owner", "cReview": "Review by", "cStatus": "Status", "cVer": "Verified", "stOpen": "Open", "stDue": "Due today", "stOver": "Overdue", "stNone": "No date", "regSign": "Register reviewed by (name, role, signature, date): ______________________________________________", "fileRec": "ssvc-dr-record", "fileReg": "ssvc-dr-postponed-patches", "screenHint": "Print this page with Cmd+P or Ctrl+P (A4). Choose Save as PDF to keep a PDF copy."},PT_LANG="en";
+const RANK=[5,4,4,3,3,0,2,1,0,0,0,0,0];
+const rankOf=a=>{const i=ACTIONS.indexOf(a);return i<0?2:RANK[i]};
+const keyOfOn=s=>Object.keys(ON).find(k=>ON[k]===s)||"s";
+const b1Of=ssvc=>M[keyOfOn(ssvc)][0];
+const isPost=(fin,ssvc)=>{const r=rankOf(fin);return r===0||r<rankOf(b1Of(ssvc))};
+const recPost=r=>r.ext?!!r.ext.postponed:isPost(r.final,r.ssvc);
+const fill=(t,o)=>t.replace(/\{(\w+)\}/g,(m,k)=>o[k]==null?"":String(o[k]));
+const todayIso=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
+const daysLeft=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||"")?Math.round((Date.parse(s)-Date.parse(todayIso()))/864e5):null;
+function auPlanned(){const{r}=auSummaryData(),a=document.querySelector("input[name=auAct]:checked");return{fin:a&&a.value==="override"?$("auFinal").value:r.dec,ssvc:ON[r.key]}}
+function updDef(){const p=auPlanned(),on=isPost(p.fin,p.ssvc),b1=b1Of(p.ssvc);$("auDef").hidden=!on;$("auReview").min=todayIso();
+if(on)$("auDefHead").textContent=PT.defA+" ("+p.fin+(rankOf(p.fin)<rankOf(b1)?"; "+PT.defB+" "+b1:"")+"). "+PT.defC}
+const _renderAuSum=renderAuSum;renderAuSum=function(){_renderAuSum();updDef()};
+document.querySelectorAll("input[name=auAct]").forEach(x=>x.addEventListener("change",updDef));
+$("auFinal").addEventListener("change",updDef);
+["auPatch","auSys","auCtl","auOwner","auReview","auAccept"].forEach(id=>$(id).addEventListener("input",()=>{$("auErr").textContent=""}));
+function defOk(){const p=auPlanned();if(!isPost(p.fin,p.ssvc))return true;const e=$("auErr"),pa=$("auPatch").value.trim(),sy=$("auSys").value.trim(),dl=daysLeft($("auReview").value);
+const need=[[!pa||!sy,PT.errSys,pa?"auSys":"auPatch"],[!$("auCtl").value.trim(),PT.errCtl,"auCtl"],[!$("auOwner").value.trim(),PT.errOwner,"auOwner"],[dl==null||dl<0,PT.errReview,"auReview"],[!$("auAccept").checked,PT.errAccept,"auAccept"]];
+for(const[bad,msg,id]of need)if(bad){e.textContent=msg;$(id).focus();return false}return true}
+function extNow(fin,ssvc){const post=isPost(fin,ssvc),pa=$("auPatch").value.trim().slice(0,160),sy=$("auSys").value.trim().slice(0,160);
+if(!post&&!pa&&!sy)return null;const x={patch:pa,system:sy,postponed:post};
+if(post){x.controls=$("auCtl").value.trim().slice(0,600);x.owner=$("auOwner").value.trim().slice(0,120);x.reviewBy=$("auReview").value;x.accepted=$("auAccept").checked}return x}
+function clearDef(){["auPatch","auSys","auCtl","auOwner","auReview"].forEach(id=>{$(id).value=""});$("auAccept").checked=false}
+function postPill(r){if(!recPost(r))return"";const x=r.ext||{},d=daysLeft(x.reviewBy),late=d!=null&&d<0;return'<span class="pill '+(late?"p-bad":"p-warn")+'">'+esc(late?PT.pillOver:PT.pillPost)+(x.reviewBy?" · "+esc(PT.pillReview)+" "+esc(x.reviewBy):"")+"</span>"}
+const canPrint=()=>!!DSKW||!(window.claude&&window.top!==window);
+function renderPr(){const sel=$("prSel"),keep=sel.value;
+sel.innerHTML=au.recs.slice().reverse().map(r=>'<option value="'+r.seq+'">#'+r.seq+" · "+esc(r.final)+" · "+esc(r.ext&&r.ext.patch||r.label)+(recPost(r)?" · "+esc(PT.optPost):"")+"</option>").join("");
+if(keep&&au.recs.some(r=>String(r.seq)===keep))sel.value=keep;const has=au.recs.length>0,cp=canPrint();
+$("prPrint").disabled=$("prSave").disabled=!has;$("prPrint").hidden=$("prRegPrint").hidden=!cp;$("prSave").className=cp?"":"pri"}
+function reasonOf(r){const i=r.inputs||{};
+if(r.action==="override"&&rankOf(r.final)<rankOf(r.policy))return fill(PT.rOverride,{role:String(ROLES[r.role]||r.role).toLowerCase(),just:r.justification});
+if(i.int===0||i.int===false)return PT.rInt;if(i.reg)return PT.rReg;if(i.miss)return PT.rMiss;
+if(r.policy===ACTIONS[8]&&!(keyOfOn(r.ssvc)==="s"&&r.level===LV[2]))return PT.rDrift;
+if(keyOfOn(r.ssvc)==="d")return PT.rDefer;
+return fill(PT.rRisk,{level:r.level,uirs:r.uirs,b1:b1Of(r.ssvc),policy:r.policy})}
+function revText(x){const d=daysLeft(x&&x.reviewBy);if(d==null)return PT.notRec;return x.reviewBy+" ("+(d<0?fill(PT.over,{n:-d}):d===0?PT.due:fill(PT.open,{n:d}))+")"}
+const DOCCSS='@page{size:A4;margin:14mm 14mm 16mm}§{font:11pt/1.45 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#111;background:#fff}§ .pd-doc{max-width:182mm;margin:0 auto}§ h1{font-size:16pt;line-height:1.25;margin:0 0 4pt;font-weight:700}§ h2{font-size:11.5pt;margin:14pt 0 5pt;padding-bottom:2pt;border-bottom:1.5px solid #333;break-after:avoid;font-weight:700}§ .pd-meta{color:#444;font-size:9.5pt;margin:0 0 8pt}§ table{width:100%;border-collapse:collapse;margin:2pt 0 4pt;font-size:10pt;background:#fff;border:1px solid #9a9a9a;border-radius:0;overflow:visible}§ table.pd-reg{font-size:9pt}§ th,§ td{border:1px solid #9a9a9a;padding:4pt 6pt;text-align:left;vertical-align:top;color:#111}§ th{background:#efefef;font-weight:600;font-size:inherit;color:#111}§ .pd-keep{break-inside:avoid}§ .pd-kv th{width:36%}§ tr{break-inside:avoid}§ .pd-mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:8.5pt;overflow-wrap:anywhere;word-break:break-all}§ .pd-flag{border:2px solid #9a5b00;background:#fff4e0;padding:6pt 9pt;margin:8pt 0;font-weight:600}§ .pd-bad{color:#a32d2d;font-weight:700}§ .pd-sig td{height:30pt}§ .pd-out p{margin:6pt 0}§ .pd-box{display:inline-block;width:9pt;height:9pt;border:1.2px solid #222;margin-right:6pt;vertical-align:-1pt}§ .pd-note{font-size:9pt;color:#444;margin:3pt 0}§ .pd-foot{margin-top:14pt;font-size:8.5pt;color:#444;border-top:1px solid #999;padding-top:5pt}§ .pd-hint{font-size:10pt;background:#eef3ff;border:1px solid #b8c8f0;padding:6pt 9pt;margin:0 0 10pt}@media print{§ .pd-hint{display:none}}';
+const docCss=(p,land)=>DOCCSS.split("§").join(p)+(land?"@page{size:A4 landscape;margin:12mm}"+p+" .pd-doc{max-width:none}":"");
+function kv(rows){return'<table class="pd-kv">'+rows.map(([k,v,m])=>"<tr><th>"+esc(k)+"</th><td"+(m==="mono"?' class="pd-mono"':"")+">"+(m===true?v:esc(v))+"</td></tr>").join("")+"</table>"}
+function recBody(r,row){const x=r.ext||null,post=recPost(r),i=r.inputs||{},b1=b1Of(r.ssvc),nr=x?PT.notRec:PT.notRecOld,val=k=>x&&x[k]?x[k]:nr,yn=b=>b?PT.yes:PT.no,now=stamp();
+let h="<h1>"+esc(post?PT.titleDef:PT.titleDec)+'</h1><p class="pd-meta">'+esc(PT.ledgerRec+" #"+r.seq+" · "+PT.signed+" "+r.ts+" · "+PT.printed+" "+now+" · "+PT.tool)+"</p>";
+if(post)h+='<div class="pd-flag">'+esc(rankOf(r.final)<rankOf(b1)?fill(PT.flagLess,{final:r.final,b1:b1,ssvc:r.ssvc}):fill(PT.flagZero,{final:r.final}))+"</div>";
+h+="<h2>1. "+esc(PT.h1)+"</h2>"+kv([[PT.lPatch,val("patch")],[PT.lSys,val("system")],[PT.lCase,r.label+" ("+r.caseId+")"]]);
+h+="<h2>2. "+esc(PT.h2)+"</h2>"+kv([[PT.lEx,EXL[i.ex]],[PT.lSx,SXL[i.sx]],[PT.lAu,AUL[i.au]],[PT.lHi,HIL[i.hi]],[PT.lUrg,r.ssvc],[PT.lS,i.S],[PT.lF,i.F],[PT.lD,i.D],[PT.lAi,AIL[i.ai]],[PT.lInt,i.int?PT.verified:PT.failed],[PT.lReg,yn(i.reg)],[PT.lMiss,yn(i.miss)],[PT.lUirs,r.uirs+" ("+r.level+")"],[PT.lCfg,r.cfgHash,"mono"]]);
+h+="<h2>3. "+esc(PT.h3)+"</h2>"+kv([[PT.lB1,b1],[PT.lPol,r.policy],[PT.lFin,"<b>"+esc(r.final)+"</b>",true],[PT.lAppr,(r.action==="override"?PT.overrode:PT.approved)+" "+(ROLES[r.role]||r.role)],[PT.lJust,r.justification||PT.noJust]]);
+let n=4;
+if(post){h+="<h2>"+n+". "+esc(PT.h4)+"</h2>"+kv([[PT.lReason,reasonOf(r)],[PT.lCtl,val("controls")],[PT.lOwner,val("owner")],[PT.lReview,x&&x.reviewBy?revText(x):nr],[PT.lAcc,x&&x.accepted?PT.accYes:x?PT.accNo:nr]]);n++}
+const ck=(ok,l)=>'<span'+(ok?"":' class="pd-bad"')+">"+(ok?"✓ ":"✗ ")+esc(l)+" "+esc(ok?PT.ok:PT.bad)+"</span>";
+const ver=row?[ck(row.self,PT.vHash),ck(row.link,PT.vLink),ck(row.sp,PT.vSp),ck(row.sa,PT.vSa),ck(row.rk==="OK",PT.vCp)].join("<br>"):esc(PT.none);
+h+="<h2>"+n+". "+esc(PT.h5)+"</h2>"+kv([[PT.lHash,r.hash,"mono"],[PT.lPrev,r.prev,"mono"],[PT.lPk,r.pk,"mono"],[PT.lAk,r.ak,"mono"],[PT.lReader,r.readerHash||PT.none,"mono"],[PT.lVer+" ("+now+")",ver,true]]);n++;
+const iv={chain:!!(row&&row.self&&row.link),sig:!!(row&&row.sp&&row.sa),rekor:!!(row&&row.rk==="OK")};
+h+="<h2>"+n+". "+esc(PT.h6)+"</h2><table><tr><th>"+esc(PT.thCtl)+"</th><th>"+esc(PT.thEv)+"</th><th>"+esc(PT.thSt)+"</th></tr>"+ISO.map(c=>"<tr><td><b>A."+c[0]+"</b> "+esc(c[1])+"</td><td>"+esc(c[2])+"</td><td>"+esc(c[3](iv,[r])?PT.isoPresent:PT.isoAbsent)+"</td></tr>").join("")+'</table><p class="pd-note">'+esc(PT.isoNote)+"</p>";n++;
+const who=[];if(post)who.push(PT.rowOwner+(x&&x.owner?" ("+x.owner+")":""));who.push(ROLES[r.role]||r.role);who.push(PT.rowAudit);
+h+='<div class="pd-keep"><h2>'+n+". "+esc(PT.h7)+'</h2><table class="pd-sig"><tr><th style="width:34%">'+esc(PT.thRole)+"</th><th>"+esc(PT.thName)+"</th><th>"+esc(PT.thSig)+'</th><th style="width:16%">'+esc(PT.thDate)+"</th></tr>"+who.map(t=>"<tr><td>"+esc(t)+"</td><td></td><td></td><td></td></tr>").join("")+"</table>";n++;
+if(post)h+="<h2>"+n+". "+esc(PT.h8)+'</h2><div class="pd-out">'+[PT.out1,PT.out2,PT.out3].map(t=>'<p><span class="pd-box"></span>'+esc(t)+"</p>").join("")+"</div>"
+h+="</div>";
+return h+'<p class="pd-foot">'+esc(PT.tool)+". "+esc(PT.foot)+"</p>"}
+function regBody(v){const all=au.recs,ps=all.map((r,i)=>({r,row:v.rows[i]})).filter(o=>recPost(o.r)),ok=v.chain&&v.sig&&v.rekor&&v.l0;let od=0;
+ps.forEach(o=>{const d=daysLeft(o.r.ext&&o.r.ext.reviewBy);if(d!=null&&d<0)od++});
+let h="<h1>"+esc(PT.titleReg)+'</h1><p class="pd-meta">'+esc(PT.printed+" "+stamp()+" · "+fill(PT.regMeta,{n:ps.length,total:all.length,od:od,ver:ok?PT.regOk:PT.regBad})+" · "+PT.tool)+"</p>";
+if(!ps.length)h+="<p>"+esc(PT.regEmpty)+"</p>";
+else h+='<table class="pd-reg"><tr>'+[PT.cNo,PT.cSigned,PT.cUpd,PT.cUrg,PT.cDec,PT.cReason,PT.cOwner,PT.cReview,PT.cStatus,PT.cVer].map(t=>"<th>"+esc(t)+"</th>").join("")+"</tr>"+ps.map(({r,row})=>{const x=r.ext||{},d=daysLeft(x.reviewBy),st=d==null?PT.stNone:d<0?PT.stOver:d===0?PT.stDue:PT.stOpen,vok=!!(row&&row.self&&row.link&&row.sp&&row.sa&&row.rk==="OK");
+return"<tr><td>"+r.seq+"</td><td>"+esc(r.ts)+"</td><td>"+esc(x.patch||r.label)+(x.system?'<br><span class="pd-note">'+esc(x.system)+"</span>":"")+"</td><td>"+esc(r.ssvc)+"</td><td>"+esc(b1Of(r.ssvc))+" → <b>"+esc(r.final)+"</b></td><td>"+esc(reasonOf(r))+"</td><td>"+esc(x.owner||PT.notRec)+"</td><td>"+esc(x.reviewBy||"—")+"</td><td"+(d!=null&&d<0?' class="pd-bad"':"")+">"+esc(st)+"</td><td"+(vok?"":' class="pd-bad"')+">"+(vok?"✓":"✗")+"</td></tr>"}).join("")+"</table>";
+return h+'<p class="pd-note" style="margin-top:14pt">'+esc(PT.regSign)+'</p><p class="pd-foot">'+esc(PT.tool)+". "+esc(PT.foot)+"</p>"}
+function docHtml(d){return'<!DOCTYPE html><html lang="'+PT_LANG+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+esc(d.title)+"</title><style>"+docCss("body",d.land)+'</style></head><body><div class="pd-doc"><p class="pd-hint">'+esc(PT.screenHint)+"</p>"+d.body+"</div></body></html>"}
+async function prBuild(kind){const v=await verifyAll(au.recs,au.cps,au.reg);
+if(kind==="reg")return{title:PT.titleReg,body:regBody(v),land:true,file:PT.fileReg+"-"+todayIso()+".html"};
+const seq=+$("prSel").value,i=au.recs.findIndex(r=>r.seq===seq);if(i<0)return null;const r=au.recs[i];
+return{title:(recPost(r)?PT.titleDef:PT.titleDec)+" #"+r.seq,body:recBody(r,v.rows[i]),land:false,file:PT.fileRec+"-"+r.seq+"-"+todayIso()+".html"}}
+async function prPrint(kind){const m=$("prMsg"),d=await prBuild(kind);if(!d){m.className="msg err";m.textContent=PT.prNone;return}
+let root=$("printRoot");if(!root){root=document.createElement("div");root.id="printRoot";document.body.appendChild(root)}
+root.innerHTML="<style>"+docCss("#printRoot",d.land)+'</style><div class="pd-doc">'+d.body+"</div>";document.body.classList.add("pr");
+const done=()=>{document.body.classList.remove("pr");root.innerHTML=""};
+try{if(DSKW&&DSKW.window&&DSKW.window.print){await DSKW.window.print();done()}
+else{window.addEventListener("afterprint",done,{once:true});window.print();setTimeout(()=>{if(!matchMedia("print").matches)done()},60000)}
+m.className="msg";m.textContent=PT.prOpened}catch(e){done();m.className="msg err";m.textContent=PT.prFail}}
+async function prSave(kind){const m=$("prMsg"),d=await prBuild(kind);if(!d){m.className="msg err";m.textContent=PT.prNone;return}saveFile(d.file,docHtml(d),m)}
+$("prPrint").addEventListener("click",()=>prPrint("rec"));$("prSave").addEventListener("click",()=>prSave("rec"));
+$("prRegPrint").addEventListener("click",()=>prPrint("reg"));$("prRegSave").addEventListener("click",()=>prSave("reg"));
 async function saveFile(name,text,el){
 if(DLS){try{await DLS.save({filename:name,data:text});el.className="msg okm";el.textContent="Saved "+name+".";return}catch(e){if(e&&e.code==="declined"){el.className="msg";el.textContent="Download declined.";return}}}
 try{const u=URL.createObjectURL(new Blob([text],{type:"text/plain"}));const a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);el.className="msg";el.textContent="Download started. If nothing arrives, use the copy button instead."}catch(e){el.className="msg err";el.textContent="Downloads are blocked here; use the copy button."}}
@@ -759,7 +870,8 @@ const pubCache=new Map();
 function pubKey(reg,id){const k=reg[id];if(!k)return Promise.resolve(null);const ck=JSON.stringify(k.pub);if(!pubCache.has(ck))pubCache.set(ck,subtle.importKey("jwk",{kty:k.pub.kty,crv:k.pub.crv,x:k.pub.x,y:k.pub.y},{name:"ECDSA",namedCurve:"P-256"},false,["verify"]).catch(()=>null));return pubCache.get(ck)}
 async function signWith(sk,msg){return b64(await subtle.sign({name:"ECDSA",hash:"SHA-256"},sk,enc(msg)))}
 const BODY=["seq","ts","caseId","label","ssvc","inputs","cfgHash","uirs","level","policy","final","action","role","pk","ak","justification","readerHash","prev"];
-const bodyOf=r=>JSON.stringify(BODY.map(k=>[k,r[k]==null?null:r[k]]));
+const EXTK=["patch","system","postponed","controls","owner","reviewBy","accepted"];
+const bodyOf=r=>JSON.stringify(BODY.map(k=>[k,r[k]==null?null:r[k]]).concat(r.ext?[["ext",EXTK.map(k=>[k,r.ext[k]==null?null:r.ext[k]])]]:[]));
 const hashOf=r=>sha256(bodyOf(r));
 async function verifyAll(recs,cps,reg){const rows=[];let l0=true,chain=true,sig=true,rekor=true;const counts={};
 recs.forEach((r,i)=>{if(r.seq!==i+1)l0=false;counts[r.seq]=(counts[r.seq]||0)+1});
@@ -778,18 +890,19 @@ async function renderAudit(){renderAuSum();renderKeys();const v=await verifyAll(
 if(!au.recs.length){rk.textContent="No records yet. Approve or override a decision to start the chain.";rk.style.background="var(--bg)";rk.style.color="var(--mut)"}
 else{const ok=v.chain&&v.sig&&v.rekor&&v.l0;rk.textContent=ok?"All "+au.recs.length+" records verify: hash chain intact, every signature valid, every checkpoint matches.":"Verification failed: "+[!v.chain&&"hash chain broken",!v.sig&&"a signature does not verify",!v.rekor&&"a checkpoint does not match",!v.l0&&"sequence numbers out of order"].filter(Boolean).join("; ")+".";rk.style.background=ok?"var(--okT)":"var(--badT)";rk.style.color=ok?"var(--ok)":"var(--bad)"}
 const chip=(ok,t)=>'<span class="pill '+(ok?"p-ok":"p-bad")+'">'+t+(ok?" ✓":" ✗")+'</span>';
-$("auLedger").innerHTML=au.recs.slice().reverse().map(r=>{const i=r.seq-1,x=v.rows[au.recs.indexOf(r)];return'<div class="rec"><div class="n">#'+r.seq+'</div><div><b>'+esc(r.final)+'</b> <span class="mut small">'+(r.action==="override"?"overrode "+esc(r.policy):"approved")+" by "+esc(ROLES[r.role]||r.role)+" · "+esc(r.ts)+'</span><div class="mut small">'+esc(r.label)+" · "+esc(r.ssvc)+" + "+esc(r.level)+" ("+esc(r.uirs)+")"+(r.justification?" · “"+esc(r.justification)+"”":"")+'</div><div class="chips2">'+chip(x.self,"Hash")+chip(x.link,"Link")+chip(x.sp,"Pipeline signature")+chip(x.sa,"Approver signature")+chip(x.rk==="OK","Checkpoint")+'</div><div class="hash" style="margin-top:6px">hash '+esc(r.hash.slice(0,32))+'…</div></div></div>'}).join("");
-renderIso(v)}
+$("auLedger").innerHTML=au.recs.slice().reverse().map(r=>{const i=r.seq-1,x=v.rows[au.recs.indexOf(r)];return'<div class="rec"><div class="n">#'+r.seq+'</div><div><b>'+esc(r.final)+'</b> <span class="mut small">'+(r.action==="override"?"overrode "+esc(r.policy):"approved")+" by "+esc(ROLES[r.role]||r.role)+" · "+esc(r.ts)+'</span><div class="mut small">'+(r.ext&&r.ext.patch?esc(r.ext.patch)+" · ":"")+esc(r.label)+" · "+esc(r.ssvc)+" + "+esc(r.level)+" ("+esc(r.uirs)+")"+(r.justification?" · “"+esc(r.justification)+"”":"")+'</div><div class="chips2">'+postPill(r)+chip(x.self,"Hash")+chip(x.link,"Link")+chip(x.sp,"Pipeline signature")+chip(x.sa,"Approver signature")+chip(x.rk==="OK","Checkpoint")+'</div><div class="hash" style="margin-top:6px">hash '+esc(r.hash.slice(0,32))+'…</div></div></div>'}).join("");
+renderIso(v);renderPr()}
 document.querySelectorAll("input[name=auAct]").forEach(r=>r.addEventListener("change",()=>{$("auFinal").disabled=document.querySelector("input[name=auAct]:checked").value!=="override";$("auErr").textContent=""}));
 $("auJust").addEventListener("input",()=>$("auErr").textContent="");
 $("auAppend").addEventListener("click",async()=>{const act=document.querySelector("input[name=auAct]:checked").value,just=$("auJust").value.trim().slice(0,500),err=$("auErr"),msg=$("auMsg");
+if(!defOk())return;
 if(act==="override"&&!just){err.textContent="Give a justification before overriding the policy decision.";$("auJust").focus();return}
 if(!subtle){err.textContent="This browser cannot sign records (Web Crypto is unavailable).";return}
 $("auAppend").disabled=true;try{if(!au.cur.pipeline||!au.cur[$("auRole").value])await genKeys();
 const{r,label,caseId}=auSummaryData(),role=$("auRole").value,last=au.recs[au.recs.length-1];
-const rec={seq:au.recs.length+1,ts:stamp(),caseId,label,ssvc:ON[r.key],inputs:FIELDS.reduce((o,f)=>(o[f]=cur[f],o),{}),cfgHash:cfgHash(),uirs:r.u.toFixed(1),level:LV[r.lv],policy:r.dec,final:act==="override"?$("auFinal").value:r.dec,action:act,role,pk:au.cur.pipeline.id,ak:au.cur[role].id,justification:just,readerHash:cur.readerHash||null,prev:last?last.hash:G};
+const rec={seq:au.recs.length+1,ts:stamp(),caseId,label,ssvc:ON[r.key],inputs:FIELDS.reduce((o,f)=>(o[f]=cur[f],o),{}),cfgHash:cfgHash(),uirs:r.u.toFixed(1),level:LV[r.lv],policy:r.dec,final:act==="override"?$("auFinal").value:r.dec,action:act,role,pk:au.cur.pipeline.id,ak:au.cur[role].id,justification:just,readerHash:cur.readerHash||null,prev:last?last.hash:G};{const ex=extNow(rec.final,rec.ssvc);if(ex)rec.ext=ex}
 rec.hash=hashOf(rec);rec.sigP=await signWith(await privOf("pipeline"),rec.hash);rec.sigA=await signWith(await privOf(role),rec.hash);
-au.recs.push(rec);au.cps[rec.seq]={h:rec.hash,kp:fpOf(au.reg[rec.pk].pub),ka:fpOf(au.reg[rec.ak].pub)};saveAu();$("auJust").value="";msg.className="msg okm";msg.textContent="Record #"+rec.seq+" signed by the pipeline and the "+ROLES[role].toLowerCase()+", chained and checkpointed."}
+au.recs.push(rec);au.cps[rec.seq]={h:rec.hash,kp:fpOf(au.reg[rec.pk].pub),ka:fpOf(au.reg[rec.ak].pub)};saveAu();$("auJust").value="";clearDef();msg.className="msg okm";msg.textContent="Record #"+rec.seq+" signed by the pipeline and the "+ROLES[role].toLowerCase()+", chained and checkpointed."}
 catch(e){err.textContent="Signing failed in this browser."}finally{$("auAppend").disabled=false;renderAudit()}});
 $("auGen").addEventListener("click",async()=>{if(au.cur.pipeline){$("auKeyMsg").className="msg";$("auKeyMsg").textContent="Keys already exist; use Rotate keys to replace them.";return}try{await genKeys();$("auKeyMsg").className="msg okm";$("auKeyMsg").textContent="Three role keys generated."}catch(e){$("auKeyMsg").className="msg err";$("auKeyMsg").textContent="This browser cannot generate keys."}renderAudit()});
 $("auRotate").addEventListener("click",async()=>{try{await genKeys();$("auKeyMsg").className="msg okm";$("auKeyMsg").textContent="New keys are in use; the old public keys stay in the registry."}catch(e){$("auKeyMsg").className="msg err";$("auKeyMsg").textContent="This browser cannot generate keys."}renderAudit()});
