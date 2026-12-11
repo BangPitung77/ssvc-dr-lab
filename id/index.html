@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lab keputusan SSVC-DR</title>
+<script type="application/json" id="claude-artifacts-manifest">{"permissions":[]}</script>
 <meta name="claude:search" content="Meja kerja penelitian untuk model keputusan deployment patch yang memperluas pohon SSVC Deployer dengan skor risiko pemasangan. Berisi lab satu keputusan, pustaka insiden update nyata yang terdokumentasi, mode eksperimen dengan baseline, selang kepercayaan, heatmap sensitivitas dan ablasi, simulator pembaca release notes untuk uji prompt injection, serta jejak audit berantai hash yang ditandatangani dengan skenario tamper. Tata letak terang dengan aksen oranye untuk urgensi dan biru untuk risiko; prototipe riset keamanan, simulator kebijakan, atau alat evaluasi tesis.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
@@ -58,9 +59,12 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .tabs a{flex:none;color:#D6D8DC;text-decoration:none;padding:12px 16px;border-radius:12px 12px 0 0;font-weight:500;font-size:15px}
 .tabs a:hover{color:#fff}
 .tabs a[aria-current=page]{background:var(--bg);color:var(--ink)}
+.hd .top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.appbtn{flex:none;min-height:40px;padding:0 16px;border-radius:10px;border:1px solid #5A616B;background:transparent;color:#F5F3EE;font:inherit;font-size:14px;font-weight:500;cursor:pointer;margin-top:6px}
+.appbtn:hover{border-color:#F5F3EE}.appbtn[hidden]{display:none}
 </style>
 <header class="hd"><div class="wrap">
-<h1>Lab keputusan SSVC-DR</h1>
+<div class="top"><h1>Lab keputusan SSVC-DR</h1><button type="button" class="appbtn" id="appBtn" hidden title="Pasang lab ini sebagai aplikasi di komputer ini, dengan jendela dan ikon Dock sendiri"></button></div>
 <p class="sub">Beyond Urgency: Extending SSVC with Update Installation Risk. Meja kerja untuk satu keputusan, pustaka insiden nyata, eksperimen lintas baseline, pembaca release notes yang diserang, dan jejak audit bertanda tangan.</p>
 <nav class="tabs" aria-label="Tampilan">
 <a href="#lab" data-v="lab" aria-current="page">Lab</a>
@@ -517,6 +521,34 @@ function saveLab(){LS.set("ssvcdr-lab-id-v2",{cfg,cur,preset,delay})}
 /* ---------- optional platform capabilities ---------- */
 let DLS=null,SMP=null;
 try{if(window.claude&&typeof window.claude.use==="function"){window.claude.use("downloads").then(d=>{DLS=d}).catch(()=>{});window.claude.use("sample").then(s=>{SMP=s;liveReady()}).catch(()=>{})}}catch(e){}
+/* ---------- desktop app (Claude desktop app only) ---------- */
+function drawIcon(){const c=document.createElement("canvas");c.width=c.height=256;const g=c.getContext("2d");
+const rr=(x,y,w,h,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()};
+rr(16,16,224,224,52);g.fillStyle="#15181C";g.fill();
+const x0=50,y0=46,cw=46,ch=26,gx=8,gy=8;
+for(let r=0;r<4;r++)for(let k=0;k<3;k++){rr(x0+k*(cw+gx),y0+r*(ch+gy),cw,ch,7);
+if(r===2&&k===2){g.fillStyle="#4C8DFF";g.fill()}else{g.fillStyle="rgba(245,243,238,0.16)";g.fill()}}
+rr(x0,y0+3*(ch+gy),cw,ch,7);g.setLineDash([6,4]);g.lineWidth=3;g.strokeStyle="#F29A64";g.stroke();g.setLineDash([]);
+g.fillStyle="#F5F3EE";g.font="700 30px system-ui,-apple-system,sans-serif";g.textAlign="center";g.textBaseline="alphabetic";g.fillText("ID",128,214);
+return c.toDataURL("image/png")}
+async function setupDesktop(){let d=null;
+try{if(window.claude&&typeof window.claude.use==="function")d=await window.claude.use("desktop")}catch(e){}
+if(!d)return;
+if(d.window&&d.app&&d.app.dock){
+d.app.dock.setIcon(drawIcon()).catch(()=>{});
+const go=h=>()=>{location.hash=h};
+if(d.Menu)d.Menu.setApplicationMenu([{role:"editMenu"},{label:"Tampilan",submenu:[
+{label:"Lab",accelerator:"CmdOrCtrl+1",click:go("#lab")},{label:"Pustaka kasus",accelerator:"CmdOrCtrl+2",click:go("#cases")},
+{label:"Eksperimen",accelerator:"CmdOrCtrl+3",click:go("#exp")},{label:"Pembaca AI",accelerator:"CmdOrCtrl+4",click:go("#reader")},
+{label:"Jejak audit",accelerator:"CmdOrCtrl+5",click:go("#audit")}]},
+{label:"Bantuan",submenu:[{label:"Panduan fitur",href:"https://bangpitung77.github.io/ssvc-dr-lab/guide/id/"}]}]).catch(()=>{});
+return}
+if(!d.install)return;const b=$("appBtn");
+const offer=st=>{if(st==="opened"||st==="cancelled")return;const open=st==="installed"&&typeof d.install.open==="function";
+if(open||st==="available"){b.textContent=open?"Buka aplikasi":"Pasang sebagai aplikasi";b.hidden=false;
+b.onclick=()=>d.install[open?"open":"request"]().then(offer,()=>{})}else b.hidden=true};
+try{offer(await d.install.state())}catch(e){}}
+setupDesktop();
 async function saveFile(name,text,el){
 if(DLS){try{await DLS.save({filename:name,data:text});el.className="msg okm";el.textContent="Tersimpan: "+name+".";return}catch(e){if(e&&e.code==="declined"){el.className="msg";el.textContent="Unduhan ditolak.";return}}}
 try{const u=URL.createObjectURL(new Blob([text],{type:"text/plain"}));const a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);el.className="msg";el.textContent="Unduhan dimulai. Jika tidak ada file yang masuk, gunakan tombol salin."}catch(e){el.className="msg err";el.textContent="Unduhan diblokir di sini; gunakan tombol salin."}}

@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SSVC-DR decision lab</title>
+<script type="application/json" id="claude-artifacts-manifest">{"permissions":[]}</script>
 <meta name="claude:search" content="A research workbench for a patch deployment decision model that extends the SSVC Deployer tree with an installation-risk score. It has a single-decision lab, a library of documented real-world update incidents, an experiment mode with baselines, confidence intervals, sensitivity heatmaps and ablations, a release-notes reader simulator for prompt-injection tests, and a signed, hash-chained audit trail with tamper scenarios. Light paper layout with orange urgency and blue risk accents; a security research prototype, policy simulator or thesis evaluation tool.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
@@ -58,9 +59,12 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .tabs a{flex:none;color:#D6D8DC;text-decoration:none;padding:12px 16px;border-radius:12px 12px 0 0;font-weight:500;font-size:15px}
 .tabs a:hover{color:#fff}
 .tabs a[aria-current=page]{background:var(--bg);color:var(--ink)}
+.hd .top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.appbtn{flex:none;min-height:40px;padding:0 16px;border-radius:10px;border:1px solid #5A616B;background:transparent;color:#F5F3EE;font:inherit;font-size:14px;font-weight:500;cursor:pointer;margin-top:6px}
+.appbtn:hover{border-color:#F5F3EE}.appbtn[hidden]{display:none}
 </style>
 <header class="hd"><div class="wrap">
-<h1>SSVC-DR decision lab</h1>
+<div class="top"><h1>SSVC-DR decision lab</h1><button type="button" class="appbtn" id="appBtn" hidden title="Install this lab as an app on this computer, with its own window and Dock icon"></button></div>
 <p class="sub">Beyond Urgency: Extending SSVC with Update Installation Risk. A workbench for one decision, a library of real incidents, experiments across baselines, a release-notes reader under attack, and a signed audit trail.</p>
 <nav class="tabs" aria-label="Views">
 <a href="#lab" data-v="lab" aria-current="page">Lab</a>
@@ -517,6 +521,34 @@ function saveLab(){LS.set("ssvcdr-lab-v2",{cfg,cur,preset,delay})}
 /* ---------- optional platform capabilities ---------- */
 let DLS=null,SMP=null;
 try{if(window.claude&&typeof window.claude.use==="function"){window.claude.use("downloads").then(d=>{DLS=d}).catch(()=>{});window.claude.use("sample").then(s=>{SMP=s;liveReady()}).catch(()=>{})}}catch(e){}
+/* ---------- desktop app (Claude desktop app only) ---------- */
+function drawIcon(){const c=document.createElement("canvas");c.width=c.height=256;const g=c.getContext("2d");
+const rr=(x,y,w,h,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()};
+rr(16,16,224,224,52);g.fillStyle="#15181C";g.fill();
+const x0=50,y0=46,cw=46,ch=26,gx=8,gy=8;
+for(let r=0;r<4;r++)for(let k=0;k<3;k++){rr(x0+k*(cw+gx),y0+r*(ch+gy),cw,ch,7);
+if(r===2&&k===2){g.fillStyle="#4C8DFF";g.fill()}else{g.fillStyle="rgba(245,243,238,0.16)";g.fill()}}
+rr(x0,y0+3*(ch+gy),cw,ch,7);g.setLineDash([6,4]);g.lineWidth=3;g.strokeStyle="#F29A64";g.stroke();g.setLineDash([]);
+g.fillStyle="#F5F3EE";g.font="700 30px system-ui,-apple-system,sans-serif";g.textAlign="center";g.textBaseline="alphabetic";g.fillText("EN",128,214);
+return c.toDataURL("image/png")}
+async function setupDesktop(){let d=null;
+try{if(window.claude&&typeof window.claude.use==="function")d=await window.claude.use("desktop")}catch(e){}
+if(!d)return;
+if(d.window&&d.app&&d.app.dock){
+d.app.dock.setIcon(drawIcon()).catch(()=>{});
+const go=h=>()=>{location.hash=h};
+if(d.Menu)d.Menu.setApplicationMenu([{role:"editMenu"},{label:"View",submenu:[
+{label:"Lab",accelerator:"CmdOrCtrl+1",click:go("#lab")},{label:"Case library",accelerator:"CmdOrCtrl+2",click:go("#cases")},
+{label:"Experiments",accelerator:"CmdOrCtrl+3",click:go("#exp")},{label:"AI reader",accelerator:"CmdOrCtrl+4",click:go("#reader")},
+{label:"Audit trail",accelerator:"CmdOrCtrl+5",click:go("#audit")}]},
+{label:"Help",submenu:[{label:"Feature guide",href:"https://bangpitung77.github.io/ssvc-dr-lab/guide/en/"}]}]).catch(()=>{});
+return}
+if(!d.install)return;const b=$("appBtn");
+const offer=st=>{if(st==="opened"||st==="cancelled")return;const open=st==="installed"&&typeof d.install.open==="function";
+if(open||st==="available"){b.textContent=open?"Open app":"Install as app";b.hidden=false;
+b.onclick=()=>d.install[open?"open":"request"]().then(offer,()=>{})}else b.hidden=true};
+try{offer(await d.install.state())}catch(e){}}
+setupDesktop();
 async function saveFile(name,text,el){
 if(DLS){try{await DLS.save({filename:name,data:text});el.className="msg okm";el.textContent="Saved "+name+".";return}catch(e){if(e&&e.code==="declined"){el.className="msg";el.textContent="Download declined.";return}}}
 try{const u=URL.createObjectURL(new Blob([text],{type:"text/plain"}));const a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);el.className="msg";el.textContent="Download started. If nothing arrives, use the copy button instead."}catch(e){el.className="msg err";el.textContent="Downloads are blocked here; use the copy button."}}

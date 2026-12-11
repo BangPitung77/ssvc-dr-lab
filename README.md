@@ -54,6 +54,8 @@ Documented cases summarise their linked sources; verify each primary source befo
 
 Each page is one self-contained HTML file with no build step. Open it in a browser served over HTTPS or localhost (Web Crypto needs a secure context). State is kept in the browser's local storage.
 
+The author's copies on claude.ai can also be installed as desktop apps from the Claude desktop app (an "Install as app" button appears in the page header there). On GitHub Pages the button stays hidden and the lab runs as a web page.
+
 ## Source data
 
 SSVC urgency outcomes come from CERT/CC's `deployer_patch_application_priority_1_0_0.csv` in the [CERTCC/SSVC repository](https://github.com/CERTCC/SSVC/blob/main/data/csv/ssvc/deployer_patch_application_priority_1_0_0.csv).
