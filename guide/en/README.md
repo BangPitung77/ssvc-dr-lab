@@ -301,6 +301,31 @@ A proposed mapping links the record evidence to ten ISO/IEC 27001:2022 Annex A c
 
 The verification report, holding the check summary, the role-key registry, the per-record checks and the control mapping, downloads as Markdown or copies to the clipboard for a thesis appendix. The tamper-bench table is reported separately, from the page.
 
+### Postponed patches and printable records
+
+When the decision about to be signed postpones the patch, the approval form asks for the record an ISO/IEC 27001 auditor expects for a vulnerability that stays open. A decision counts as postponed when the patch is not deployed in this cycle (Defer, Hold and review, Block, or Urgent review with mitigation), or when it is deployed later than the original SSVC tree would deploy it.
+
+| Field | When it is required |
+| --- | --- |
+| Update or patch, and affected system | Whenever the patch is postponed; optional otherwise |
+| Compensating controls while the patch waits | Whenever the patch is postponed; "None" with a reason is accepted |
+| Risk owner | Whenever the patch is postponed |
+| Review-by date | Whenever the patch is postponed; today or later |
+| Acceptance of the residual risk until the review date | Whenever the patch is postponed |
+
+These fields are signed and hash-chained with the rest of the record, so a later change to a review date or a risk owner breaks verification. Records made before this version still verify.
+
+The "Printable records for audit" pane produces two A4 documents:
+
+- **Decision record** for any ledger entry: the update and system, the urgency and installation-risk basis, the B1, policy and final decisions, the postponement and risk-acceptance section, the record's hashes and their verification at the time of printing, the proposed ISO control mapping, a sign-off table for wet signatures and, for a postponement, an "outcome at review" checklist.
+- **Register of postponed patches**, in landscape: every postponed entry with its reason, risk owner, review date and status (open, due today or overdue), for an audit or a management review.
+
+On GitHub Pages and in the installed desktop app, Print opens the print dialog. On claude.ai the lab offers Save instead: the saved HTML file prints, or saves as PDF, from any browser.
+
+![First page of a printed postponement record](img/8-print-record.png)
+
+*Figure 8. First page of a printed postponement record, with sample data.*
+
 ## Validity and limitations
 
 The lab is a demonstration and a test harness, not evidence by itself. The distinction below should be kept explicit when it is cited in the thesis.

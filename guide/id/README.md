@@ -300,6 +300,31 @@ Tabel kelayakan audit adalah usulan pemetaan bukti dalam catatan ke kontrol Anne
 
 Laporan verifikasi dapat diunduh sebagai Markdown; isinya ringkasan pemeriksaan, daftar kunci, setiap catatan beserta hasil verifikasinya, dan tabel pemetaan ISO.
 
+### Patch yang ditunda dan rekaman cetak
+
+Bila keputusan yang akan ditandatangani menunda patch, formulir persetujuan meminta rekaman yang diharapkan auditor ISO/IEC 27001 untuk kerentanan yang tetap terbuka. Sebuah keputusan dianggap menunda bila patch tidak dipasang pada siklus ini (Tunda, Hold dan review, Block, atau Review mendesak dan mitigasi), atau dipasang lebih lambat daripada tindakan pohon SSVC asli.
+
+| Kolom | Kapan wajib diisi |
+| --- | --- |
+| Update atau patch, dan sistem terdampak | Setiap kali patch ditunda; opsional bila tidak |
+| Kontrol kompensasi selama patch ditunda | Setiap kali patch ditunda; "Tidak ada" beserta alasannya diterima |
+| Pemilik risiko | Setiap kali patch ditunda |
+| Tanggal tinjauan | Setiap kali patch ditunda; hari ini atau sesudahnya |
+| Penerimaan risiko residual sampai tanggal tinjauan | Setiap kali patch ditunda |
+
+Kolom-kolom ini ikut ditandatangani dan dirantai hash bersama isi catatan lainnya, sehingga perubahan tanggal tinjauan atau pemilik risiko di kemudian hari akan menggagalkan verifikasi. Catatan yang dibuat sebelum versi ini tetap terverifikasi.
+
+Panel "Rekaman cetak untuk audit" menghasilkan dua dokumen A4:
+
+- **Rekaman keputusan** untuk setiap entri ledger: update dan sistem, dasar urgensi dan risiko pemasangan, keputusan B1, kebijakan, dan akhir, bagian penundaan dan penerimaan risiko, hash catatan beserta hasil verifikasinya saat dicetak, usulan pemetaan kontrol ISO, tabel pengesahan untuk tanda tangan basah, dan, untuk penundaan, daftar periksa "hasil saat tinjauan".
+- **Register patch yang ditunda**, dalam orientasi lanskap: setiap entri yang ditunda beserta alasan, pemilik risiko, tanggal tinjauan, dan statusnya (terbuka, jatuh tempo, atau terlambat), untuk audit atau tinjauan manajemen.
+
+Di GitHub Pages dan di aplikasi desktop yang terpasang, tombol Cetak membuka dialog cetak. Di claude.ai lab menawarkan tombol Simpan: berkas HTML yang disimpan dapat dicetak, atau disimpan sebagai PDF, dari peramban mana pun.
+
+![Halaman pertama rekaman penundaan yang dicetak](img/8-print-record.png)
+
+*Gambar 8. Halaman pertama rekaman penundaan yang dicetak, dengan data contoh.*
+
 ## Validitas dan keterbatasan
 
 Lab ini mendemonstrasikan logika keputusan dan mekanisme bukti, bukan hasil evaluasi tesis. Strukturnya mengikuti desain tesis, sedangkan angka-angkanya masih placeholder.
