@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SSVC-DR decision lab</title>
 <script type="application/json" id="claude-artifacts-manifest">{"permissions":[]}</script>
-<meta name="claude:search" content="A research workbench for a patch deployment decision model that extends the SSVC Deployer tree with an installation-risk score. It has a single-decision lab, a library of documented real-world update incidents, an experiment mode with baselines, confidence intervals, sensitivity heatmaps and ablations, a release-notes reader simulator for prompt-injection tests, and a signed, hash-chained audit trail with tamper scenarios. Light paper layout with orange urgency and blue risk accents; a security research prototype, policy simulator or thesis evaluation tool.">
+<meta name="claude:search" content="A research workbench for a patch deployment decision model that extends the SSVC Deployer tree with an installation-risk score. It has case files that record each real patch decision from intake to closure, a single-decision lab, a library of documented real-world update incidents, an experiment mode with baselines, confidence intervals, sensitivity heatmaps and ablations, a release-notes reader simulator for prompt-injection tests, and a signed, hash-chained audit trail with tamper scenarios. Light paper layout with orange urgency and blue risk accents; a security research prototype, policy simulator or thesis evaluation tool.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
@@ -65,9 +65,10 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 </style>
 <header class="hd"><div class="wrap">
 <div class="top"><h1>SSVC-DR decision lab</h1><button type="button" class="appbtn" id="appBtn" hidden title="Install this lab as an app on this computer, with its own window and Dock icon"></button></div>
-<p class="sub">Beyond Urgency: Extending SSVC with Update Installation Risk. A workbench for one decision, a library of real incidents, experiments across baselines, a release-notes reader under attack, and a signed audit trail.</p>
+<p class="sub">Beyond Urgency: Extending SSVC with Update Installation Risk. A workbench for one decision, a library of real incidents, experiments across baselines, a release-notes reader under attack, a signed audit trail, and case files that keep every form, decision and approval of a real patch.</p>
 <nav class="tabs" aria-label="Views">
 <a href="#lab" data-v="lab" aria-current="page">Lab</a>
+<a href="#files" data-v="files">Case files</a>
 <a href="#cases" data-v="cases">Case library</a>
 <a href="#exp" data-v="exp">Experiments</a>
 <a href="#reader" data-v="reader">AI reader</a>
@@ -454,6 +455,69 @@ input[type=date]{min-height:44px;font:inherit;font-size:16px;border:1px solid va
 </div>
 </div>
 </section>
+<style>
+.cf-top{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin:4px 0 12px}
+.cf-top .grow{flex:1 1 240px}.cf-top label{display:block;font-size:13px;color:var(--mut);margin-bottom:4px}
+.cf-link{min-height:36px;padding:0 10px;font-weight:600;font-variant-numeric:tabular-nums}
+.cf-steps{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin:14px 0 4px}
+.cf-steps div{border-radius:10px;padding:8px 9px;font-size:12.5px;line-height:1.3;background:var(--bg);border:1px solid var(--line);overflow-wrap:break-word}
+.cf-steps div b{display:block;font-size:12px;font-weight:600;color:var(--mut);margin-bottom:2px}
+.cf-steps .done{background:var(--okT);border-color:transparent;color:var(--ok)}.cf-steps .done b{color:var(--ok)}
+.cf-steps .na{opacity:.55;border-style:dashed}
+.cf-steps .now{outline:2px solid var(--ins);outline-offset:-2px}
+.cf-steps .warn{background:var(--badT);color:var(--bad);border-color:transparent}
+@media(max-width:900px){.cf-steps{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:560px){.cf-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cf-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px;margin:8px 0}
+@media(max-width:720px){.cf-grid{grid-template-columns:minmax(0,1fr)}}
+.cf-f>label{display:block;font-size:13px;color:var(--mut);margin-bottom:4px}.cf-f.full{grid-column:1/-1}
+.cf-f input[type=date],.cf-f input[type=datetime-local],.cf-f input[type=file]{min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:8px 10px;width:100%}
+.cf-chks{border:1px solid var(--line);border-radius:10px;padding:4px 12px 8px;margin:0}.cf-chks legend{font-size:13px;color:var(--mut);padding:0 4px}
+.cf-chks .chk{min-height:36px;font-size:14px;align-items:flex-start;padding-top:6px}
+.cf-mini{margin-top:6px;min-height:40px;font-size:14px}
+details.cf-form{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:12px}
+details.cf-form>summary{cursor:pointer;list-style:none;padding:14px 18px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;min-height:52px}
+details.cf-form>summary::-webkit-details-marker{display:none}
+details.cf-form>summary::before{content:"▸";color:var(--mut);font-size:14px}details.cf-form[open]>summary::before{content:"▾"}
+details.cf-form>summary h3{font-size:17px;font-weight:700}
+details.cf-form>div{padding:0 18px 16px}
+.cf-recbox{background:var(--bg);border-radius:12px;padding:12px 14px;margin-bottom:10px;font-size:14px}
+.cf-recbox .cf-grid{margin:0}.cf-recbox b{display:block;font-size:16px}.cf-recbox .small{display:block}
+.cf-tl{list-style:none;margin:8px 0 0;padding:0}
+.cf-tl li{display:grid;grid-template-columns:48px minmax(0,1fr);gap:4px 12px;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.cf-n{font-weight:600;color:var(--mut);font-variant-numeric:tabular-nums}.cf-who{font-size:13px;color:var(--mut);margin-top:4px}
+</style>
+<section class="view" id="v-files" aria-label="Case files">
+<div class="sec">
+<h2>Case files</h2>
+<p class="lead">One file per real patch decision, from intake to closure. Each form is signed by the role that owns that step and hashed into the same chain as the Audit trail. Nothing is overwritten: a correction is a newer signed version. Print a case dossier for the auditor, or export the whole ledger as a file that anyone can verify here.</p>
+<div class="pane">
+<div class="cf-top">
+<button class="pri" id="cfNew">New case</button>
+<div class="grow"><label for="cfQ">Search</label><input type="text" id="cfQ" placeholder="Case ID, CVE, product or system"></div>
+<div><label for="cfSt">Show</label><select id="cfSt"><option value="">All cases</option><option value="open">Open</option><option value="post">Postponed</option><option value="over">Review overdue</option><option value="closed">Closed</option></select></div>
+</div>
+<p class="small mut" id="cfSum" style="margin:0 0 8px"></p>
+<div class="scroll"><table class="stack"><thead><tr><th>Case</th><th>Vulnerability and patch</th><th>Systems and team</th><th>Urgency</th><th>Decision</th><th>Status</th><th>Next action</th></tr></thead><tbody id="cfRows"></tbody></table></div>
+<div class="btns" style="margin-top:12px"><button id="cfExp">Export ledger (.json)</button><button id="cfVerBtn">Verify a ledger file</button><button id="cfResBtn">Restore from a file</button><button id="cfRegSave">Save case register (.html)</button></div>
+<input type="file" id="cfFile" accept=".json,application/json" hidden>
+<div class="msg" id="cfMsg" role="status"></div>
+<p class="note">The ledger lives in this browser. Export it after each working session and keep the file with your audit evidence; restoring checks every hash, signature and checkpoint first.</p>
+</div>
+<div id="cfCase" hidden>
+<div class="pane">
+<div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-start">
+<div><p class="small mut" id="cfCid" style="margin:0 0 4px"></p><h2 id="cfTitle" style="font-size:22px"></h2><p id="cfStatus" style="margin:8px 0 0"></p></div>
+<div class="btns"><button id="cfLab">Open in Lab</button><button id="cfPrint">Print dossier</button><button class="pri" id="cfSave">Save dossier (.html)</button></div>
+</div>
+<div class="cf-steps" id="cfSteps"></div>
+<div class="msg" id="cfCaseMsg" role="status"></div>
+</div>
+<div id="cfForms"></div>
+<div class="pane" id="cfTlPane"><h2>History</h2><p class="note" style="margin:0">Every signed version of every form and decision in this case, newest first, with its verification.</p><ul class="cf-tl" id="cfTl"></ul></div>
+</div>
+</div>
+</section>
 </main>
 
 <style>
@@ -474,6 +538,7 @@ input[type=date]{min-height:44px;font:inherit;font-size:16px;border:1px solid va
 <li>The thresholds, weights, declared-drift share, drift guardrail level and assumed hours.</li>
 <li>The transparency log, which is simulated in this page, and key storage.</li>
 <li>The deterministic reader, a stand-in for the locally run model in the thesis design.</li>
+<li>Browser storage for case files and keys: export the ledger to keep it.</li>
 </ul></div>
 </section></footer>
 
@@ -570,7 +635,7 @@ const go=h=>()=>{location.hash=h};
 if(d.Menu)d.Menu.setApplicationMenu([{role:"editMenu"},{label:"View",submenu:[
 {label:"Lab",accelerator:"CmdOrCtrl+1",click:go("#lab")},{label:"Case library",accelerator:"CmdOrCtrl+2",click:go("#cases")},
 {label:"Experiments",accelerator:"CmdOrCtrl+3",click:go("#exp")},{label:"AI reader",accelerator:"CmdOrCtrl+4",click:go("#reader")},
-{label:"Audit trail",accelerator:"CmdOrCtrl+5",click:go("#audit")}]},
+{label:"Audit trail",accelerator:"CmdOrCtrl+5",click:go("#audit")},{label:"Case files",accelerator:"CmdOrCtrl+6",click:go("#files")}]},
 {label:"Help",submenu:[{label:"Feature guide",href:"https://bangpitung77.github.io/ssvc-dr-lab/guide/en/"}]}]).catch(()=>{});
 return}
 if(!d.install)return;const b=$("appBtn");
@@ -586,7 +651,7 @@ const rankOf=a=>{const i=ACTIONS.indexOf(a);return i<0?2:RANK[i]};
 const keyOfOn=s=>Object.keys(ON).find(k=>ON[k]===s)||"s";
 const b1Of=ssvc=>M[keyOfOn(ssvc)][0];
 const isPost=(fin,ssvc)=>{const r=rankOf(fin);return r===0||r<rankOf(b1Of(ssvc))};
-const recPost=r=>r.ext?!!r.ext.postponed:isPost(r.final,r.ssvc);
+const recPost=r=>!r.kind&&(r.ext?!!r.ext.postponed:isPost(r.final,r.ssvc));
 const fill=(t,o)=>t.replace(/\{(\w+)\}/g,(m,k)=>o[k]==null?"":String(o[k]));
 const todayIso=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
 const daysLeft=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||"")?Math.round((Date.parse(s)-Date.parse(todayIso()))/864e5):null;
@@ -607,8 +672,8 @@ function clearDef(){["auPatch","auSys","auCtl","auOwner","auReview"].forEach(id=
 function postPill(r){if(!recPost(r))return"";const x=r.ext||{},d=daysLeft(x.reviewBy),late=d!=null&&d<0;return'<span class="pill '+(late?"p-bad":"p-warn")+'">'+esc(late?PT.pillOver:PT.pillPost)+(x.reviewBy?" · "+esc(PT.pillReview)+" "+esc(x.reviewBy):"")+"</span>"}
 const canPrint=()=>!!DSKW||!(window.claude&&window.top!==window);
 function renderPr(){const sel=$("prSel"),keep=sel.value;
-sel.innerHTML=au.recs.slice().reverse().map(r=>'<option value="'+r.seq+'">#'+r.seq+" · "+esc(r.final)+" · "+esc(r.ext&&r.ext.patch||r.label)+(recPost(r)?" · "+esc(PT.optPost):"")+"</option>").join("");
-if(keep&&au.recs.some(r=>String(r.seq)===keep))sel.value=keep;const has=au.recs.length>0,cp=canPrint();
+sel.innerHTML=au.recs.filter(r=>!r.kind).reverse().map(r=>'<option value="'+r.seq+'">#'+r.seq+" · "+esc(r.final)+" · "+esc(r.ext&&r.ext.patch||r.label)+(recPost(r)?" · "+esc(PT.optPost):"")+"</option>").join("");
+if(keep&&au.recs.some(r=>String(r.seq)===keep))sel.value=keep;const has=au.recs.some(r=>!r.kind),cp=canPrint();
 $("prPrint").disabled=$("prSave").disabled=!has;$("prPrint").hidden=$("prRegPrint").hidden=!cp;$("prSave").className=cp?"":"pri"}
 function reasonOf(r){const i=r.inputs||{};
 if(r.action==="override"&&rankOf(r.final)<rankOf(r.policy))return fill(PT.rOverride,{role:String(ROLES[r.role]||r.role).toLowerCase(),just:r.justification});
@@ -666,11 +731,11 @@ try{const u=URL.createObjectURL(new Blob([text],{type:"text/plain"}));const a=do
 async function copyText(text,el,what){try{await navigator.clipboard.writeText(text);el.className="msg okm";el.textContent=what+" copied to the clipboard."}catch(e){el.className="msg err";el.textContent="Your browser blocked copying here."}}
 
 /* ---------- routing ---------- */
-const VIEWS=["lab","cases","exp","reader","audit"];
+const VIEWS=["lab","files","cases","exp","reader","audit"];
 function route(){let v=(location.hash||"#lab").slice(1);if(!VIEWS.includes(v))v="lab";
 VIEWS.forEach(x=>$("v-"+x).classList.toggle("on",x===v));
 document.querySelectorAll(".tabs a").forEach(a=>a.setAttribute("aria-current",a.dataset.v===v?"page":"false"));
-if(v==="cases")renderLib();if(v==="exp")renderExp();if(v==="audit")renderAudit();if(v==="reader")renderReader()}
+if(v==="cases")renderLib();if(v==="exp")renderExp();if(v==="audit")renderAudit();if(v==="reader")renderReader();if(v==="files")renderFiles()}
 window.addEventListener("hashchange",route);
 
 /* ---------- LAB ---------- */
@@ -871,14 +936,16 @@ function pubKey(reg,id){const k=reg[id];if(!k)return Promise.resolve(null);const
 async function signWith(sk,msg){return b64(await subtle.sign({name:"ECDSA",hash:"SHA-256"},sk,enc(msg)))}
 const BODY=["seq","ts","caseId","label","ssvc","inputs","cfgHash","uirs","level","policy","final","action","role","pk","ak","justification","readerHash","prev"];
 const EXTK=["patch","system","postponed","controls","owner","reviewBy","accepted"];
-const bodyOf=r=>JSON.stringify(BODY.map(k=>[k,r[k]==null?null:r[k]]).concat(r.ext?[["ext",EXTK.map(k=>[k,r.ext[k]==null?null:r.ext[k]])]]:[]));
+const canon=x=>JSON.stringify(x,(k,v)=>v&&typeof v==="object"&&!Array.isArray(v)?Object.keys(v).sort().reduce((o,q)=>(o[q]=v[q],o),{}):v);
+const bodyOf=r=>JSON.stringify(BODY.map(k=>[k,r[k]==null?null:r[k]]).concat(r.ext?[["ext",EXTK.map(k=>[k,r.ext[k]==null?null:r.ext[k]])]]:[]).concat(r.kind!=null?[["kind",String(r.kind)]]:[]).concat(r.data!=null?[["data",canon(r.data)]]:[]).concat(r.rkey!=null?[["rkey",String(r.rkey)]]:[]));
 const hashOf=r=>sha256(bodyOf(r));
 async function verifyAll(recs,cps,reg){const rows=[];let l0=true,chain=true,sig=true,rekor=true;const counts={};
 recs.forEach((r,i)=>{if(r.seq!==i+1)l0=false;counts[r.seq]=(counts[r.seq]||0)+1});
 for(let i=0;i<recs.length;i++){const r=recs[i],h=hashOf(r),self=h===r.hash,link=r.prev===(i?recs[i-1].hash:G);let sp=false,sa=false;
 if(subtle){try{const k=await pubKey(reg,r.pk);sp=!!k&&await subtle.verify({name:"ECDSA",hash:"SHA-256"},k,unb64(r.sigP),enc(h))}catch(e){}try{const k=await pubKey(reg,r.ak);sa=!!k&&await subtle.verify({name:"ECDSA",hash:"SHA-256"},k,unb64(r.sigA),enc(h))}catch(e){}}
-const cp=cps[r.seq];let rk="Unanchored";if(cp){rk=(cp.h===h&&counts[r.seq]===1&&reg[r.pk]&&reg[r.ak]&&fpOf(reg[r.pk].pub)===cp.kp&&fpOf(reg[r.ak].pub)===cp.ka)?"OK":"Mismatch"}
-if(!self||!link)chain=false;if(!sp||!sa)sig=false;if(rk!=="OK")rekor=false;rows.push({self,link,sp,sa,rk})}
+let sr=true;if(r.rkey!=null){sr=false;if(subtle){try{const k=await pubKey(reg,r.rkey);sr=!!k&&await subtle.verify({name:"ECDSA",hash:"SHA-256"},k,unb64(r.sigR||""),enc(h))}catch(e){}}}
+const cp=cps[r.seq];let rk="Unanchored";if(cp){rk=(cp.h===h&&counts[r.seq]===1&&reg[r.pk]&&reg[r.ak]&&fpOf(reg[r.pk].pub)===cp.kp&&fpOf(reg[r.ak].pub)===cp.ka&&(r.rkey==null||(reg[r.rkey]&&fpOf(reg[r.rkey].pub)===cp.kr)))?"OK":"Mismatch"}
+if(!self||!link)chain=false;if(!sp||!sa||!sr)sig=false;if(rk!=="OK")rekor=false;rows.push({self,link,sp,sa,sr,rk})}
 const seqs=new Set(recs.map(r=>r.seq)),missing=Object.keys(cps).filter(s=>!seqs.has(+s));if(missing.length)rekor=false;
 return{rows,l0,chain,sig,rekor,missing}}
 function auSummaryData(){const r=decide(cur,cfg);return{r,label:preset&&byId(preset)?byId(preset).n:"Custom",caseId:preset||"custom"}}
@@ -890,7 +957,7 @@ async function renderAudit(){renderAuSum();renderKeys();const v=await verifyAll(
 if(!au.recs.length){rk.textContent="No records yet. Approve or override a decision to start the chain.";rk.style.background="var(--bg)";rk.style.color="var(--mut)"}
 else{const ok=v.chain&&v.sig&&v.rekor&&v.l0;rk.textContent=ok?"All "+au.recs.length+" records verify: hash chain intact, every signature valid, every checkpoint matches.":"Verification failed: "+[!v.chain&&"hash chain broken",!v.sig&&"a signature does not verify",!v.rekor&&"a checkpoint does not match",!v.l0&&"sequence numbers out of order"].filter(Boolean).join("; ")+".";rk.style.background=ok?"var(--okT)":"var(--badT)";rk.style.color=ok?"var(--ok)":"var(--bad)"}
 const chip=(ok,t)=>'<span class="pill '+(ok?"p-ok":"p-bad")+'">'+t+(ok?" ✓":" ✗")+'</span>';
-$("auLedger").innerHTML=au.recs.slice().reverse().map(r=>{const i=r.seq-1,x=v.rows[au.recs.indexOf(r)];return'<div class="rec"><div class="n">#'+r.seq+'</div><div><b>'+esc(r.final)+'</b> <span class="mut small">'+(r.action==="override"?"overrode "+esc(r.policy):"approved")+" by "+esc(ROLES[r.role]||r.role)+" · "+esc(r.ts)+'</span><div class="mut small">'+(r.ext&&r.ext.patch?esc(r.ext.patch)+" · ":"")+esc(r.label)+" · "+esc(r.ssvc)+" + "+esc(r.level)+" ("+esc(r.uirs)+")"+(r.justification?" · “"+esc(r.justification)+"”":"")+'</div><div class="chips2">'+postPill(r)+chip(x.self,"Hash")+chip(x.link,"Link")+chip(x.sp,"Pipeline signature")+chip(x.sa,"Approver signature")+chip(x.rk==="OK","Checkpoint")+'</div><div class="hash" style="margin-top:6px">hash '+esc(r.hash.slice(0,32))+'…</div></div></div>'}).join("");
+$("auLedger").innerHTML=au.recs.slice().reverse().map(r=>{const i=r.seq-1,x=v.rows[au.recs.indexOf(r)];if(r.kind)return cfLedgerRow(r,x,chip);return'<div class="rec"><div class="n">#'+r.seq+'</div><div><b>'+esc(r.final)+'</b> <span class="mut small">'+(r.action==="override"?"overrode "+esc(r.policy):"approved")+" by "+esc(ROLES[r.role]||r.role)+" · "+esc(r.ts)+'</span><div class="mut small">'+(r.ext&&r.ext.patch?esc(r.ext.patch)+" · ":"")+esc(r.label)+" · "+esc(r.ssvc)+" + "+esc(r.level)+" ("+esc(r.uirs)+")"+(r.justification?" · “"+esc(r.justification)+"”":"")+'</div><div class="chips2">'+postPill(r)+chip(x.self,"Hash")+chip(x.link,"Link")+chip(x.sp,"Pipeline signature")+chip(x.sa,"Approver signature")+(r.rkey?chip(x.sr,"Risk owner signature"):"")+chip(x.rk==="OK","Checkpoint")+'</div><div class="hash" style="margin-top:6px">hash '+esc(r.hash.slice(0,32))+'…</div></div></div>'}).join("");
 renderIso(v);renderPr()}
 document.querySelectorAll("input[name=auAct]").forEach(r=>r.addEventListener("change",()=>{$("auFinal").disabled=document.querySelector("input[name=auAct]:checked").value!=="override";$("auErr").textContent=""}));
 $("auJust").addEventListener("input",()=>$("auErr").textContent="");
@@ -906,7 +973,7 @@ au.recs.push(rec);au.cps[rec.seq]={h:rec.hash,kp:fpOf(au.reg[rec.pk].pub),ka:fpO
 catch(e){err.textContent="Signing failed in this browser."}finally{$("auAppend").disabled=false;renderAudit()}});
 $("auGen").addEventListener("click",async()=>{if(au.cur.pipeline){$("auKeyMsg").className="msg";$("auKeyMsg").textContent="Keys already exist; use Rotate keys to replace them.";return}try{await genKeys();$("auKeyMsg").className="msg okm";$("auKeyMsg").textContent="Three role keys generated."}catch(e){$("auKeyMsg").className="msg err";$("auKeyMsg").textContent="This browser cannot generate keys."}renderAudit()});
 $("auRotate").addEventListener("click",async()=>{try{await genKeys();$("auKeyMsg").className="msg okm";$("auKeyMsg").textContent="New keys are in use; the old public keys stay in the registry."}catch(e){$("auKeyMsg").className="msg err";$("auKeyMsg").textContent="This browser cannot generate keys."}renderAudit()});
-$("auClear").addEventListener("click",()=>{au.recs=[];au.cps={};saveAu();$("auMsg").className="msg";$("auMsg").textContent="Ledger cleared; keys kept.";renderAudit()});
+let clrArm=0;$("auClear").addEventListener("click",()=>{if(!au.recs.length)return;if(Date.now()-clrArm>6000){clrArm=Date.now();$("auMsg").className="msg err";$("auMsg").textContent="This deletes all "+au.recs.length+" records, including every case file. Export the ledger in Case files first. Click Clear ledger again within six seconds to confirm.";return}clrArm=0;au.recs=[];au.cps={};saveAu();$("auMsg").className="msg";$("auMsg").textContent="Ledger cleared; keys kept.";renderAudit()});
 
 /* tamper bench */
 const SCN=[
@@ -944,16 +1011,319 @@ const ISO=[["5.21","Managing information security in the ICT supply chain","Sign
 ["8.29","Security testing in development and acceptance","Regression evidence (F) and the regression guardrail outcome",(v,rs)=>rs.some(r=>r.inputs&&(r.inputs.F>0||r.inputs.reg))],
 ["8.32","Change management","Approval or override by a named role, with justification",(v,rs)=>rs.some(r=>r.role&&r.action)]];
 let lastV=null;
-function renderIso(v){lastV=v;const rs=au.recs;let n=0;$("isoB").innerHTML=ISO.map(c=>{const p=c[3](v,rs);if(p)n++;return'<tr><td><b>A.'+c[0]+'</b> '+esc(c[1])+'</td><td>'+esc(c[2])+'</td><td>'+(p?'<span class="pill p-ok">present</span>':'<span class="pill p-mut">not yet</span>')+'</td></tr>'}).join("");$("isoCov").textContent="Evidence coverage: "+n+" of "+ISO.length+" mapped controls ("+pct(n/ISO.length)+"). Coverage shows evidence is produced, not that a control is effective."}
+function renderIso(v){lastV=v;const rs=au.recs.filter(r=>!r.kind);let n=0;$("isoB").innerHTML=ISO.map(c=>{const p=c[3](v,rs);if(p)n++;return'<tr><td><b>A.'+c[0]+'</b> '+esc(c[1])+'</td><td>'+esc(c[2])+'</td><td>'+(p?'<span class="pill p-ok">present</span>':'<span class="pill p-mut">not yet</span>')+'</td></tr>'}).join("");$("isoCov").textContent="Evidence coverage: "+n+" of "+ISO.length+" mapped controls ("+pct(n/ISO.length)+"). Coverage shows evidence is produced, not that a control is effective."}
 function reportMd(){const v=lastV||{rows:[],chain:true,sig:true,rekor:true,l0:true};const rs=au.recs;
 let s="# SSVC-DR verification report\n\nGenerated: "+stamp()+"  \nTool: SSVC-DR decision lab v2  \nSettings hash: "+cfgHash()+"\n\n## Summary\n\n| Check | Result |\n| --- | --- |\n| Records | "+rs.length+" |\n| Sequence (L0) | "+(v.l0?"in order":"FAILED")+" |\n| Hash chain | "+(v.chain?"intact":"BROKEN")+" |\n| Signatures | "+(v.sig?"all valid":"INVALID")+" |\n| Transparency-log checkpoints | "+(v.rekor?"all match":"MISMATCH")+" |\n\n## Role keys\n\n| Key id | Role | Created |\n| --- | --- | --- |\n";
 Object.keys(au.reg).forEach(id=>{s+="| "+id+" | "+(ROLES[au.reg[id].role]||au.reg[id].role)+" | "+au.reg[id].created+" |\n"});
 s+="\n## Records\n\n| # | Time | Case | Policy decision | Final decision | Action | Role | Hash | Checks |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n";
-rs.forEach((r,i)=>{const x=v.rows[i]||{};s+="| "+r.seq+" | "+r.ts+" | "+String(r.label).replace(/\|/g,"/")+" | "+r.policy+" | "+r.final+" | "+r.action+" | "+(ROLES[r.role]||r.role)+" | "+r.hash.slice(0,16)+"… | "+[x.self&&x.link?"chain ok":"chain FAIL",x.sp&&x.sa?"sigs ok":"sigs FAIL",x.rk==="OK"?"checkpoint ok":"checkpoint "+x.rk].join(", ")+" |\n"});
-s+="\n## ISO/IEC 27001:2022 evidence (proposed mapping)\n\n| Control | Evidence | Present |\n| --- | --- | --- |\n";ISO.forEach(c=>{s+="| A."+c[0]+" "+c[1]+" | "+c[2]+" | "+(c[3](v,rs)?"yes":"no")+" |\n"});
+rs.forEach((r,i)=>{const x=v.rows[i]||{};s+="| "+r.seq+" | "+r.ts+" | "+String(r.label).replace(/\|/g,"/")+" | "+(r.kind?"case "+r.caseId:r.policy)+" | "+(r.kind?"case event: "+r.kind:r.final)+" | "+(r.kind?"signed":r.action)+" | "+(ROLES[r.role]||r.role)+" | "+r.hash.slice(0,16)+"… | "+[x.self&&x.link?"chain ok":"chain FAIL",x.sp&&x.sa?"sigs ok":"sigs FAIL",x.rk==="OK"?"checkpoint ok":"checkpoint "+x.rk].join(", ")+" |\n"});
+s+="\n## ISO/IEC 27001:2022 evidence (proposed mapping)\n\n| Control | Evidence | Present |\n| --- | --- | --- |\n";ISO.forEach(c=>{s+="| A."+c[0]+" "+c[1]+" | "+c[2]+" | "+(c[3](v,rs.filter(r=>!r.kind))?"yes":"no")+" |\n"});
 s+="\nSignatures use ECDSA P-256 keys generated in the browser. The transparency log is simulated within the page. The control mapping is a proposal for auditor review in E4, not a certification statement.\n";return s}
 $("rpDl").addEventListener("click",()=>saveFile("ssvc-dr-verification-report.md",reportMd(),$("rpMsg")));
 $("rpCp").addEventListener("click",()=>copyText(reportMd(),$("rpMsg"),"Report"));
+
+/* ---------- CASE FILES ----------
+   One file per real patch decision. Every saved form is a signed, hash-chained record in the
+   same ledger as the Audit trail (kind = intake, urgency, evidence, deploy, review, close, note);
+   decisions are ordinary decision records carrying the case ID. Nothing is overwritten:
+   a correction is a newer signed version of the same form. */
+ROLES.pic="PIC (owning team)";ROLES.risk="Risk owner";
+const CF_NEW="__new";
+const CF_TEAM={infra:"Infrastructure (server OS, hypervisors, network firmware)",support:"IT support (endpoints)",devops:"DevOps (middleware, applications, runtimes)",dba:"Database administration (database engines)"};
+const CF_SIND=[["s1","High","New dependency from a publisher not seen in the previous release"],["s2","High","New install script"],["s3","High","Build script or binary in the release archive that is absent from the tagged source, after excluding files the project always generates"],["s4","Elevated","Integrity evidence unavailable: unsigned, or the build cannot be reproduced"],["s5","Elevated","Known vulnerable component added"],["s6","Elevated","Undeclared dependency change from a known publisher"]];
+const CF_DCHK=[["d1","Running version verified on every target"],["d2","Service restarted or host rebooted where the fix needs it"],["d3","Monitoring shows no new errors after rollout"],["d4","Rollback plan ready"],["d5","Bundled or vendored copies of the fixed component checked"],["d6","Compromise check done (required when Exploitation is Active)"],["d7","Secrets or keys rotated where they may have leaked"]];
+const CF_METH={canary:"Canary, then everywhere",staged:"Staged by group",all:"All at once",rollback:"Rolled back"};
+const CF_OUT={deploy:"Deploy: record a new decision",extend:"Extend: record a new decision with a new review date",retire:"Retire the system"};
+const CF_CLOSE={deployed:"Deployed and verified",retired:"System retired",na:"Not affected",dup:"Duplicate of another case"};
+const CF_INTG={ok:"Verified against the vendor's key or published value",na:"Unavailable (unsigned or not reproducible)",fail:"Failed: does not match"};
+const CFF={
+intake:{role:"seclead",t:"1. Intake",h:"Open the case as soon as the vendor publishes the fix. Name every affected system as it appears in the asset register.",f:[
+["title","Case title","text",{req:1,full:1,ph:"PHP 8.3 security release for the web tier"}],
+["cve","CVE IDs","text",{req:1,ph:"CVE-2026-12345, CVE-2026-12346"}],
+["cvss","CVSS base score","num",{req:1,min:0,max:10,step:0.1,ph:"9.8"}],
+["vector","CVSS vector","text",{full:1,ph:"CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"}],
+["vendor","Vendor or project","text",{req:1}],["product","Product or package","text",{req:1}],
+["curVer","Installed version","text",{}],["fixVer","Fixed version or patch ID","text",{req:1}],
+["vpub","Vulnerability published","date",{}],["rel","Patch released","date",{req:1}],
+["adv","Advisory or release notes URL","text",{full:1,ph:"https://"}],
+["systems","Affected systems","area",{req:1,full:1,ph:"web01, web02 (names from the asset register)"}],
+["team","Owning team","sel",{req:1,o:Object.entries(CF_TEAM)}],["pic","PIC (person in charge)","text",{ph:"Name or role in the owning team"}],
+["notes","Notes","area",{full:1}]]},
+urgency:{role:"seclead",t:"2. Urgency (SSVC)",h:"CVSS is not an SSVC input. Record what you found and where, so that anyone can repeat the assessment. Assess again when KEV lists the CVE or a proof of concept appears.",f:[
+["ex","Exploitation","sel",{req:1,o:[["0","None"],["1","Public PoC"],["2","Active"]]}],
+["kev","Listed in the CISA KEV catalogue","chk",{}],["kevDate","Date added to KEV","date",{}],
+["exWhy","Exploitation evidence","area",{req:1,full:1,ph:"KEV entry, PoC link, vendor statement or CISA SSVC record, with dates"}],
+["epss","EPSS (supporting evidence only)","text",{ph:"0.00343, percentile 0.56, checked on …"}],
+["sx","System exposure","sel",{req:1,o:[["0","Small"],["1","Controlled"],["2","Open"]]}],["sxWhy","Why this exposure","area",{req:1,ph:"Network position of the affected systems"}],
+["au","Automatable","sel",{req:1,o:[["0","No"],["1","Yes"]]}],["auWhy","Why automatable or not","area",{req:1,ph:"Can steps 1 to 4 of the kill chain be automated? Cite CISA's record if one exists"}],
+["hi","Human impact","sel",{req:1,o:[["0","Low"],["1","Medium"],["2","High"],["3","Very high"]]}],["hiWhy","Basis for human impact","area",{req:1,ph:"Mission and safety impact from the business impact analysis"}]]},
+evidence:{role:"pic",t:"3. Staging evidence",h:"The PIC of the owning team tests the exact artefact in staging and reports Good or Not good. The PIC reports; the PIC does not decide.",f:[
+["env","Staging environment","text",{ph:"stg-web, registry tag"}],
+["digest","Artefact digest (SHA-256)","text",{req:1,full:1,ph:"sha256:… of the exact file or image tested"}],
+["intg","Signature and checksum","sel",{req:1,o:Object.entries(CF_INTG)}],
+["intgHow","How it was checked","text",{full:1,ph:"gpg --verify on the signed tag; SHA-256 matches the vendor's published value"}],
+["sInd","S indicators (Table 3.2)","chks",{full:1,o:CF_SIND.map(x=>[x[0],x[2]+" ("+x[1]+")"])}],
+["S","S static and composition (0–100)","num",{req:1,min:0,max:100,step:1,suggest:1}],
+["F","F regression, rubric score (0–100)","num",{req:1,min:0,max:100,step:1}],
+["fDev","Deviation log","area",{full:1,ph:"Test, severity 0–4, class R/I/U/X, reruns on the update and on the incumbent"}],
+["reg","Regression confirmed (4R, 4I or 3R)","chk",{}],["crit","Critical test set complete","chk",{def:true}],
+["D","D behavioural drift (0–100)","num",{req:1,min:0,max:100,step:1}],
+["dObs","Observed changes","area",{full:1,ph:"New processes, outbound destinations, credential file access, compared with the previous version"}],
+["ai","Release notes reader on D","sel",{req:1,o:[["0","Undeclared, or the reader missed it"],["1","Declared, vendor domain"],["2","Declared, non-vendor domain"]]}],
+["rh","Reader record hash","text",{full:1,ph:"From the AI reader tab (optional)",reader:1}],
+["result","Test result reported by the PIC","sel",{req:1,o:[["good","Good"],["notgood","Not good"]]}],
+["files","Evidence files","files",{full:1}]]},
+deploy:{role:"pic",t:"6. Deployment",h:"The gate releases the update only when the latest decision allows deployment of this exact artefact digest.",f:[
+["dver","Deployed version","text",{req:1}],["ddig","Deployed artefact digest","text",{req:1,full:1,ph:"Must match the digest tested in staging"}],
+["dstart","Rollout started","dt",{req:1}],["dend","Rollout finished","dt",{}],
+["method","Rollout method","sel",{req:1,o:Object.entries(CF_METH)}],
+["canary","Canary result","area",{full:1}],
+["checks","Post-deployment checks","chks",{full:1,o:CF_DCHK}],
+["notes","Notes","area",{full:1}],["files","Evidence files","files",{full:1}]]},
+review:{role:"risk",t:"7. Review of the postponement",h:"Due on the review date of the postponement record. Deploying or extending needs a new decision.",f:[
+["rdate","Review date","date",{req:1,today:1}],
+["outcome","Outcome","sel",{req:1,o:Object.entries(CF_OUT)}],
+["rechk","Exploitation re-checked (KEV, PoC) for this review","chk",{req:1}],
+["notes","Reasoning","area",{req:1,full:1}]]},
+close:{role:"change",t:"8. Closure",h:"Close the case when the fix is verified in production, the system is retired, or the case does not apply.",f:[
+["reason","Closure reason","sel",{req:1,o:Object.entries(CF_CLOSE)}],
+["ref","Related case","text",{ph:"CF-… for a duplicate"}],["notes","Notes and lessons learned","area",{full:1}]]},
+note:{role:"",t:"Notes and evidence files",h:"Notes are signed like every other record. Files stay with you; the record keeps their name, size and SHA-256 so that an auditor can match them.",f:[
+["nrole","Signed by","sel",{req:1,o:[["seclead","Security lead"],["change","Change manager"],["pic","PIC (owning team)"],["risk","Risk owner"]]}],
+["text","Note","area",{req:1,full:1}],["files","Files","files",{full:1}]]}};
+let cfSel=null,cfV=null,cfMode="",cfPend=null,cfOpen="";const cfFiles={};
+const cfNorm=s=>String(s||"").trim().toLowerCase().replace(/^sha256:/,"");
+const cfLatest=(rs,k)=>{for(let i=rs.length-1;i>=0;i--)if(rs[i].kind===k)return rs[i];return null};
+const cfDecOf=rs=>{for(let i=rs.length-1;i>=0;i--)if(!rs[i].kind)return rs[i];return null};
+const cfIds=()=>{const s=[];au.recs.forEach(r=>{if(r.kind==="intake"&&!s.includes(r.caseId))s.push(r.caseId)});return s};
+function cfNewId(){const y=new Date().getFullYear(),p="CF-"+y+"-";let n=0;cfIds().forEach(id=>{if(id.startsWith(p))n=Math.max(n,+id.slice(p.length)||0)});return p+String(n+1).padStart(4,"0")}
+function cfInputs(U,E){const u=U?U.data:{},e=E?E.data:null;return{ex:+u.ex||0,sx:+u.sx||0,au:+u.au||0,hi:+u.hi||0,S:e?+e.S:0,F:e?+e.F:0,D:e?+e.D:0,ai:e?+e.ai:0,int:e&&e.intg==="fail"?0:1,reg:e&&e.reg?1:0,miss:e?(e.crit?0:1):1}}
+function cfState(id){const rs=au.recs.filter(r=>r.caseId===id),I=cfLatest(rs,"intake"),U=cfLatest(rs,"urgency"),E=cfLatest(rs,"evidence"),D=cfDecOf(rs),P=cfLatest(rs,"deploy"),R=cfLatest(rs,"review"),C=cfLatest(rs,"close");
+const s={id,rs,I,U,E,D,P,R,C,tone:"p-ins",step:1,st:"",next:""};
+const stale=D&&D.seq<Math.max(U?U.seq:0,E?E.seq:0);
+if(C){s.st="Closed";s.tone="p-mut";s.step=9;s.next="None"}
+else if(!U){s.st="Awaiting urgency";s.step=2;s.next="Security lead: assess the four SSVC inputs"}
+else if(!E&&!D){s.st="Awaiting staging evidence";s.step=3;s.next="PIC: record S, F and D from staging"}
+else if(!D||stale){s.st=D?"Inputs changed: decide again":"Awaiting decision";s.tone=D?"p-warn":"p-ins";s.step=5;s.next="Change manager: approve or override the recommendation"}
+else if(R&&R.seq>D.seq){if(R.data.outcome==="retire"){s.st="Retire, then close";s.step=8;s.next="Change manager: close the case"}else{s.st="Reviewed: decide again";s.tone="p-warn";s.step=5;s.next="Change manager: record a new decision"}}
+else if(P&&P.seq>D.seq){s.st=P.data.method==="rollback"?"Rolled back: decide again":"Deployed";s.tone=P.data.method==="rollback"?"p-warn":"p-ok";s.step=P.data.method==="rollback"?5:8;s.next=P.data.method==="rollback"?"Change manager: record a new decision":"Change manager: close the case"}
+else if(rankOf(D.final)>0){const post=recPost(D);s.st=post?"Approved for later":"Approved: deploy";s.tone=post?"p-warn":"p-ok";s.step=6;s.next="PIC: deploy and record the rollout"+(post&&D.ext&&D.ext.reviewBy?"; review by "+D.ext.reviewBy:"")}
+else{const d=daysLeft(D.ext&&D.ext.reviewBy);s.st=d!=null&&d<0?"Review overdue":"Postponed";s.tone=d!=null&&d<0?"p-bad":"p-warn";s.step=7;s.next="Risk owner: review by "+(D.ext&&D.ext.reviewBy||"the review date")}
+return s}
+function cfRecom(s){const c=cfInputs(s.U,s.E),r=decide(c,cfg);return{c,r,b1:M[r.key][0]}}
+const cfPatchName=I=>(I.data.product+" "+I.data.fixVer+" ("+I.data.cve+")").slice(0,160);
+const cfSigners=r=>"Pipeline + "+(ROLES[r.role]||r.role)+(r.rkey?" + Risk owner":"");
+function cfSum(r){const d=r.data||{},n=d.files&&d.files.length?" · "+d.files.length+" file"+(d.files.length>1?"s":""):"";
+if(!r.kind)return"<b>Decision: "+esc(r.final)+"</b> · "+(r.action==="override"?"overrode "+esc(r.policy):"approved the recommendation")+(r.rkey?" · co-signed by the risk owner":"")+(r.ext&&r.ext.postponed?" · postponed, review by "+esc(r.ext.reviewBy||"?"):"")+(r.justification?" · “"+esc(r.justification)+"”":"");
+switch(r.kind){
+case"intake":return"<b>Intake</b> · "+esc(d.cve)+" · CVSS "+esc(d.cvss)+" · "+esc(d.product)+" "+esc(d.fixVer)+n;
+case"urgency":return"<b>Urgency</b> · "+esc(EXL[d.ex])+", "+esc(SXL[d.sx])+", "+esc(AUL[d.au])+", "+esc(HIL[d.hi])+" → "+esc(ON[T[(+d.ex)*24+(+d.sx)*8+(+d.au)*4+(+d.hi)]])+(d.kev?" · in KEV":"");
+case"evidence":return"<b>Staging evidence</b> · S "+esc(d.S)+" · F "+esc(d.F)+" · D "+esc(d.D)+" · integrity "+esc({ok:"verified",na:"unavailable",fail:"FAILED"}[d.intg])+" · test "+(d.result==="good"?"Good":"Not good")+(d.reg?" · regression confirmed":"")+(d.crit?"":" · critical tests incomplete")+n;
+case"deploy":return"<b>Deployment</b> · "+esc(d.dver)+" · "+esc(CF_METH[d.method])+" · "+(d.checks||[]).length+" of "+CF_DCHK.length+" checks"+n;
+case"review":return"<b>Review</b> · "+esc(CF_OUT[d.outcome]);
+case"close":return"<b>Closed</b> · "+esc(CF_CLOSE[d.reason])+(d.ref?" ("+esc(d.ref)+")":"");
+case"note":return"<b>Note</b> · "+esc(String(d.text||"").slice(0,160))+n}
+return esc(r.kind)}
+function cfLedgerRow(r,x,chip){return'<div class="rec"><div class="n">#'+r.seq+'</div><div>'+cfSum(r)+' <span class="mut small">'+esc(r.caseId)+" · signed by "+esc(ROLES[r.role]||r.role)+" · "+esc(r.ts)+'</span><div class="chips2">'+chip(x.self,"Hash")+chip(x.link,"Link")+chip(x.sp,"Pipeline signature")+chip(x.sa,"Signer signature")+chip(x.rk==="OK","Checkpoint")+'</div><div class="hash" style="margin-top:6px">hash '+esc(r.hash.slice(0,32))+'…</div></div></div>'}
+async function cfKeys(roles){if(!subtle)throw new Error("nocrypto");let ch=false;for(const r of ["pipeline"].concat(roles)){if(!au.cur[r]){const k=await newKey(r);au.reg[k.id]={role:r,pub:k.pub,created:k.created};au.cur[r]={id:k.id,priv:k.priv};keyMem[k.id]=k.sk;ch=true}}if(ch)saveAu()}
+async function cfAppend(rec,role,co){await cfKeys(co?[role,co]:[role]);const last=au.recs[au.recs.length-1];
+Object.assign(rec,{seq:au.recs.length+1,ts:stamp(),role,pk:au.cur.pipeline.id,ak:au.cur[role].id,prev:last?last.hash:G});if(co)rec.rkey=au.cur[co].id;
+rec.hash=hashOf(rec);rec.sigP=await signWith(await privOf("pipeline"),rec.hash);rec.sigA=await signWith(await privOf(role),rec.hash);if(co)rec.sigR=await signWith(await privOf(co),rec.hash);
+au.recs.push(rec);au.cps[rec.seq]={h:rec.hash,kp:fpOf(au.reg[rec.pk].pub),ka:fpOf(au.reg[rec.ak].pub)};if(co)au.cps[rec.seq].kr=fpOf(au.reg[rec.rkey].pub);saveAu();return rec}
+/* forms */
+function cfVal(f,d){if(d&&d[f[0]]!=null)return d[f[0]];if(f[3].def!=null)return f[3].def;if(f[3].today)return todayIso();return f[2]==="chks"?[]:""}
+function cfField(k,f,d){const id="cf_"+k+"_"+f[0],o=f[3],v=cfVal(f,d),req=o.req?' <span aria-hidden="true">*</span>':"",cls="cf-f"+(o.full?" full":"");
+if(f[2]==="chk")return'<div class="'+cls+'"><label class="chk"><input type="checkbox" id="'+id+'"'+(v?" checked":"")+'><span>'+esc(f[1])+req+'</span></label></div>';
+if(f[2]==="chks"){const a=Array.isArray(v)?v:[];return'<fieldset class="'+cls+' cf-chks"><legend>'+esc(f[1])+'</legend>'+o.o.map(x=>'<label class="chk"><input type="checkbox" data-g="'+id+'" value="'+esc(x[0])+'"'+(a.includes(x[0])?" checked":"")+'><span>'+esc(x[1])+'</span></label>').join("")+'</fieldset>'}
+let inp;
+if(f[2]==="sel")inp='<select id="'+id+'"><option value="">Choose</option>'+o.o.map(x=>'<option value="'+esc(x[0])+'"'+(String(v)===String(x[0])?" selected":"")+'>'+esc(x[1])+'</option>').join("")+'</select>';
+else if(f[2]==="area")inp='<textarea id="'+id+'" style="min-height:76px" maxlength="2000" placeholder="'+esc(o.ph||"")+'">'+esc(v)+'</textarea>';
+else if(f[2]==="files"){const fl=(d&&d.files)||[];inp='<input type="file" id="'+id+'" multiple><div class="small mut" id="'+id+'_l">'+(fl.length?"Kept from the previous version: "+fl.map(x=>esc(x.name)+" ("+esc(x.sha256.slice(0,12))+"…)").join(", ")+". Choose files to replace them.":"Each file is hashed in your browser; the file itself is not stored.")+'</div>'}
+else{const t={num:"number",date:"date",dt:"datetime-local"}[f[2]]||"text";inp='<input type="'+t+'" id="'+id+'"'+(o.min!=null?' min="'+o.min+'"':"")+(o.max!=null?' max="'+o.max+'"':"")+(o.step!=null?' step="'+o.step+'"':"")+(t==="text"?' maxlength="300"':"")+' placeholder="'+esc(o.ph||"")+'" value="'+esc(v)+'">'}
+const extra=o.suggest?'<button type="button" class="cf-mini" data-sug="'+k+'">Suggest S from the indicators</button>':o.reader?'<button type="button" class="cf-mini" data-rdr="'+k+'">Use the AI reader result</button>':"";
+return'<div class="'+cls+'"><label for="'+id+'">'+esc(f[1])+req+'</label>'+inp+extra+'</div>'}
+function cfRead(k){const d={},miss=[];for(const f of CFF[k].f){const id="cf_"+k+"_"+f[0];let v;
+if(f[2]==="chk")v=$(id).checked;else if(f[2]==="chks")v=[...document.querySelectorAll('[data-g="'+id+'"]:checked')].map(x=>x.value);else if(f[2]==="files")v=cfFiles[id]||null;else v=$(id).value.trim();
+if(f[2]==="num"&&v!=="")v=+v;
+if(f[3].req&&(v===""||v===false||v==null))miss.push(f[1]);d[f[0]]=v}return{d,miss}}
+function cfCheck(k,d,s){const num=(x,a,b)=>typeof x==="number"&&isFinite(x)&&x>=a&&x<=b;
+if(k==="intake"){const c=d.cve.split(/[\s,;]+/).filter(Boolean);if(!c.length||c.some(x=>!/^CVE-\d{4}-\d{4,}$/i.test(x)))return"Write each CVE ID as CVE-YYYY-NNNN, separated by commas.";d.cve=c.map(x=>x.toUpperCase()).join(", ");if(!num(d.cvss,0,10))return"The CVSS base score runs from 0 to 10.";if(d.adv&&!/^https?:\/\//i.test(d.adv))return"The advisory link must start with http:// or https://."}
+if(k==="urgency"&&d.kev&&d.ex!=="2")return"A CVE in the KEV catalogue counts as Exploitation Active (Table 3.5).";
+if(k==="evidence"){if(!/^[a-f0-9]{64}$/.test(cfNorm(d.digest)))return"The artefact digest must be a SHA-256 value: 64 hexadecimal characters, optionally after sha256:.";d.digest="sha256:"+cfNorm(d.digest);
+for(const x of["S","F","D"])if(!num(d[x],0,100))return x+" must be a number from 0 to 100.";if(d.reg&&d.result==="good")return"A confirmed regression cannot come with the test result Good.";if(d.intg==="fail"&&d.result==="good")return"A failed signature or checksum cannot come with the test result Good."}
+if(k==="deploy"){const g=cfGate(s,d.ddig);if(g)return"The gate refuses this deployment. "+g;d.ddig="sha256:"+cfNorm(d.ddig);
+if(d.method!=="rollback"){if(!(d.checks||[]).includes("d1"))return"Verify the running version on every target before recording the deployment.";if(s.U&&s.U.data.ex==="2"&&!(d.checks||[]).includes("d6"))return"Exploitation is Active: record the compromise check before closing the rollout."}}
+if(k==="review"){if(!s.D||!recPost(s.D))return"There is no postponement to review.";if(s.R&&s.R.seq>s.D.seq)return"This postponement has already been reviewed; record a new decision first."}
+if(k==="close"&&d.reason==="deployed"&&!(s.P&&s.D&&s.P.seq>s.D.seq&&s.P.data.method!=="rollback"))return"Record the deployment before closing the case as deployed.";
+if(k==="close"&&d.reason==="dup"&&!/^CF-\d{4}-\d{4}$/.test(d.ref))return"Name the case this one duplicates, for example CF-2026-0001.";
+return""}
+function cfGate(s,dig){const D=s.D;if(!D)return"No decision is recorded.";if(D.seq<Math.max(s.U?s.U.seq:0,s.E?s.E.seq:0))return"The inputs changed after the latest decision; record a new decision first.";
+if(s.R&&s.R.seq>D.seq)return"A review followed the latest decision; record a new decision first.";if(rankOf(D.final)<=0)return"The latest decision ("+D.final+") does not allow deployment.";
+if(!s.E)return"No staging evidence is recorded.";if(cfNorm(dig)!==cfNorm(s.E.data.digest))return"The deployed digest differs from the digest tested in staging.";
+if(D.data&&D.data.digest&&D.data.digest!==cfNorm(dig))return"The decision was made for a different artefact digest.";return""}
+function cfSuggestS(){const g=[...document.querySelectorAll('[data-g="cf_evidence_sInd"]:checked')].map(x=>x.value),na=$("cf_evidence_intg").value==="na";
+const lv=g.some(x=>["s1","s2","s3"].includes(x))?2:(na||g.some(x=>["s4","s5","s6"].includes(x)))?1:0;
+const val=[Math.round(cfg.t1/3),Math.round((cfg.t1+cfg.t2)/2),Math.round((cfg.t2+100)/2)][lv];$("cf_evidence_S").value=val;
+const m=$("cf_evidence_msg");m.className="msg";m.textContent="Suggested S = "+val+" ("+LV[lv]+") from the indicators, with the current thresholds "+cfg.t1+" and "+cfg.t2+". Adjust it if your evidence says otherwise."}
+function cfDecHtml(s){const{c,r,b1}=cfRecom(s),ng=s.E&&s.E.data.result==="notgood",guard=r.g?GW[r.g]:"";
+let h='<div class="cf-recbox"><div class="cf-grid">'+
+'<div><span class="small mut">Original SSVC (B1)</span><b>'+esc(ON[r.key])+" → "+esc(b1)+'</b></div>'+
+'<div><span class="small mut">SSVC-DR recommends</span><b>'+esc(r.dec)+'</b></div>'+
+'<div><span class="small mut">Installation risk</span>UIRS '+r.u.toFixed(1)+" ("+esc(LV[r.lv])+"), rule: "+esc({mean:"weighted mean",max:"maximum of S, F, D",dg:"weighted mean with drift guardrail"}[cfg.agg]||cfg.agg)+'</div>'+
+'<div><span class="small mut">Inputs</span>'+esc(EXL[c.ex]+", "+SXL[c.sx]+", "+AUL[c.au]+", "+HIL[c.hi])+" · S "+c.S+", F "+c.F+", D "+c.D+'</div></div>'+
+(guard?'<p class="note" style="color:var(--bad)">'+esc(guard)+"</p>":"")+(!s.E?'<p class="note">No staging evidence yet, so the recommendation treats critical evidence as missing. For an urgent case, record compensating controls and a short review date.</p>':"")+
+(ng?'<p class="note" style="color:var(--bad)">The PIC reported Not good. Deploying anyway needs a justification and the risk owner\'s co-signature.</p>':"")+
+(cfg.agg!=="max"?'<p class="note">Proposal v5 uses the maximum of S, F and D; the lab is set to another rule. Change it under Model settings in the Lab tab.</p>':"")+'</div>';
+h+='<label class="radio"><input type="radio" name="cfAct" value="approve" checked><span>Approve the recommendation</span></label><label class="radio"><input type="radio" name="cfAct" value="override"><span>Override it</span></label>'+
+'<div class="cf-grid"><div class="cf-f"><label for="cfFinal">Override to</label><select id="cfFinal" disabled>'+ACTIONS.filter(a=>a!=="Install now").map(a=>"<option>"+esc(a)+"</option>").join("")+'</select></div>'+
+'<div class="cf-f"><label for="cfRole">Approver role</label><select id="cfRole"><option value="change">Change manager</option><option value="seclead">Security lead</option></select></div>'+
+'<div class="cf-f full"><label for="cfJust">Justification (required for an override)</label><textarea id="cfJust" style="min-height:70px" maxlength="600"></textarea></div></div>'+
+'<div class="dfbox" id="cfDef" hidden><p class="dfhead" id="cfDefHead"></p><div class="cf-grid">'+
+'<div class="cf-f full"><label for="cfCtl">Compensating controls while the patch waits *</label><textarea id="cfCtl" style="min-height:70px" maxlength="600" placeholder="WAF or IPS rule, disabled feature, network restriction, extra monitoring"></textarea></div>'+
+'<div class="cf-f"><label for="cfOwner">Risk owner *</label><input type="text" id="cfOwner" maxlength="120" placeholder="Name and role"></div>'+
+'<div class="cf-f"><label for="cfReview">Review by *</label><input type="date" id="cfReview" min="'+todayIso()+'"></div>'+
+'<div class="cf-f full"><label class="chk"><input type="checkbox" id="cfAccept"><span>The risk owner accepts the residual risk until the review date</span></label></div></div></div>'+
+'<label class="chk"><input type="checkbox" id="cfCo"><span>The risk owner co-signs this decision</span></label><p class="note" id="cfCoWhy"></p>'+
+'<div class="msg err" id="cf_decision_err" role="alert"></div><div class="btns"><button class="pri" id="cfDecGo">Sign and record the decision</button></div><div class="msg" id="cf_decision_msg" role="status"></div>';
+return h}
+function cfDecPlan(){const s=cfState(cfSel),{r}=cfRecom(s),a=document.querySelector("input[name=cfAct]:checked"),ov=a&&a.value==="override",fin=ov?$("cfFinal").value:r.dec,ssvc=ON[r.key],post=isPost(fin,ssvc),ng=s.E&&s.E.data.result==="notgood";return{s,r,fin,ssvc,post,ov,ng,co:post||(ng&&rankOf(fin)>0)}}
+function cfDecUpd(){if(!$("cfDecGo"))return;const p=cfDecPlan(),b1=b1Of(p.ssvc);$("cfFinal").disabled=!p.ov;$("cfDef").hidden=!p.post;
+if(p.post)$("cfDefHead").textContent="This decision postpones the patch ("+p.fin+(rankOf(p.fin)<rankOf(b1)?"; the original SSVC tree would choose "+b1:"")+"). Record the controls, the risk owner and the review date (Table 3.7).";
+$("cfCoWhy").textContent=p.post?"Required: a postponed patch needs the risk owner's signature.":p.ng&&rankOf(p.fin)>0?"Required: overruling a Not good test result needs the risk owner's co-signature (gate condition 6).":"Optional for this decision."}
+async function cfDecide(){const err=$("cf_decision_err"),msg=$("cf_decision_msg");err.textContent="";msg.textContent="";const p=cfDecPlan(),s=p.s;
+if(!s.U){err.textContent="Record the urgency assessment first.";return}
+const just=$("cfJust").value.trim().slice(0,600);
+if(p.ov&&!just){err.textContent="Give a justification before overriding the recommendation.";$("cfJust").focus();return}
+if(p.ng&&rankOf(p.fin)>0&&!just){err.textContent="The PIC reported Not good. Overruling it needs a justification.";$("cfJust").focus();return}
+const ext={patch:cfPatchName(s.I),system:String(s.I.data.systems||"").slice(0,160),postponed:p.post};
+if(p.post){const ctl=$("cfCtl").value.trim(),own=$("cfOwner").value.trim(),rv=$("cfReview").value,dl=daysLeft(rv);
+if(!ctl||!own||dl==null||dl<0||!$("cfAccept").checked){err.textContent="A postponed patch needs compensating controls, a risk owner, a review date that is not in the past, and the risk owner's acceptance.";return}
+Object.assign(ext,{controls:ctl.slice(0,600),owner:own.slice(0,120),reviewBy:rv,accepted:true})}
+if(p.co&&!$("cfCo").checked){err.textContent="This decision needs the risk owner's co-signature.";$("cfCo").focus();return}
+if(!subtle){err.textContent="This browser cannot sign records (Web Crypto is unavailable).";return}
+const{c}=cfRecom(s),role=$("cfRole").value,co=$("cfCo").checked?"risk":null;
+const rec={caseId:s.id,label:String(s.I.data.title).slice(0,160),ssvc:p.ssvc,inputs:c,cfgHash:cfgHash(),uirs:p.r.u.toFixed(1),level:LV[p.r.lv],policy:p.r.dec,final:p.fin,action:p.ov?"override":"approve",justification:just,readerHash:s.E&&s.E.data.rh||null,ext,
+data:{cf:1,basis:{urgency:s.U.hash,evidence:s.E?s.E.hash:null},digest:s.E?cfNorm(s.E.data.digest):null,test:s.E?s.E.data.result:null,cvss:s.I.data.cvss,cve:s.I.data.cve,model:{rule:cfg.agg,t1:cfg.t1,t2:cfg.t2}}};
+$("cfDecGo").disabled=true;try{const x=await cfAppend(rec,role,co);cfOpen="";cfToast="Decision recorded as #"+x.seq+", signed by "+cfSigners(x)+"."}catch(e){err.textContent="Signing failed in this browser."}finally{renderFiles()}}
+let cfToast="";
+async function cfSubmit(k){const err=$("cf_"+k+"_err");err.textContent="";const{d,miss}=cfRead(k);
+if(miss.length){err.textContent="Fill in: "+miss.join(", ")+".";return}
+let id=cfSel===CF_NEW?null:cfSel;const s=id?cfState(id):null;
+if(k!=="intake"&&!s){err.textContent="Open the case first.";return}
+const bad=cfCheck(k,d,s);if(bad){err.textContent=bad;return}
+if(!subtle){err.textContent="This browser cannot sign records (Web Crypto is unavailable).";return}
+if("files"in d&&d.files==null){const prev=k!=="note"&&s&&cfLatest(s.rs,k);d.files=prev&&prev.data.files||[]}
+if(!id)id=cfNewId();const role=k==="note"?d.nrole:CFF[k].role,label=k==="intake"?d.title:s.I.data.title;
+const btn=$("cf_"+k+"_go");btn.disabled=true;
+try{const x=await cfAppend({caseId:id,label:String(label).slice(0,160),kind:k,data:d},role);Object.keys(cfFiles).forEach(f=>{if(f.startsWith("cf_"+k+"_"))delete cfFiles[f]});cfSel=id;cfOpen="";cfToast=(CFF[k].t.replace(/^\d+\.\s*/,""))+" saved as record #"+x.seq+", signed by "+cfSigners(x)+"."}
+catch(e){err.textContent="Signing failed in this browser.";btn.disabled=false;return}renderFiles()}
+function cfFormHtml(k,s,open,locked){const spec=CFF[k],last=s&&k!=="note"?cfLatest(s.rs,k):null,d=last?last.data:null,role=spec.role?ROLES[spec.role]:"the role you choose";
+const nn=k==="note"&&cfSel&&cfSel!==CF_NEW?au.recs.filter(r=>r.caseId===cfSel&&r.kind==="note").length:0;
+const head=last?'<span class="pill p-ok">#'+last.seq+" · "+esc(ROLES[last.role]||last.role)+" · "+esc(last.ts)+"</span>":nn?'<span class="pill p-ok">'+nn+" note"+(nn>1?"s":"")+"</span>":'<span class="pill p-mut">'+(k==="note"?"none yet":"not recorded")+"</span>";
+let body='<p class="note" style="margin-top:0">'+esc(spec.h)+"</p>";
+if(locked)body+='<p class="note">'+esc(locked)+"</p>";
+else body+='<div class="cf-grid">'+spec.f.map(f=>cfField(k,f,d)).join("")+'</div><div class="msg err" id="cf_'+k+'_err" role="alert"></div><div class="btns"><button class="pri" id="cf_'+k+'_go" data-go="'+k+'">'+(last?"Sign and save a new version":"Sign and save")+" as "+esc(role)+'</button></div><div class="msg" id="cf_'+k+'_msg" role="status"></div>';
+return'<details class="cf-form" id="cfd_'+k+'"'+(open?" open":"")+'><summary><h3>'+esc(spec.t)+"</h3>"+head+"</summary><div>"+body+"</div></details>"}
+function cfSteps(s){const post=s.rs.some(r=>!r.kind&&recPost(r)),last=s.D;
+const st=[["Intake",!!s.I],["Urgency",!!s.U],["Evidence",!!s.E],["Recommendation",!!s.U],["Decision",!!(s.D&&s.D.seq>=Math.max(s.U?s.U.seq:0,s.E?s.E.seq:0)&&!(s.R&&s.R.seq>s.D.seq)&&!(s.P&&s.P.seq>s.D.seq&&s.P.data.method==="rollback"))],["Deployment",!!(s.P&&s.D&&s.P.seq>s.D.seq)],["Review",post?!!(s.R&&last&&s.R.seq>last.seq):null],["Closure",!!s.C]];
+const det=[s.I&&s.I.data.cve,s.U&&ON[T[(+s.U.data.ex)*24+(+s.U.data.sx)*8+(+s.U.data.au)*4+(+s.U.data.hi)]],s.E&&(s.E.data.result==="good"?"Test Good":"Test Not good"),s.U&&cfRecom(s).r.dec,s.D&&s.D.final,s.P&&s.P.data.dver,post?(s.D&&s.D.ext&&s.D.ext.reviewBy?"by "+s.D.ext.reviewBy:""):"not needed",s.C&&CF_CLOSE[s.C.data.reason]];
+return st.map((x,i)=>'<div class="'+(x[1]===null?"na":x[1]?"done":"")+(s.step===i+1?" now":"")+(i===6&&s.st==="Review overdue"?" warn":"")+'"><b>'+(i+1)+" "+esc(x[0])+"</b>"+esc(det[i]||(x[1]===null?"":"to do"))+"</div>").join("")}
+function cfRow(s){const I=s.I.data,u=s.U?ON[T[(+s.U.data.ex)*24+(+s.U.data.sx)*8+(+s.U.data.au)*4+(+s.U.data.hi)]]:"—";
+return'<tr><td><button class="cf-link" data-cf="'+esc(s.id)+'">'+esc(s.id)+'</button><span class="ci">'+esc(I.title)+'</span></td><td>'+esc(I.cve)+'<span class="ci">CVSS '+esc(I.cvss)+" · "+esc(I.product)+" "+esc(I.fixVer)+'</span></td><td>'+esc(String(I.systems).slice(0,80))+'<span class="ci">'+esc((CF_TEAM[I.team]||"").split(" (")[0])+'</span></td><td>'+esc(u)+'</td><td>'+(s.D?esc(s.D.final):"—")+'</td><td><span class="pill '+s.tone+'">'+esc(s.st)+'</span></td><td class="small">'+esc(s.next)+"</td></tr>"}
+function cfRenderList(){const q=$("cfQ").value.trim().toLowerCase(),f=$("cfSt").value,all=cfIds().map(cfState).reverse();
+const rows=all.filter(s=>{const I=s.I.data,hay=(s.id+" "+I.title+" "+I.cve+" "+I.product+" "+I.systems+" "+I.vendor).toLowerCase();if(q&&!hay.includes(q))return false;
+if(f==="open")return!s.C;if(f==="post")return s.st==="Postponed"||s.st==="Review overdue";if(f==="over")return s.st==="Review overdue";if(f==="closed")return!!s.C;return true});
+$("cfRows").innerHTML=rows.length?rows.map(cfRow).join(""):'<tr><td colspan="7" class="mut">'+(all.length?"No case matches the search.":"No case files yet. Choose New case when a vendor publishes a fix.")+"</td></tr>";
+const od=all.filter(s=>s.st==="Review overdue").length;$("cfSum").textContent=all.length+" case file"+(all.length===1?"":"s")+", "+all.filter(s=>!s.C).length+" open"+(od?", "+od+" with an overdue review":"")+". Ledger: "+au.recs.length+" signed records"+(cfV?(cfV.chain&&cfV.sig&&cfV.rekor&&cfV.l0?", all verify.":", verification FAILED, see the Audit trail."):".")}
+function cfRenderCase(){const box=$("cfCase");if(!cfSel){box.hidden=true;return}box.hidden=false;
+if(cfSel===CF_NEW){$("cfCid").textContent="New case";$("cfTitle").textContent="Open a case file";$("cfStatus").innerHTML='<span class="small mut">The case ID is assigned when the Security lead signs the intake.</span>';
+$("cfSteps").innerHTML="";["cfLab","cfPrint","cfSave"].forEach(i=>$(i).hidden=true);$("cfForms").innerHTML=cfFormHtml("intake",null,true,"");$("cfTlPane").hidden=true;cfToastShow();return}
+const s=cfState(cfSel);if(!s.I){cfSel=null;box.hidden=true;return}
+["cfLab","cfSave"].forEach(i=>$(i).hidden=false);$("cfPrint").hidden=!canPrint();$("cfTlPane").hidden=false;
+$("cfCid").textContent=s.id+" · opened "+s.rs[0].ts;$("cfTitle").textContent=s.I.data.title;
+$("cfStatus").innerHTML='<span class="pill '+s.tone+'">'+esc(s.st)+'</span> <span class="small">Next: '+esc(s.next)+"</span>";
+$("cfSteps").innerHTML=cfSteps(s);
+const want=cfOpen||({1:"intake",2:"urgency",3:"evidence",5:"decision",6:"deploy",7:"review",8:"close"}[s.step]||"");
+const post=s.rs.some(r=>!r.kind&&recPost(r)),closed=!!s.C;
+let h=cfFormHtml("intake",s,want==="intake",closed?"The case is closed.":"")+cfFormHtml("urgency",s,want==="urgency",closed?"The case is closed.":"")+cfFormHtml("evidence",s,want==="evidence",closed?"The case is closed.":!s.U?"Record the urgency first.":"");
+const decs=s.rs.filter(r=>!r.kind);
+h+='<details class="cf-form" id="cfd_decision"'+(want==="decision"?" open":"")+'><summary><h3>4–5. Recommendation and decision</h3>'+(s.D?'<span class="pill p-ok">#'+s.D.seq+" · "+esc(s.D.final)+"</span>":'<span class="pill p-mut">not recorded</span>')+'</summary><div><p class="note" style="margin-top:0">The policy recommends; an authorised role approves or overrides with a signed statement. Every decision is also a printable record in the Audit trail.</p>'+
+(decs.length?'<p class="small">Earlier decisions: '+decs.map(r=>"#"+r.seq+" "+esc(r.final)+" ("+esc(r.ts)+")").join("; ")+"</p>":"")+(closed?'<p class="note">The case is closed.</p>':!s.U?'<p class="note">Record the urgency first.</p>':cfDecHtml(s))+"</div></details>";
+h+=cfFormHtml("deploy",s,want==="deploy",closed?"The case is closed.":"");
+if(post)h+=cfFormHtml("review",s,want==="review",closed?"The case is closed.":"");
+h+=cfFormHtml("close",s,want==="close",closed?"Closed on "+s.C.ts+".":"")+cfFormHtml("note",null,want==="note","");
+$("cfForms").innerHTML=h;cfDecUpd();
+const v=cfV;$("cfTl").innerHTML=s.rs.slice().reverse().map(r=>{const x=v?v.rows[au.recs.indexOf(r)]:null,ok=x&&x.self&&x.link&&x.sp&&x.sa&&x.sr!==false&&x.rk==="OK";
+return'<li><span class="cf-n">#'+r.seq+'</span><div>'+cfSum(r)+'<div class="cf-who">'+esc(r.ts)+" · "+esc(cfSigners(r))+' · <span class="pill '+(ok?"p-ok":"p-bad")+'">'+(ok?"verifies":"FAILS verification")+'</span></div><div class="hash">hash '+esc(r.hash.slice(0,32))+"…</div></div></li>"}).join("");cfToastShow()}
+function cfToastShow(){if(!cfToast)return;const m=$("cfCaseMsg");m.className="msg okm";m.textContent=cfToast;cfToast=""}
+async function renderFiles(){cfV=au.recs.length?await verifyAll(au.recs,au.cps,au.reg):null;cfRenderList();cfRenderCase()}
+/* dossier and register */
+function cfFilesTable(s){const fs=[];s.rs.forEach(r=>(r.data&&r.data.files||[]).forEach(f=>fs.push([r.seq,f])));
+if(!fs.length)return"<p>"+esc("No files were attached.")+"</p>";
+return"<table><tr><th>Record</th><th>File</th><th>Size</th><th>SHA-256</th></tr>"+fs.map(([q,f])=>"<tr><td>#"+q+"</td><td>"+esc(f.name)+"</td><td>"+esc(f.size)+' bytes</td><td class="pd-mono">'+esc(f.sha256)+"</td></tr>").join("")+"</table>"}
+const cfBy=r=>r?"#"+r.seq+" · "+r.ts+" · "+cfSigners(r):"not recorded";
+async function cfDoc(){const s=cfState(cfSel),v=await verifyAll(au.recs,au.cps,au.reg),I=s.I.data,U=s.U&&s.U.data,E=s.E&&s.E.data,now=stamp();
+let h="<h1>Case file "+esc(s.id)+'</h1><p class="pd-meta">'+esc(I.title+" · printed "+now+" · "+PT.tool)+"</p>";
+if(s.st==="Review overdue"||s.st==="Postponed")h+='<div class="pd-flag">'+esc(s.st+": "+s.next)+"</div>";
+h+="<h2>1. Case</h2>"+kv([["Status",s.st],["Next action",s.next],["CVE",I.cve],["CVSS",I.cvss+(I.vector?" ("+I.vector+")":"")],["Vendor and product",I.vendor+" · "+I.product],["Installed → fixed",(I.curVer||"not recorded")+" → "+I.fixVer],["Vulnerability published",I.vpub||"not recorded"],["Patch released",I.rel],["Advisory",I.adv||"not recorded"],["Affected systems",I.systems],["Owning team",CF_TEAM[I.team]||I.team],["PIC",I.pic||"not recorded"],["Notes",I.notes||"none"],["Intake record",cfBy(s.I)]]);
+h+="<h2>2. Urgency (SSVC Deployer)</h2>"+(U?kv([["Exploitation",EXL[U.ex]+(U.kev?" · in KEV"+(U.kevDate?" since "+U.kevDate:""):"")],["Evidence",U.exWhy],["EPSS (supporting)",U.epss||"not recorded"],["System exposure",SXL[U.sx]+" · "+U.sxWhy],["Automatable",AUL[U.au]+" · "+U.auWhy],["Human impact",HIL[U.hi]+" · "+U.hiWhy],["SSVC outcome",ON[T[(+U.ex)*24+(+U.sx)*8+(+U.au)*4+(+U.hi)]]],["Record",cfBy(s.U)]]):"<p>Not recorded.</p>");
+h+="<h2>3. Installation risk evidence (staging)</h2>"+(E?kv([["Staging environment",E.env||"not recorded"],["Artefact digest",E.digest,"mono"],["Signature and checksum",CF_INTG[E.intg]+(E.intgHow?" · "+E.intgHow:"")],["S indicators",(E.sInd||[]).map(x=>(CF_SIND.find(y=>y[0]===x)||["","",x])[2]).join("; ")||"none"],["S / F / D",E.S+" / "+E.F+" / "+E.D],["Deviation log",E.fDev||"none"],["Regression confirmed",E.reg?"yes":"no"],["Critical test set complete",E.crit?"yes":"no"],["Observed changes",E.dObs||"none"],["Release notes reader",AIL[E.ai]+(E.rh?" · record "+E.rh:"")],["PIC's test result",E.result==="good"?"Good":"Not good"],["Record",cfBy(s.E)]]):"<p>Not recorded.</p>");
+const decs=s.rs.filter(r=>!r.kind);h+="<h2>4. Recommendations and decisions</h2>";
+if(!decs.length)h+="<p>No decision recorded.</p>";
+decs.forEach(r=>{const x=r.ext||{};h+=kv([["Record","#"+r.seq+" · "+r.ts],["Original SSVC (B1)",r.ssvc+" → "+b1Of(r.ssvc)],["SSVC-DR recommended",r.policy+" (UIRS "+r.uirs+", "+r.level+")"],["Final decision","<b>"+esc(r.final)+"</b>",true],["Approval",(r.action==="override"?"Overridden":"Approved")+" by "+(ROLES[r.role]||r.role)+(r.rkey?", co-signed by the risk owner":"")],["Justification",r.justification||"none"],["Postponed",x.postponed?"yes":"no"]].concat(x.postponed?[["Compensating controls",x.controls||""],["Risk owner",x.owner||""],["Review by",revText(x)],["Risk accepted",x.accepted?"yes":"no"]]:[]).concat([["Based on",r.data&&r.data.basis?"urgency "+String(r.data.basis.urgency).slice(0,16)+"… · evidence "+(r.data.basis.evidence?String(r.data.basis.evidence).slice(0,16)+"…":"none"):"lab inputs"]]))});
+const P=s.P&&s.P.data;h+="<h2>5. Deployment</h2>"+(P?kv([["Deployed version",P.dver],["Deployed digest",P.ddig,"mono"],["Rollout",(CF_METH[P.method]||P.method)+" · "+P.dstart.replace("T"," ")+(P.dend?" to "+P.dend.replace("T"," "):"")],["Canary result",P.canary||"not recorded"],["Checks done",(P.checks||[]).map(x=>(CF_DCHK.find(y=>y[0]===x)||["",x])[1]).join("; ")||"none"],["Notes",P.notes||"none"],["Record",cfBy(s.P)]]):"<p>Not recorded.</p>");
+const revs=s.rs.filter(r=>r.kind==="review");h+="<h2>6. Reviews</h2>"+(revs.length?revs.map(r=>kv([["Review",r.data.rdate+" · "+CF_OUT[r.data.outcome]],["Exploitation re-checked",r.data.rechk?"yes":"no"],["Reasoning",r.data.notes],["Record",cfBy(r)]])).join(""):"<p>None.</p>");
+h+="<h2>7. Closure</h2>"+(s.C?kv([["Reason",CF_CLOSE[s.C.data.reason]+(s.C.data.ref?" ("+s.C.data.ref+")":"")],["Notes",s.C.data.notes||"none"],["Record",cfBy(s.C)]]):"<p>Open.</p>");
+const notes=s.rs.filter(r=>r.kind==="note");if(notes.length)h+="<h2>8. Notes</h2>"+notes.map(r=>kv([["Note",r.data.text],["Record",cfBy(r)]])).join("");
+h+="<h2>"+(notes.length?9:8)+". Evidence files</h2>"+cfFilesTable(s);
+const ck=x=>x&&x.self&&x.link&&x.sp&&x.sa&&x.sr!==false&&x.rk==="OK";
+h+='<div class="pd-keep"><h2>'+(notes.length?10:9)+". Full history and verification ("+esc(now)+')</h2><table><tr><th>#</th><th>Signed</th><th>Step</th><th>Signers</th><th>Hash</th><th>Verifies</th></tr>'+s.rs.map(r=>{const x=v.rows[au.recs.indexOf(r)];return"<tr><td>"+r.seq+"</td><td>"+esc(r.ts)+"</td><td>"+esc(r.kind?(CFF[r.kind]?CFF[r.kind].t.replace(/^[\d–.\s]+/,""):r.kind):"Decision: "+r.final)+"</td><td>"+esc(cfSigners(r))+'</td><td class="pd-mono">'+esc(r.hash.slice(0,24))+"…</td><td>"+(ck(x)?"✓ yes":'<span class="pd-bad">✗ no</span>')+"</td></tr>"}).join("")+"</table>";
+h+='<p class="pd-note">Whole ledger: '+au.recs.length+" records; "+(v.chain&&v.sig&&v.rekor&&v.l0?"hash chain intact, every signature valid, every checkpoint matches.":"verification FAILED.")+" Keys: "+Object.keys(au.reg).length+" public keys in the registry.</p></div>";
+h+='<div class="pd-keep"><h2>'+(notes.length?11:10)+'. Sign-off</h2><table class="pd-sig"><tr><th style="width:34%">Role</th><th>Name</th><th>Signature</th><th style="width:16%">Date</th></tr>'+["PIC (owning team)","Security lead","Change manager","Risk owner","Auditor"].map(t=>"<tr><td>"+esc(t)+"</td><td></td><td></td><td></td></tr>").join("")+"</table></div>";
+h+='<p class="pd-foot">'+esc(PT.tool)+". Every section above comes from signed, hash-chained records; a correction appears as a newer version in the history, never as an edit.</p>";
+return{title:"Case file "+s.id,body:h,land:false,file:"case-file-"+s.id+"-"+todayIso()+".html"}}
+async function cfRegDoc(){const v=await verifyAll(au.recs,au.cps,au.reg),all=cfIds().map(cfState);
+let h='<h1>Register of patch case files</h1><p class="pd-meta">'+esc("Printed "+stamp()+" · "+all.length+" cases · ledger "+(v.chain&&v.sig&&v.rekor&&v.l0?"verifies":"FAILS verification")+" · "+PT.tool)+"</p>";
+h+='<table class="pd-reg"><tr>'+["Case","Opened","Vulnerability","Patch","Systems","Urgency","Final decision","Status","Review by"].map(t=>"<th>"+esc(t)+"</th>").join("")+"</tr>"+all.map(s=>{const I=s.I.data;return"<tr><td>"+esc(s.id)+"</td><td>"+esc(s.rs[0].ts)+"</td><td>"+esc(I.cve)+"<br>CVSS "+esc(I.cvss)+"</td><td>"+esc(I.product+" "+I.fixVer)+"</td><td>"+esc(String(I.systems).slice(0,120))+"</td><td>"+(s.U?esc(ON[T[(+s.U.data.ex)*24+(+s.U.data.sx)*8+(+s.U.data.au)*4+(+s.U.data.hi)]]):"—")+"</td><td>"+(s.D?esc(s.D.final):"—")+"</td><td>"+esc(s.st)+"</td><td>"+esc(s.D&&s.D.ext&&s.D.ext.reviewBy||"—")+"</td></tr>"}).join("")+"</table>";
+return{title:"Register of patch case files",body:h+'<p class="pd-foot">'+esc(PT.tool)+".</p>",land:true,file:"case-register-"+todayIso()+".html"}}
+async function cfOut(d,el){if(!canPrint()){saveFile(d.file,docHtml(d),el);return}
+let root=$("printRoot");if(!root){root=document.createElement("div");root.id="printRoot";document.body.appendChild(root)}
+root.innerHTML="<style>"+docCss("#printRoot",d.land)+'</style><div class="pd-doc">'+d.body+"</div>";document.body.classList.add("pr");
+const done=()=>{document.body.classList.remove("pr");root.innerHTML=""};
+try{if(DSKW&&DSKW.window&&DSKW.window.print){await DSKW.window.print();done()}else{window.addEventListener("afterprint",done,{once:true});window.print();setTimeout(()=>{if(!matchMedia("print").matches)done()},60000)}el.className="msg";el.textContent=PT.prOpened}catch(e){done();el.className="msg err";el.textContent=PT.prFail}}
+/* export, verify and restore */
+function cfExport(){if(!au.recs.length){$("cfMsg").className="msg err";$("cfMsg").textContent="The ledger is empty.";return}
+saveFile("ssvc-dr-ledger-"+todayIso()+".json",JSON.stringify({schema:"ssvc-dr-ledger/1",exported:stamp(),tool:PT.tool,records:au.recs,checkpoints:au.cps,keys:au.reg},null,1),$("cfMsg"))}
+async function cfFileIn(f){const m=$("cfMsg");let o;try{o=JSON.parse(await f.text())}catch(e){m.className="msg err";m.textContent="This file is not JSON.";return}
+if(!o||o.schema!=="ssvc-dr-ledger/1"||!Array.isArray(o.records)||!o.checkpoints||!o.keys){m.className="msg err";m.textContent="This is not an SSVC-DR ledger file.";return}
+if(!subtle){m.className="msg err";m.textContent="This browser cannot check signatures (Web Crypto is unavailable).";return}
+const v=await verifyAll(o.records,o.checkpoints,o.keys),ok=v.l0&&v.chain&&v.sig&&v.rekor&&!v.missing.length,bad=v.rows.findIndex(x=>!(x.self&&x.link&&x.sp&&x.sa&&x.sr!==false&&x.rk==="OK"));
+const nc=new Set(o.records.filter(r=>r.kind==="intake").map(r=>r.caseId)).size;
+const sum=f.name+": "+o.records.length+" records, "+nc+" case file"+(nc===1?"":"s")+", exported "+(o.exported||"at an unknown time")+". "+(ok?"Hash chain intact, every signature valid, every checkpoint matches.":"Verification FAILED"+(bad>=0?" at record #"+o.records[bad].seq:"")+(v.missing.length?"; checkpoints without records: "+v.missing.join(", "):"")+".");
+if(cfMode==="verify"){m.className=ok?"msg okm":"msg err";m.textContent=sum;return}
+if(!ok){m.className="msg err";m.textContent="Not restored. "+sum;return}
+cfPend=o;m.className="msg";m.innerHTML=esc(sum)+" Restoring replaces this browser's ledger ("+au.recs.length+' records); your private keys stay. <span class="btns" style="margin-top:6px"><button id="cfResOk" class="pri">Replace the ledger</button><button id="cfResNo">Cancel</button></span>'}
+/* events */
+$("cfNew").addEventListener("click",()=>{cfSel=CF_NEW;cfOpen="intake";cfRenderCase();$("cfCase").scrollIntoView({behavior:"smooth",block:"start"})});
+$("cfQ").addEventListener("input",cfRenderList);$("cfSt").addEventListener("change",cfRenderList);
+$("cfRows").addEventListener("click",e=>{const b=e.target.closest("[data-cf]");if(!b)return;cfSel=b.dataset.cf;cfOpen="";cfRenderCase();$("cfCase").scrollIntoView({behavior:"smooth",block:"start"})});
+$("cfForms").addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g){cfOpen=g.dataset.go;cfSubmit(g.dataset.go);return}
+if(e.target.closest("[data-sug]")){cfSuggestS();return}
+if(e.target.closest("[data-rdr]")){const m=$("cf_evidence_msg"),h=cur.readerHash||(rd&&rd.rh)||"";if(!h){m.className="msg err";m.textContent="Run the reader in the AI reader tab first.";return}$("cf_evidence_rh").value=h;if(rd&&rd.declared&&typeof rd.deff==="number"){$("cf_evidence_D").value=Math.round(rd.deff);$("cf_evidence_ai").value="0"}m.className="msg";m.textContent="Reader record "+h.slice(0,12)+"… and its adjusted D copied.";return}
+if(e.target.id==="cfDecGo")cfDecide()});
+$("cfForms").addEventListener("change",async e=>{const t=e.target;if(t.name==="cfAct"||t.id==="cfFinal"){cfDecUpd();return}
+if(t.type==="file"){const l=$(t.id+"_l"),out=[];if(!subtle){l.textContent="This browser cannot hash files.";return}l.textContent="Hashing…";
+try{for(const f of t.files){const buf=await f.arrayBuffer(),hb=await subtle.digest("SHA-256",buf);out.push({name:f.name.slice(0,160),size:f.size,sha256:[...new Uint8Array(hb)].map(b=>b.toString(16).padStart(2,"0")).join("")})}cfFiles[t.id]=out;l.textContent=out.length?out.map(x=>x.name+" · "+x.sha256.slice(0,16)+"…").join(", "):"No files chosen."}catch(err){l.textContent="Could not read the file."}}});
+$("cfLab").addEventListener("click",()=>{const s=cfState(cfSel);cur=Object.assign(cfInputs(s.U,s.E),{id:"custom",n:s.id});if(s.E&&s.E.data.rh)cur.readerHash=s.E.data.rh;preset="";saveLab();toInputs();markPresets();renderLab();location.hash="#lab"});
+$("cfSave").addEventListener("click",async()=>{const d=await cfDoc();saveFile(d.file,docHtml(d),$("cfCaseMsg"))});
+$("cfPrint").addEventListener("click",async()=>{cfOut(await cfDoc(),$("cfCaseMsg"))});
+$("cfRegSave").addEventListener("click",async()=>{const d=await cfRegDoc();saveFile(d.file,docHtml(d),$("cfMsg"))});
+$("cfExp").addEventListener("click",cfExport);
+$("cfVerBtn").addEventListener("click",()=>{cfMode="verify";$("cfFile").value="";$("cfFile").click()});
+$("cfResBtn").addEventListener("click",()=>{cfMode="restore";$("cfFile").value="";$("cfFile").click()});
+$("cfFile").addEventListener("change",e=>{const f=e.target.files[0];if(f)cfFileIn(f)});
+$("cfMsg").addEventListener("click",e=>{if(e.target.id==="cfResNo"){cfPend=null;$("cfMsg").className="msg";$("cfMsg").textContent="Restore cancelled.";return}
+if(e.target.id==="cfResOk"&&cfPend){au.recs=cfPend.records;au.cps=cfPend.checkpoints;Object.entries(cfPend.keys).forEach(([k,x])=>{if(/^[0-9a-f]{16}$/.test(k)&&x&&x.pub)au.reg[k]=x});saveAu();cfPend=null;cfSel=null;$("cfMsg").className="msg okm";$("cfMsg").textContent="Ledger restored: "+au.recs.length+" records.";renderFiles()}});
 
 /* ---------- start ---------- */
 libOptions();toInputs();markPresets();renderLab();route();
