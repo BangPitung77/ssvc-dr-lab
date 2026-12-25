@@ -29,7 +29,14 @@ Each guide explains every view of the lab, with screenshots of the lab in its ow
 | Case library | 13 variants of 9 documented incidents (CrowdStrike, Debian, SolarWinds, 3CX, XZ Utils, MOVEit, GitLab, n8n, Firefox) with sources | E1 |
 | Experiments | All cases × baselines B0–B2 and SSVC-DR; Clopper–Pearson 95% intervals; exact McNemar; exposure window; weight × threshold heatmap; ablation; CSV import and export | E1, E3, RQ3, RQ4 |
 | AI reader | Release-notes reader with fixed matching rules, vendor-domain and provenance checks; hidden-instruction and misleading-declaration attacks; optional live Claude reader on claude.ai | S11, S12 |
+| Case files (English page) | One file per real patch decision: intake, SSVC urgency with evidence, staging evidence, recommendation and decision, deployment behind a digest gate, review of postponements, closure; each step signed by its role (Security lead, PIC, Change manager, Risk owner) in the same hash chain; case dossier, case register, ledger export with verification and restore | RQ3, RQ4 |
 | Audit trail | ECDSA P-256 role keys, approve or override with justification, hash chain, simulated transparency-log checkpoints, ten tamper scenarios, verification report, proposed ISO/IEC 27001:2022 evidence mapping | E2, E4 |
+
+## Documents
+
+| Document | Path |
+| --- | --- |
+| Case files and the decision flow for a newly released critical patch (Word) | [`docs/SSVC-DR_Case_Files_and_Patch_Flow.docx`](docs/SSVC-DR_Case_Files_and_Patch_Flow.docx) |
 
 ## Importing your own cases
 
