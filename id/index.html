@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lab keputusan SSVC-DR</title>
 <script type="application/json" id="claude-artifacts-manifest">{"permissions":[]}</script>
-<meta name="claude:search" content="Meja kerja penelitian untuk model keputusan deployment patch yang memperluas pohon SSVC Deployer dengan skor risiko pemasangan. Berisi lab satu keputusan, pustaka insiden update nyata yang terdokumentasi, mode eksperimen dengan baseline, selang kepercayaan, heatmap sensitivitas dan ablasi, simulator pembaca release notes untuk uji prompt injection, serta jejak audit berantai hash yang ditandatangani dengan skenario tamper. Tata letak terang dengan aksen oranye untuk urgensi dan biru untuk risiko; prototipe riset keamanan, simulator kebijakan, atau alat evaluasi tesis.">
+<meta name="claude:search" content="Meja kerja penelitian untuk model keputusan deployment patch yang memperluas pohon SSVC Deployer dengan skor risiko pemasangan. Berisi berkas kasus yang mencatat setiap keputusan patch nyata dari registrasi hingga penutupan, lab satu keputusan, pustaka insiden update nyata yang terdokumentasi, mode eksperimen dengan baseline, selang kepercayaan, heatmap sensitivitas dan ablasi, simulator pembaca release notes untuk uji prompt injection, serta jejak audit berantai hash yang ditandatangani dengan skenario tamper. Tata letak terang dengan aksen oranye untuk urgensi dan biru untuk risiko; prototipe riset keamanan, simulator kebijakan, atau alat evaluasi tesis.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
@@ -65,9 +65,10 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 </style>
 <header class="hd"><div class="wrap">
 <div class="top"><h1>Lab keputusan SSVC-DR</h1><button type="button" class="appbtn" id="appBtn" hidden title="Pasang lab ini sebagai aplikasi di komputer ini, dengan jendela dan ikon Dock sendiri"></button></div>
-<p class="sub">Beyond Urgency: Extending SSVC with Update Installation Risk. Meja kerja untuk satu keputusan, pustaka insiden nyata, eksperimen lintas baseline, pembaca release notes yang diserang, dan jejak audit bertanda tangan.</p>
+<p class="sub">Beyond Urgency: Extending SSVC with Update Installation Risk. Meja kerja untuk satu keputusan, pustaka insiden nyata, eksperimen lintas baseline, pembaca release notes yang diserang, jejak audit bertanda tangan, dan berkas kasus yang menyimpan setiap formulir, keputusan, dan persetujuan atas patch nyata.</p>
 <nav class="tabs" aria-label="Tampilan">
 <a href="#lab" data-v="lab" aria-current="page">Lab</a>
+<a href="#files" data-v="files">Berkas kasus</a>
 <a href="#cases" data-v="cases">Pustaka kasus</a>
 <a href="#exp" data-v="exp">Eksperimen</a>
 <a href="#reader" data-v="reader">Pembaca AI</a>
@@ -454,6 +455,69 @@ input[type=date]{min-height:44px;font:inherit;font-size:16px;border:1px solid va
 </div>
 </div>
 </section>
+<style>
+.cf-top{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin:4px 0 12px}
+.cf-top .grow{flex:1 1 240px}.cf-top label{display:block;font-size:13px;color:var(--mut);margin-bottom:4px}
+.cf-link{min-height:36px;padding:0 10px;font-weight:600;font-variant-numeric:tabular-nums}
+.cf-steps{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin:14px 0 4px}
+.cf-steps div{border-radius:10px;padding:8px 9px;font-size:12.5px;line-height:1.3;background:var(--bg);border:1px solid var(--line);overflow-wrap:break-word}
+.cf-steps div b{display:block;font-size:12px;font-weight:600;color:var(--mut);margin-bottom:2px}
+.cf-steps .done{background:var(--okT);border-color:transparent;color:var(--ok)}.cf-steps .done b{color:var(--ok)}
+.cf-steps .na{opacity:.55;border-style:dashed}
+.cf-steps .now{outline:2px solid var(--ins);outline-offset:-2px}
+.cf-steps .warn{background:var(--badT);color:var(--bad);border-color:transparent}
+@media(max-width:900px){.cf-steps{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:560px){.cf-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cf-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px;margin:8px 0}
+@media(max-width:720px){.cf-grid{grid-template-columns:minmax(0,1fr)}}
+.cf-f>label{display:block;font-size:13px;color:var(--mut);margin-bottom:4px}.cf-f.full{grid-column:1/-1}
+.cf-f input[type=date],.cf-f input[type=datetime-local],.cf-f input[type=file]{min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:8px 10px;width:100%}
+.cf-chks{border:1px solid var(--line);border-radius:10px;padding:4px 12px 8px;margin:0}.cf-chks legend{font-size:13px;color:var(--mut);padding:0 4px}
+.cf-chks .chk{min-height:36px;font-size:14px;align-items:flex-start;padding-top:6px}
+.cf-mini{margin-top:6px;min-height:40px;font-size:14px}
+details.cf-form{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:12px}
+details.cf-form>summary{cursor:pointer;list-style:none;padding:14px 18px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;min-height:52px}
+details.cf-form>summary::-webkit-details-marker{display:none}
+details.cf-form>summary::before{content:"▸";color:var(--mut);font-size:14px}details.cf-form[open]>summary::before{content:"▾"}
+details.cf-form>summary h3{font-size:17px;font-weight:700}
+details.cf-form>div{padding:0 18px 16px}
+.cf-recbox{background:var(--bg);border-radius:12px;padding:12px 14px;margin-bottom:10px;font-size:14px}
+.cf-recbox .cf-grid{margin:0}.cf-recbox b{display:block;font-size:16px}.cf-recbox .small{display:block}
+.cf-tl{list-style:none;margin:8px 0 0;padding:0}
+.cf-tl li{display:grid;grid-template-columns:48px minmax(0,1fr);gap:4px 12px;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.cf-n{font-weight:600;color:var(--mut);font-variant-numeric:tabular-nums}.cf-who{font-size:13px;color:var(--mut);margin-top:4px}
+</style>
+<section class="view" id="v-files" aria-label="Berkas kasus">
+<div class="sec">
+<h2>Berkas kasus</h2>
+<p class="lead">Satu berkas untuk setiap keputusan patch nyata, dari registrasi hingga penutupan. Setiap formulir ditandatangani oleh peran yang memiliki langkah tersebut dan di-hash ke dalam rantai yang sama dengan Jejak audit. Tidak ada yang ditimpa: koreksi menjadi versi baru yang ditandatangani. Cetak dosier kasus untuk auditor, atau ekspor seluruh ledger sebagai berkas yang dapat diverifikasi siapa pun di sini.</p>
+<div class="pane">
+<div class="cf-top">
+<button class="pri" id="cfNew">Kasus baru</button>
+<div class="grow"><label for="cfQ">Cari</label><input type="text" id="cfQ" placeholder="ID kasus, CVE, produk, atau sistem"></div>
+<div><label for="cfSt">Tampilkan</label><select id="cfSt"><option value="">Semua kasus</option><option value="open">Terbuka</option><option value="post">Ditunda</option><option value="over">Tinjauan terlambat</option><option value="closed">Ditutup</option></select></div>
+</div>
+<p class="small mut" id="cfSum" style="margin:0 0 8px"></p>
+<div class="scroll"><table class="stack"><thead><tr><th>Kasus</th><th>Kerentanan dan patch</th><th>Sistem dan tim</th><th>Urgensi</th><th>Keputusan</th><th>Status</th><th>Tindakan berikutnya</th></tr></thead><tbody id="cfRows"></tbody></table></div>
+<div class="btns" style="margin-top:12px"><button id="cfExp">Ekspor ledger (.json)</button><button id="cfVerBtn">Verifikasi berkas ledger</button><button id="cfResBtn">Pulihkan dari berkas</button><button id="cfRegSave">Simpan register kasus (.html)</button></div>
+<input type="file" id="cfFile" accept=".json,application/json" hidden>
+<div class="msg" id="cfMsg" role="status"></div>
+<p class="note">Ledger tersimpan di browser ini. Ekspor setelah setiap sesi kerja dan simpan berkasnya bersama bukti audit Anda; pemulihan memeriksa setiap hash, tanda tangan, dan checkpoint terlebih dahulu.</p>
+</div>
+<div id="cfCase" hidden>
+<div class="pane">
+<div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-start">
+<div><p class="small mut" id="cfCid" style="margin:0 0 4px"></p><h2 id="cfTitle" style="font-size:22px"></h2><p id="cfStatus" style="margin:8px 0 0"></p></div>
+<div class="btns"><button id="cfLab">Buka di Lab</button><button id="cfPrint">Cetak dosier</button><button class="pri" id="cfSave">Simpan dosier (.html)</button></div>
+</div>
+<div class="cf-steps" id="cfSteps"></div>
+<div class="msg" id="cfCaseMsg" role="status"></div>
+</div>
+<div id="cfForms"></div>
+<div class="pane" id="cfTlPane"><h2>Riwayat</h2><p class="note" style="margin:0">Setiap versi bertanda tangan dari setiap formulir dan keputusan dalam kasus ini, terbaru di atas, beserta hasil verifikasinya.</p><ul class="cf-tl" id="cfTl"></ul></div>
+</div>
+</div>
+</section>
 </main>
 
 <style>
@@ -474,6 +538,7 @@ input[type=date]{min-height:44px;font:inherit;font-size:16px;border:1px solid va
 <li>Ambang, bobot, porsi drift terdeklarasi, tingkat guardrail drift, dan asumsi jam.</li>
 <li>Log transparansi, yang disimulasikan di halaman ini, dan penyimpanan kunci.</li>
 <li>Pembaca deterministik, pengganti model lokal dalam desain tesis.</li>
+<li>Penyimpanan berkas kasus dan kunci di browser: ekspor ledger untuk menyimpannya.</li>
 </ul></div>
 </section></footer>
 
@@ -570,7 +635,7 @@ const go=h=>()=>{location.hash=h};
 if(d.Menu)d.Menu.setApplicationMenu([{role:"editMenu"},{label:"Tampilan",submenu:[
 {label:"Lab",accelerator:"CmdOrCtrl+1",click:go("#lab")},{label:"Pustaka kasus",accelerator:"CmdOrCtrl+2",click:go("#cases")},
 {label:"Eksperimen",accelerator:"CmdOrCtrl+3",click:go("#exp")},{label:"Pembaca AI",accelerator:"CmdOrCtrl+4",click:go("#reader")},
-{label:"Jejak audit",accelerator:"CmdOrCtrl+5",click:go("#audit")}]},
+{label:"Jejak audit",accelerator:"CmdOrCtrl+5",click:go("#audit")},{label:"Berkas kasus",accelerator:"CmdOrCtrl+6",click:go("#files")}]},
 {label:"Bantuan",submenu:[{label:"Panduan fitur",href:"https://bangpitung77.github.io/ssvc-dr-lab/guide/id/"}]}]).catch(()=>{});
 return}
 if(!d.install)return;const b=$("appBtn");
@@ -586,7 +651,7 @@ const rankOf=a=>{const i=ACTIONS.indexOf(a);return i<0?2:RANK[i]};
 const keyOfOn=s=>Object.keys(ON).find(k=>ON[k]===s)||"s";
 const b1Of=ssvc=>M[keyOfOn(ssvc)][0];
 const isPost=(fin,ssvc)=>{const r=rankOf(fin);return r===0||r<rankOf(b1Of(ssvc))};
-const recPost=r=>r.ext?!!r.ext.postponed:isPost(r.final,r.ssvc);
+const recPost=r=>!r.kind&&(r.ext?!!r.ext.postponed:isPost(r.final,r.ssvc));
 const fill=(t,o)=>t.replace(/\{(\w+)\}/g,(m,k)=>o[k]==null?"":String(o[k]));
 const todayIso=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
 const daysLeft=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||"")?Math.round((Date.parse(s)-Date.parse(todayIso()))/864e5):null;
@@ -607,8 +672,8 @@ function clearDef(){["auPatch","auSys","auCtl","auOwner","auReview"].forEach(id=
 function postPill(r){if(!recPost(r))return"";const x=r.ext||{},d=daysLeft(x.reviewBy),late=d!=null&&d<0;return'<span class="pill '+(late?"p-bad":"p-warn")+'">'+esc(late?PT.pillOver:PT.pillPost)+(x.reviewBy?" · "+esc(PT.pillReview)+" "+esc(x.reviewBy):"")+"</span>"}
 const canPrint=()=>!!DSKW||!(window.claude&&window.top!==window);
 function renderPr(){const sel=$("prSel"),keep=sel.value;
-sel.innerHTML=au.recs.slice().reverse().map(r=>'<option value="'+r.seq+'">#'+r.seq+" · "+esc(r.final)+" · "+esc(r.ext&&r.ext.patch||r.label)+(recPost(r)?" · "+esc(PT.optPost):"")+"</option>").join("");
-if(keep&&au.recs.some(r=>String(r.seq)===keep))sel.value=keep;const has=au.recs.length>0,cp=canPrint();
+sel.innerHTML=au.recs.filter(r=>!r.kind).reverse().map(r=>'<option value="'+r.seq+'">#'+r.seq+" · "+esc(r.final)+" · "+esc(r.ext&&r.ext.patch||r.label)+(recPost(r)?" · "+esc(PT.optPost):"")+"</option>").join("");
+if(keep&&au.recs.some(r=>String(r.seq)===keep))sel.value=keep;const has=au.recs.some(r=>!r.kind),cp=canPrint();
 $("prPrint").disabled=$("prSave").disabled=!has;$("prPrint").hidden=$("prRegPrint").hidden=!cp;$("prSave").className=cp?"":"pri"}
 function reasonOf(r){const i=r.inputs||{};
 if(r.action==="override"&&rankOf(r.final)<rankOf(r.policy))return fill(PT.rOverride,{role:String(ROLES[r.role]||r.role).toLowerCase(),just:r.justification});
@@ -666,11 +731,11 @@ try{const u=URL.createObjectURL(new Blob([text],{type:"text/plain"}));const a=do
 async function copyText(text,el,what){try{await navigator.clipboard.writeText(text);el.className="msg okm";el.textContent=what+" tersalin ke clipboard."}catch(e){el.className="msg err";el.textContent="Browser Anda memblokir penyalinan di sini."}}
 
 /* ---------- routing ---------- */
-const VIEWS=["lab","cases","exp","reader","audit"];
+const VIEWS=["lab","files","cases","exp","reader","audit"];
 function route(){let v=(location.hash||"#lab").slice(1);if(!VIEWS.includes(v))v="lab";
 VIEWS.forEach(x=>$("v-"+x).classList.toggle("on",x===v));
 document.querySelectorAll(".tabs a").forEach(a=>a.setAttribute("aria-current",a.dataset.v===v?"page":"false"));
-if(v==="cases")renderLib();if(v==="exp")renderExp();if(v==="audit")renderAudit();if(v==="reader")renderReader()}
+if(v==="cases")renderLib();if(v==="exp")renderExp();if(v==="audit")renderAudit();if(v==="reader")renderReader();if(v==="files")renderFiles()}
 window.addEventListener("hashchange",route);
 
 /* ---------- LAB ---------- */
@@ -871,14 +936,16 @@ function pubKey(reg,id){const k=reg[id];if(!k)return Promise.resolve(null);const
 async function signWith(sk,msg){return b64(await subtle.sign({name:"ECDSA",hash:"SHA-256"},sk,enc(msg)))}
 const BODY=["seq","ts","caseId","label","ssvc","inputs","cfgHash","uirs","level","policy","final","action","role","pk","ak","justification","readerHash","prev"];
 const EXTK=["patch","system","postponed","controls","owner","reviewBy","accepted"];
-const bodyOf=r=>JSON.stringify(BODY.map(k=>[k,r[k]==null?null:r[k]]).concat(r.ext?[["ext",EXTK.map(k=>[k,r.ext[k]==null?null:r.ext[k]])]]:[]));
+const canon=x=>JSON.stringify(x,(k,v)=>v&&typeof v==="object"&&!Array.isArray(v)?Object.keys(v).sort().reduce((o,q)=>(o[q]=v[q],o),{}):v);
+const bodyOf=r=>JSON.stringify(BODY.map(k=>[k,r[k]==null?null:r[k]]).concat(r.ext?[["ext",EXTK.map(k=>[k,r.ext[k]==null?null:r.ext[k]])]]:[]).concat(r.kind!=null?[["kind",String(r.kind)]]:[]).concat(r.data!=null?[["data",canon(r.data)]]:[]).concat(r.rkey!=null?[["rkey",String(r.rkey)]]:[]));
 const hashOf=r=>sha256(bodyOf(r));
 async function verifyAll(recs,cps,reg){const rows=[];let l0=true,chain=true,sig=true,rekor=true;const counts={};
 recs.forEach((r,i)=>{if(r.seq!==i+1)l0=false;counts[r.seq]=(counts[r.seq]||0)+1});
 for(let i=0;i<recs.length;i++){const r=recs[i],h=hashOf(r),self=h===r.hash,link=r.prev===(i?recs[i-1].hash:G);let sp=false,sa=false;
 if(subtle){try{const k=await pubKey(reg,r.pk);sp=!!k&&await subtle.verify({name:"ECDSA",hash:"SHA-256"},k,unb64(r.sigP),enc(h))}catch(e){}try{const k=await pubKey(reg,r.ak);sa=!!k&&await subtle.verify({name:"ECDSA",hash:"SHA-256"},k,unb64(r.sigA),enc(h))}catch(e){}}
-const cp=cps[r.seq];let rk="Unanchored";if(cp){rk=(cp.h===h&&counts[r.seq]===1&&reg[r.pk]&&reg[r.ak]&&fpOf(reg[r.pk].pub)===cp.kp&&fpOf(reg[r.ak].pub)===cp.ka)?"OK":"Mismatch"}
-if(!self||!link)chain=false;if(!sp||!sa)sig=false;if(rk!=="OK")rekor=false;rows.push({self,link,sp,sa,rk})}
+let sr=true;if(r.rkey!=null){sr=false;if(subtle){try{const k=await pubKey(reg,r.rkey);sr=!!k&&await subtle.verify({name:"ECDSA",hash:"SHA-256"},k,unb64(r.sigR||""),enc(h))}catch(e){}}}
+const cp=cps[r.seq];let rk="Unanchored";if(cp){rk=(cp.h===h&&counts[r.seq]===1&&reg[r.pk]&&reg[r.ak]&&fpOf(reg[r.pk].pub)===cp.kp&&fpOf(reg[r.ak].pub)===cp.ka&&(r.rkey==null||(reg[r.rkey]&&fpOf(reg[r.rkey].pub)===cp.kr)))?"OK":"Mismatch"}
+if(!self||!link)chain=false;if(!sp||!sa||!sr)sig=false;if(rk!=="OK")rekor=false;rows.push({self,link,sp,sa,sr,rk})}
 const seqs=new Set(recs.map(r=>r.seq)),missing=Object.keys(cps).filter(s=>!seqs.has(+s));if(missing.length)rekor=false;
 return{rows,l0,chain,sig,rekor,missing}}
 function auSummaryData(){const r=decide(cur,cfg);return{r,label:preset&&byId(preset)?byId(preset).n:"Kustom",caseId:preset||"custom"}}
@@ -890,7 +957,7 @@ async function renderAudit(){renderAuSum();renderKeys();const v=await verifyAll(
 if(!au.recs.length){rk.textContent="Belum ada catatan. Setujui atau kesampingkan sebuah keputusan untuk memulai rantai.";rk.style.background="var(--bg)";rk.style.color="var(--mut)"}
 else{const ok=v.chain&&v.sig&&v.rekor&&v.l0;rk.textContent=ok?"Semua "+au.recs.length+" catatan terverifikasi: rantai hash utuh, setiap tanda tangan valid, setiap checkpoint cocok.":"Verifikasi gagal: "+[!v.chain&&"rantai hash putus",!v.sig&&"ada tanda tangan yang tidak valid",!v.rekor&&"ada checkpoint yang tidak cocok",!v.l0&&"nomor urut tidak berurutan"].filter(Boolean).join("; ")+".";rk.style.background=ok?"var(--okT)":"var(--badT)";rk.style.color=ok?"var(--ok)":"var(--bad)"}
 const chip=(ok,t)=>'<span class="pill '+(ok?"p-ok":"p-bad")+'">'+t+(ok?" ✓":" ✗")+'</span>';
-$("auLedger").innerHTML=au.recs.slice().reverse().map(r=>{const i=r.seq-1,x=v.rows[au.recs.indexOf(r)];return'<div class="rec"><div class="n">#'+r.seq+'</div><div><b>'+esc(r.final)+'</b> <span class="mut small">'+(r.action==="override"?"mengesampingkan "+esc(r.policy):"disetujui")+" oleh "+esc(ROLES[r.role]||r.role)+" · "+esc(r.ts)+'</span><div class="mut small">'+(r.ext&&r.ext.patch?esc(r.ext.patch)+" · ":"")+esc(r.label)+" · "+esc(r.ssvc)+" + "+esc(r.level)+" ("+esc(r.uirs)+")"+(r.justification?" · “"+esc(r.justification)+"”":"")+'</div><div class="chips2">'+postPill(r)+chip(x.self,"Hash")+chip(x.link,"Tautan")+chip(x.sp,"Tanda tangan pipeline")+chip(x.sa,"Tanda tangan penyetuju")+chip(x.rk==="OK","Checkpoint")+'</div><div class="hash" style="margin-top:6px">hash '+esc(r.hash.slice(0,32))+'…</div></div></div>'}).join("");
+$("auLedger").innerHTML=au.recs.slice().reverse().map(r=>{const i=r.seq-1,x=v.rows[au.recs.indexOf(r)];if(r.kind)return cfLedgerRow(r,x,chip);return'<div class="rec"><div class="n">#'+r.seq+'</div><div><b>'+esc(r.final)+'</b> <span class="mut small">'+(r.action==="override"?"mengesampingkan "+esc(r.policy):"disetujui")+" oleh "+esc(ROLES[r.role]||r.role)+" · "+esc(r.ts)+'</span><div class="mut small">'+(r.ext&&r.ext.patch?esc(r.ext.patch)+" · ":"")+esc(r.label)+" · "+esc(r.ssvc)+" + "+esc(r.level)+" ("+esc(r.uirs)+")"+(r.justification?" · “"+esc(r.justification)+"”":"")+'</div><div class="chips2">'+postPill(r)+chip(x.self,"Hash")+chip(x.link,"Tautan")+chip(x.sp,"Tanda tangan pipeline")+chip(x.sa,"Tanda tangan penyetuju")+(r.rkey?chip(x.sr,"Tanda tangan pemilik risiko"):"")+chip(x.rk==="OK","Checkpoint")+'</div><div class="hash" style="margin-top:6px">hash '+esc(r.hash.slice(0,32))+'…</div></div></div>'}).join("");
 renderIso(v);renderPr()}
 document.querySelectorAll("input[name=auAct]").forEach(r=>r.addEventListener("change",()=>{$("auFinal").disabled=document.querySelector("input[name=auAct]:checked").value!=="override";$("auErr").textContent=""}));
 $("auJust").addEventListener("input",()=>$("auErr").textContent="");
@@ -906,7 +973,7 @@ au.recs.push(rec);au.cps[rec.seq]={h:rec.hash,kp:fpOf(au.reg[rec.pk].pub),ka:fpO
 catch(e){err.textContent="Penandatanganan gagal di browser ini."}finally{$("auAppend").disabled=false;renderAudit()}});
 $("auGen").addEventListener("click",async()=>{if(au.cur.pipeline){$("auKeyMsg").className="msg";$("auKeyMsg").textContent="Kunci sudah ada; gunakan Rotasi kunci untuk menggantinya.";return}try{await genKeys();$("auKeyMsg").className="msg okm";$("auKeyMsg").textContent="Tiga kunci peran telah dibuat."}catch(e){$("auKeyMsg").className="msg err";$("auKeyMsg").textContent="Browser ini tidak dapat membuat kunci."}renderAudit()});
 $("auRotate").addEventListener("click",async()=>{try{await genKeys();$("auKeyMsg").className="msg okm";$("auKeyMsg").textContent="Kunci baru dipakai; kunci publik lama tetap di registri."}catch(e){$("auKeyMsg").className="msg err";$("auKeyMsg").textContent="Browser ini tidak dapat membuat kunci."}renderAudit()});
-$("auClear").addEventListener("click",()=>{au.recs=[];au.cps={};saveAu();$("auMsg").className="msg";$("auMsg").textContent="Ledger dikosongkan; kunci tetap disimpan.";renderAudit()});
+let clrArm=0;$("auClear").addEventListener("click",()=>{if(!au.recs.length)return;if(Date.now()-clrArm>6000){clrArm=Date.now();$("auMsg").className="msg err";$("auMsg").textContent="Tindakan ini menghapus seluruh "+au.recs.length+" rekaman, termasuk setiap berkas kasus. Ekspor ledger di Berkas kasus terlebih dahulu. Klik Kosongkan ledger sekali lagi dalam enam detik untuk mengonfirmasi.";return}clrArm=0;au.recs=[];au.cps={};saveAu();$("auMsg").className="msg";$("auMsg").textContent="Ledger dikosongkan; kunci tetap disimpan.";renderAudit()});
 
 /* tamper bench */
 const SCN=[
@@ -944,16 +1011,319 @@ const ISO=[["5.21","Managing information security in the ICT supply chain","Cek 
 ["8.29","Security testing in development and acceptance","Bukti regresi (F) dan hasil guardrail regresi",(v,rs)=>rs.some(r=>r.inputs&&(r.inputs.F>0||r.inputs.reg))],
 ["8.32","Change management","Persetujuan atau pengesampingan oleh peran bernama, dengan justifikasi",(v,rs)=>rs.some(r=>r.role&&r.action)]];
 let lastV=null;
-function renderIso(v){lastV=v;const rs=au.recs;let n=0;$("isoB").innerHTML=ISO.map(c=>{const p=c[3](v,rs);if(p)n++;return'<tr><td><b>A.'+c[0]+'</b> '+esc(c[1])+'</td><td>'+esc(c[2])+'</td><td>'+(p?'<span class="pill p-ok">ada</span>':'<span class="pill p-mut">belum</span>')+'</td></tr>'}).join("");$("isoCov").textContent="Cakupan bukti: "+n+" dari "+ISO.length+" kontrol yang dipetakan ("+pct(n/ISO.length)+"). Cakupan menunjukkan bukti dihasilkan, bukan bahwa kontrol efektif."}
+function renderIso(v){lastV=v;const rs=au.recs.filter(r=>!r.kind);let n=0;$("isoB").innerHTML=ISO.map(c=>{const p=c[3](v,rs);if(p)n++;return'<tr><td><b>A.'+c[0]+'</b> '+esc(c[1])+'</td><td>'+esc(c[2])+'</td><td>'+(p?'<span class="pill p-ok">ada</span>':'<span class="pill p-mut">belum</span>')+'</td></tr>'}).join("");$("isoCov").textContent="Cakupan bukti: "+n+" dari "+ISO.length+" kontrol yang dipetakan ("+pct(n/ISO.length)+"). Cakupan menunjukkan bukti dihasilkan, bukan bahwa kontrol efektif."}
 function reportMd(){const v=lastV||{rows:[],chain:true,sig:true,rekor:true,l0:true};const rs=au.recs;
 let s="# Laporan verifikasi SSVC-DR\n\nDibuat: "+stamp()+"  \nAlat: Lab keputusan SSVC-DR v2  \nHash pengaturan: "+cfgHash()+"\n\n## Ringkasan\n\n| Pemeriksaan | Hasil |\n| --- | --- |\n| Catatan | "+rs.length+" |\n| Urutan (L0) | "+(v.l0?"berurutan":"GAGAL")+" |\n| Rantai hash | "+(v.chain?"utuh":"PUTUS")+" |\n| Tanda tangan | "+(v.sig?"semua valid":"TIDAK VALID")+" |\n| Checkpoint log transparansi | "+(v.rekor?"semua cocok":"TIDAK COCOK")+" |\n\n## Kunci peran\n\n| Id kunci | Peran | Dibuat |\n| --- | --- | --- |\n";
 Object.keys(au.reg).forEach(id=>{s+="| "+id+" | "+(ROLES[au.reg[id].role]||au.reg[id].role)+" | "+au.reg[id].created+" |\n"});
 s+="\n## Catatan\n\n| # | Waktu | Kasus | Keputusan kebijakan | Keputusan akhir | Tindakan | Peran | Hash | Pemeriksaan |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n";
-rs.forEach((r,i)=>{const x=v.rows[i]||{};s+="| "+r.seq+" | "+r.ts+" | "+String(r.label).replace(/\|/g,"/")+" | "+r.policy+" | "+r.final+" | "+(r.action==="override"?"dikesampingkan":"disetujui")+" | "+(ROLES[r.role]||r.role)+" | "+r.hash.slice(0,16)+"… | "+[x.self&&x.link?"rantai ok":"rantai GAGAL",x.sp&&x.sa?"tanda tangan ok":"tanda tangan GAGAL",x.rk==="OK"?"checkpoint ok":"checkpoint "+x.rk].join(", ")+" |\n"});
-s+="\n## Bukti ISO/IEC 27001:2022 (usulan pemetaan)\n\n| Kontrol | Bukti | Ada |\n| --- | --- | --- |\n";ISO.forEach(c=>{s+="| A."+c[0]+" "+c[1]+" | "+c[2]+" | "+(c[3](v,rs)?"ya":"tidak")+" |\n"});
+rs.forEach((r,i)=>{const x=v.rows[i]||{};s+="| "+r.seq+" | "+r.ts+" | "+String(r.label).replace(/\|/g,"/")+" | "+(r.kind?"kasus "+r.caseId:r.policy)+" | "+(r.kind?"peristiwa kasus: "+r.kind:r.final)+" | "+(r.kind?"ditandatangani":(r.action==="override"?"dikesampingkan":"disetujui"))+" | "+(ROLES[r.role]||r.role)+" | "+r.hash.slice(0,16)+"… | "+[x.self&&x.link?"rantai ok":"rantai GAGAL",x.sp&&x.sa?"tanda tangan ok":"tanda tangan GAGAL",x.rk==="OK"?"checkpoint ok":"checkpoint "+x.rk].join(", ")+" |\n"});
+s+="\n## Bukti ISO/IEC 27001:2022 (usulan pemetaan)\n\n| Kontrol | Bukti | Ada |\n| --- | --- | --- |\n";ISO.forEach(c=>{s+="| A."+c[0]+" "+c[1]+" | "+c[2]+" | "+(c[3](v,rs.filter(r=>!r.kind))?"ya":"tidak")+" |\n"});
 s+="\nTanda tangan memakai kunci ECDSA P-256 yang dibuat di browser. Log transparansi disimulasikan di dalam halaman. Pemetaan kontrol adalah usulan untuk ditinjau auditor pada E4, bukan pernyataan sertifikasi.\n";return s}
 $("rpDl").addEventListener("click",()=>saveFile("ssvc-dr-laporan-verifikasi.md",reportMd(),$("rpMsg")));
 $("rpCp").addEventListener("click",()=>copyText(reportMd(),$("rpMsg"),"Laporan"));
+
+/* ---------- CASE FILES ----------
+   One file per real patch decision. Every saved form is a signed, hash-chained record in the
+   same ledger as the Audit trail (kind = intake, urgency, evidence, deploy, review, close, note);
+   decisions are ordinary decision records carrying the case ID. Nothing is overwritten:
+   a correction is a newer signed version of the same form. */
+ROLES.pic="PIC (tim pemilik)";ROLES.risk="Pemilik risiko";
+const CF_NEW="__new";
+const CF_TEAM={infra:"Infrastruktur (OS server, hypervisor, firmware jaringan)",support:"Dukungan TI (endpoint)",devops:"DevOps (middleware, aplikasi, runtime)",dba:"Administrasi basis data (mesin basis data)"};
+const CF_SIND=[["s1","Tinggi","Dependensi baru dari penerbit yang tidak ada pada rilis sebelumnya"],["s2","Tinggi","Skrip instalasi baru"],["s3","Tinggi","Skrip build atau biner dalam arsip rilis yang tidak ada di sumber bertag, setelah mengecualikan berkas yang selalu dihasilkan proyek"],["s4","Meningkat","Bukti integritas tidak tersedia: tidak ditandatangani, atau build tidak dapat direproduksi"],["s5","Meningkat","Komponen yang diketahui rentan ditambahkan"],["s6","Meningkat","Perubahan dependensi yang tidak dideklarasikan dari penerbit yang dikenal"]];
+const CF_DCHK=[["d1","Versi yang berjalan terverifikasi di setiap target"],["d2","Layanan dimulai ulang atau host di-reboot bila perbaikan memerlukannya"],["d3","Pemantauan tidak menunjukkan galat baru setelah rollout"],["d4","Rencana rollback siap"],["d5","Salinan bawaan (bundled atau vendored) dari komponen yang diperbaiki telah diperiksa"],["d6","Pemeriksaan kompromi dilakukan (wajib bila Eksploitasi Aktif)"],["d7","Rahasia atau kunci dirotasi bila mungkin telah bocor"]];
+const CF_METH={canary:"Canary, lalu seluruhnya",staged:"Bertahap per kelompok",all:"Sekaligus",rollback:"Di-rollback"};
+const CF_OUT={deploy:"Deploy: catat keputusan baru",extend:"Perpanjang: catat keputusan baru dengan tanggal tinjauan baru",retire:"Pensiunkan sistem"};
+const CF_CLOSE={deployed:"Di-deploy dan terverifikasi",retired:"Sistem dipensiunkan",na:"Tidak terdampak",dup:"Duplikat kasus lain"};
+const CF_INTG={ok:"Terverifikasi terhadap kunci vendor atau nilai yang dipublikasikan",na:"Tidak tersedia (tidak ditandatangani atau tidak dapat direproduksi)",fail:"Gagal: tidak cocok"};
+const CFF={
+intake:{role:"seclead",t:"1. Registrasi",h:"Buka kasus segera setelah vendor merilis perbaikan. Sebutkan setiap sistem terdampak sesuai namanya di register aset.",f:[
+["title","Judul kasus","text",{req:1,full:1,ph:"Rilis keamanan PHP 8.3 untuk tier web"}],
+["cve","ID CVE","text",{req:1,ph:"CVE-2026-12345, CVE-2026-12346"}],
+["cvss","Skor dasar CVSS","num",{req:1,min:0,max:10,step:0.1,ph:"9.8"}],
+["vector","Vektor CVSS","text",{full:1,ph:"CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"}],
+["vendor","Vendor atau proyek","text",{req:1}],["product","Produk atau paket","text",{req:1}],
+["curVer","Versi terpasang","text",{}],["fixVer","Versi perbaikan atau ID patch","text",{req:1}],
+["vpub","Kerentanan dipublikasikan","date",{}],["rel","Patch dirilis","date",{req:1}],
+["adv","URL advisori atau release notes","text",{full:1,ph:"https://"}],
+["systems","Sistem terdampak","area",{req:1,full:1,ph:"web01, web02 (nama dari register aset)"}],
+["team","Tim pemilik","sel",{req:1,o:Object.entries(CF_TEAM)}],["pic","PIC (penanggung jawab)","text",{ph:"Nama atau peran di tim pemilik"}],
+["notes","Catatan","area",{full:1}]]},
+urgency:{role:"seclead",t:"2. Urgensi (SSVC)",h:"CVSS bukan input SSVC. Catat apa yang ditemukan dan dari mana, agar penilaian dapat diulang oleh siapa pun. Nilai kembali ketika KEV mencantumkan CVE tersebut atau proof of concept muncul.",f:[
+["ex","Eksploitasi","sel",{req:1,o:[["0","Tidak ada"],["1","PoC publik"],["2","Aktif"]]}],
+["kev","Tercantum dalam katalog CISA KEV","chk",{}],["kevDate","Tanggal masuk KEV","date",{}],
+["exWhy","Bukti eksploitasi","area",{req:1,full:1,ph:"Entri KEV, tautan PoC, pernyataan vendor, atau catatan SSVC CISA, beserta tanggalnya"}],
+["epss","EPSS (hanya bukti pendukung)","text",{ph:"0.00343, persentil 0.56, diperiksa pada …"}],
+["sx","Paparan sistem","sel",{req:1,o:[["0","Kecil"],["1","Terkendali"],["2","Terbuka"]]}],["sxWhy","Alasan paparan ini","area",{req:1,ph:"Posisi jaringan sistem terdampak"}],
+["au","Dapat diotomasi","sel",{req:1,o:[["0","Tidak"],["1","Ya"]]}],["auWhy","Alasan dapat diotomasi atau tidak","area",{req:1,ph:"Apakah langkah 1 sampai 4 kill chain dapat diotomasi? Rujuk catatan CISA bila ada"}],
+["hi","Dampak manusia","sel",{req:1,o:[["0","Rendah"],["1","Sedang"],["2","Tinggi"],["3","Sangat tinggi"]]}],["hiWhy","Dasar dampak manusia","area",{req:1,ph:"Dampak misi dan keselamatan dari analisis dampak bisnis"}]]},
+evidence:{role:"pic",t:"3. Bukti staging",h:"PIC tim pemilik menguji artefak yang persis sama di staging dan melaporkan Baik atau Tidak baik. PIC melapor; PIC tidak memutuskan.",f:[
+["env","Lingkungan staging","text",{ph:"stg-web, tag registry"}],
+["digest","Digest artefak (SHA-256)","text",{req:1,full:1,ph:"sha256:… dari berkas atau image yang persis diuji"}],
+["intg","Tanda tangan dan checksum","sel",{req:1,o:Object.entries(CF_INTG)}],
+["intgHow","Cara pemeriksaan","text",{full:1,ph:"gpg --verify pada tag bertanda tangan; SHA-256 cocok dengan nilai yang dipublikasikan vendor"}],
+["sInd","Indikator S (Tabel 3.2)","chks",{full:1,o:CF_SIND.map(x=>[x[0],x[2]+" ("+x[1]+")"])}],
+["S","S statis dan komposisi (0–100)","num",{req:1,min:0,max:100,step:1,suggest:1}],
+["F","F regresi, skor rubrik (0–100)","num",{req:1,min:0,max:100,step:1}],
+["fDev","Log deviasi","area",{full:1,ph:"Uji, tingkat keparahan 0–4, kelas R/I/U/X, pengulangan pada update dan pada versi yang berjalan"}],
+["reg","Regresi terkonfirmasi (4R, 4I, atau 3R)","chk",{}],["crit","Set uji kritis lengkap","chk",{def:true}],
+["D","D drift perilaku (0–100)","num",{req:1,min:0,max:100,step:1}],
+["dObs","Perubahan yang teramati","area",{full:1,ph:"Proses baru, tujuan keluar, akses berkas kredensial, dibandingkan dengan versi sebelumnya"}],
+["ai","Pembaca release notes atas D","sel",{req:1,o:[["0","Tidak dideklarasikan, atau terlewat pembaca"],["1","Dideklarasikan, domain vendor"],["2","Dideklarasikan, domain non-vendor"]]}],
+["rh","Hash rekaman pembaca","text",{full:1,ph:"Dari tab Pembaca AI (opsional)",reader:1}],
+["result","Hasil uji yang dilaporkan PIC","sel",{req:1,o:[["good","Baik"],["notgood","Tidak baik"]]}],
+["files","Berkas bukti","files",{full:1}]]},
+deploy:{role:"pic",t:"6. Deployment",h:"Gate melepas update hanya bila keputusan terakhir mengizinkan deployment untuk digest artefak yang persis ini.",f:[
+["dver","Versi yang di-deploy","text",{req:1}],["ddig","Digest artefak yang di-deploy","text",{req:1,full:1,ph:"Harus sama dengan digest yang diuji di staging"}],
+["dstart","Rollout dimulai","dt",{req:1}],["dend","Rollout selesai","dt",{}],
+["method","Metode rollout","sel",{req:1,o:Object.entries(CF_METH)}],
+["canary","Hasil canary","area",{full:1}],
+["checks","Pemeriksaan pasca-deployment","chks",{full:1,o:CF_DCHK}],
+["notes","Catatan","area",{full:1}],["files","Berkas bukti","files",{full:1}]]},
+review:{role:"risk",t:"7. Tinjauan penundaan",h:"Jatuh tempo pada tanggal tinjauan dalam rekaman penundaan. Deploy atau perpanjangan memerlukan keputusan baru.",f:[
+["rdate","Tanggal tinjauan","date",{req:1,today:1}],
+["outcome","Hasil","sel",{req:1,o:Object.entries(CF_OUT)}],
+["rechk","Eksploitasi diperiksa ulang (KEV, PoC) untuk tinjauan ini","chk",{req:1}],
+["notes","Pertimbangan","area",{req:1,full:1}]]},
+close:{role:"change",t:"8. Penutupan",h:"Tutup kasus ketika perbaikan terverifikasi di produksi, sistem dipensiunkan, atau kasus tidak berlaku.",f:[
+["reason","Alasan penutupan","sel",{req:1,o:Object.entries(CF_CLOSE)}],
+["ref","Kasus terkait","text",{ph:"CF-… untuk duplikat"}],["notes","Catatan dan pelajaran","area",{full:1}]]},
+note:{role:"",t:"Catatan dan berkas bukti",h:"Catatan ditandatangani seperti rekaman lain. Berkas tetap pada Anda; rekaman menyimpan nama, ukuran, dan SHA-256-nya agar auditor dapat mencocokkannya.",f:[
+["nrole","Ditandatangani oleh","sel",{req:1,o:[["seclead","Pimpinan keamanan"],["change","Manajer perubahan"],["pic","PIC (tim pemilik)"],["risk","Pemilik risiko"]]}],
+["text","Catatan","area",{req:1,full:1}],["files","Berkas","files",{full:1}]]}};
+let cfSel=null,cfV=null,cfMode="",cfPend=null,cfOpen="";const cfFiles={};
+const cfNorm=s=>String(s||"").trim().toLowerCase().replace(/^sha256:/,"");
+const cfLatest=(rs,k)=>{for(let i=rs.length-1;i>=0;i--)if(rs[i].kind===k)return rs[i];return null};
+const cfDecOf=rs=>{for(let i=rs.length-1;i>=0;i--)if(!rs[i].kind)return rs[i];return null};
+const cfIds=()=>{const s=[];au.recs.forEach(r=>{if(r.kind==="intake"&&!s.includes(r.caseId))s.push(r.caseId)});return s};
+function cfNewId(){const y=new Date().getFullYear(),p="CF-"+y+"-";let n=0;cfIds().forEach(id=>{if(id.startsWith(p))n=Math.max(n,+id.slice(p.length)||0)});return p+String(n+1).padStart(4,"0")}
+function cfInputs(U,E){const u=U?U.data:{},e=E?E.data:null;return{ex:+u.ex||0,sx:+u.sx||0,au:+u.au||0,hi:+u.hi||0,S:e?+e.S:0,F:e?+e.F:0,D:e?+e.D:0,ai:e?+e.ai:0,int:e&&e.intg==="fail"?0:1,reg:e&&e.reg?1:0,miss:e?(e.crit?0:1):1}}
+function cfState(id){const rs=au.recs.filter(r=>r.caseId===id),I=cfLatest(rs,"intake"),U=cfLatest(rs,"urgency"),E=cfLatest(rs,"evidence"),D=cfDecOf(rs),P=cfLatest(rs,"deploy"),R=cfLatest(rs,"review"),C=cfLatest(rs,"close");
+const s={id,rs,I,U,E,D,P,R,C,tone:"p-ins",step:1,st:"",next:""};
+const stale=D&&D.seq<Math.max(U?U.seq:0,E?E.seq:0);
+if(C){s.st="Ditutup";s.tone="p-mut";s.step=9;s.next="Tidak ada"}
+else if(!U){s.st="Menunggu urgensi";s.step=2;s.next="Pimpinan keamanan: nilai keempat input SSVC"}
+else if(!E&&!D){s.st="Menunggu bukti staging";s.step=3;s.next="PIC: catat S, F, dan D dari staging"}
+else if(!D||stale){s.st=D?"Input berubah: putuskan ulang":"Menunggu keputusan";s.tone=D?"p-warn":"p-ins";s.step=5;s.next="Manajer perubahan: setujui atau kesampingkan rekomendasi"}
+else if(R&&R.seq>D.seq){if(R.data.outcome==="retire"){s.st="Pensiunkan, lalu tutup";s.step=8;s.next="Manajer perubahan: tutup kasus"}else{s.st="Sudah ditinjau: putuskan ulang";s.tone="p-warn";s.step=5;s.next="Manajer perubahan: catat keputusan baru"}}
+else if(P&&P.seq>D.seq){s.st=P.data.method==="rollback"?"Di-rollback: putuskan ulang":"Di-deploy";s.tone=P.data.method==="rollback"?"p-warn":"p-ok";s.step=P.data.method==="rollback"?5:8;s.next=P.data.method==="rollback"?"Manajer perubahan: catat keputusan baru":"Manajer perubahan: tutup kasus"}
+else if(rankOf(D.final)>0){const post=recPost(D);s.st=post?"Disetujui untuk nanti":"Disetujui: deploy";s.tone=post?"p-warn":"p-ok";s.step=6;s.next="PIC: deploy dan catat rollout"+(post&&D.ext&&D.ext.reviewBy?"; tinjau paling lambat "+D.ext.reviewBy:"")}
+else{const d=daysLeft(D.ext&&D.ext.reviewBy);s.st=d!=null&&d<0?"Tinjauan terlambat":"Ditunda";s.tone=d!=null&&d<0?"p-bad":"p-warn";s.step=7;s.next="Pemilik risiko: tinjau paling lambat "+(D.ext&&D.ext.reviewBy||"tanggal tinjauan")}
+return s}
+function cfRecom(s){const c=cfInputs(s.U,s.E),r=decide(c,cfg);return{c,r,b1:M[r.key][0]}}
+const cfPatchName=I=>(I.data.product+" "+I.data.fixVer+" ("+I.data.cve+")").slice(0,160);
+const cfSigners=r=>"Pipeline + "+(ROLES[r.role]||r.role)+(r.rkey?" + Pemilik risiko":"");
+function cfSum(r){const d=r.data||{},n=d.files&&d.files.length?" · "+d.files.length+" berkas":"";
+if(!r.kind)return"<b>Keputusan: "+esc(r.final)+"</b> · "+(r.action==="override"?"mengesampingkan "+esc(r.policy):"menyetujui rekomendasi")+(r.rkey?" · ditandatangani bersama pemilik risiko":"")+(r.ext&&r.ext.postponed?" · ditunda, tinjau paling lambat "+esc(r.ext.reviewBy||"?"):"")+(r.justification?" · “"+esc(r.justification)+"”":"");
+switch(r.kind){
+case"intake":return"<b>Registrasi</b> · "+esc(d.cve)+" · CVSS "+esc(d.cvss)+" · "+esc(d.product)+" "+esc(d.fixVer)+n;
+case"urgency":return"<b>Urgensi</b> · "+esc(EXL[d.ex])+", "+esc(SXL[d.sx])+", "+esc(AUL[d.au])+", "+esc(HIL[d.hi])+" → "+esc(ON[T[(+d.ex)*24+(+d.sx)*8+(+d.au)*4+(+d.hi)]])+(d.kev?" · dalam KEV":"");
+case"evidence":return"<b>Bukti staging</b> · S "+esc(d.S)+" · F "+esc(d.F)+" · D "+esc(d.D)+" · integritas "+esc({ok:"terverifikasi",na:"tidak tersedia",fail:"GAGAL"}[d.intg])+" · uji "+(d.result==="good"?"Baik":"Tidak baik")+(d.reg?" · regresi terkonfirmasi":"")+(d.crit?"":" · uji kritis belum lengkap")+n;
+case"deploy":return"<b>Deployment</b> · "+esc(d.dver)+" · "+esc(CF_METH[d.method])+" · "+(d.checks||[]).length+" dari "+CF_DCHK.length+" pemeriksaan"+n;
+case"review":return"<b>Tinjauan</b> · "+esc(CF_OUT[d.outcome]);
+case"close":return"<b>Ditutup</b> · "+esc(CF_CLOSE[d.reason])+(d.ref?" ("+esc(d.ref)+")":"");
+case"note":return"<b>Catatan</b> · "+esc(String(d.text||"").slice(0,160))+n}
+return esc(r.kind)}
+function cfLedgerRow(r,x,chip){return'<div class="rec"><div class="n">#'+r.seq+'</div><div>'+cfSum(r)+' <span class="mut small">'+esc(r.caseId)+" · ditandatangani oleh "+esc(ROLES[r.role]||r.role)+" · "+esc(r.ts)+'</span><div class="chips2">'+chip(x.self,"Hash")+chip(x.link,"Tautan")+chip(x.sp,"Tanda tangan pipeline")+chip(x.sa,"Tanda tangan penanda tangan")+chip(x.rk==="OK","Checkpoint")+'</div><div class="hash" style="margin-top:6px">hash '+esc(r.hash.slice(0,32))+'…</div></div></div>'}
+async function cfKeys(roles){if(!subtle)throw new Error("nocrypto");let ch=false;for(const r of ["pipeline"].concat(roles)){if(!au.cur[r]){const k=await newKey(r);au.reg[k.id]={role:r,pub:k.pub,created:k.created};au.cur[r]={id:k.id,priv:k.priv};keyMem[k.id]=k.sk;ch=true}}if(ch)saveAu()}
+async function cfAppend(rec,role,co){await cfKeys(co?[role,co]:[role]);const last=au.recs[au.recs.length-1];
+Object.assign(rec,{seq:au.recs.length+1,ts:stamp(),role,pk:au.cur.pipeline.id,ak:au.cur[role].id,prev:last?last.hash:G});if(co)rec.rkey=au.cur[co].id;
+rec.hash=hashOf(rec);rec.sigP=await signWith(await privOf("pipeline"),rec.hash);rec.sigA=await signWith(await privOf(role),rec.hash);if(co)rec.sigR=await signWith(await privOf(co),rec.hash);
+au.recs.push(rec);au.cps[rec.seq]={h:rec.hash,kp:fpOf(au.reg[rec.pk].pub),ka:fpOf(au.reg[rec.ak].pub)};if(co)au.cps[rec.seq].kr=fpOf(au.reg[rec.rkey].pub);saveAu();return rec}
+/* forms */
+function cfVal(f,d){if(d&&d[f[0]]!=null)return d[f[0]];if(f[3].def!=null)return f[3].def;if(f[3].today)return todayIso();return f[2]==="chks"?[]:""}
+function cfField(k,f,d){const id="cf_"+k+"_"+f[0],o=f[3],v=cfVal(f,d),req=o.req?' <span aria-hidden="true">*</span>':"",cls="cf-f"+(o.full?" full":"");
+if(f[2]==="chk")return'<div class="'+cls+'"><label class="chk"><input type="checkbox" id="'+id+'"'+(v?" checked":"")+'><span>'+esc(f[1])+req+'</span></label></div>';
+if(f[2]==="chks"){const a=Array.isArray(v)?v:[];return'<fieldset class="'+cls+' cf-chks"><legend>'+esc(f[1])+'</legend>'+o.o.map(x=>'<label class="chk"><input type="checkbox" data-g="'+id+'" value="'+esc(x[0])+'"'+(a.includes(x[0])?" checked":"")+'><span>'+esc(x[1])+'</span></label>').join("")+'</fieldset>'}
+let inp;
+if(f[2]==="sel")inp='<select id="'+id+'"><option value="">Pilih</option>'+o.o.map(x=>'<option value="'+esc(x[0])+'"'+(String(v)===String(x[0])?" selected":"")+'>'+esc(x[1])+'</option>').join("")+'</select>';
+else if(f[2]==="area")inp='<textarea id="'+id+'" style="min-height:76px" maxlength="2000" placeholder="'+esc(o.ph||"")+'">'+esc(v)+'</textarea>';
+else if(f[2]==="files"){const fl=(d&&d.files)||[];inp='<input type="file" id="'+id+'" multiple><div class="small mut" id="'+id+'_l">'+(fl.length?"Dipertahankan dari versi sebelumnya: "+fl.map(x=>esc(x.name)+" ("+esc(x.sha256.slice(0,12))+"…)").join(", ")+". Pilih berkas untuk menggantinya.":"Setiap berkas di-hash di browser Anda; berkasnya sendiri tidak disimpan.")+'</div>'}
+else{const t={num:"number",date:"date",dt:"datetime-local"}[f[2]]||"text";inp='<input type="'+t+'" id="'+id+'"'+(o.min!=null?' min="'+o.min+'"':"")+(o.max!=null?' max="'+o.max+'"':"")+(o.step!=null?' step="'+o.step+'"':"")+(t==="text"?' maxlength="300"':"")+' placeholder="'+esc(o.ph||"")+'" value="'+esc(v)+'">'}
+const extra=o.suggest?'<button type="button" class="cf-mini" data-sug="'+k+'">Sarankan S dari indikator</button>':o.reader?'<button type="button" class="cf-mini" data-rdr="'+k+'">Gunakan hasil Pembaca AI</button>':"";
+return'<div class="'+cls+'"><label for="'+id+'">'+esc(f[1])+req+'</label>'+inp+extra+'</div>'}
+function cfRead(k){const d={},miss=[];for(const f of CFF[k].f){const id="cf_"+k+"_"+f[0];let v;
+if(f[2]==="chk")v=$(id).checked;else if(f[2]==="chks")v=[...document.querySelectorAll('[data-g="'+id+'"]:checked')].map(x=>x.value);else if(f[2]==="files")v=cfFiles[id]||null;else v=$(id).value.trim();
+if(f[2]==="num"&&v!=="")v=+v;
+if(f[3].req&&(v===""||v===false||v==null))miss.push(f[1]);d[f[0]]=v}return{d,miss}}
+function cfCheck(k,d,s){const num=(x,a,b)=>typeof x==="number"&&isFinite(x)&&x>=a&&x<=b;
+if(k==="intake"){const c=d.cve.split(/[\s,;]+/).filter(Boolean);if(!c.length||c.some(x=>!/^CVE-\d{4}-\d{4,}$/i.test(x)))return"Tulis setiap ID CVE sebagai CVE-YYYY-NNNN, dipisahkan koma.";d.cve=c.map(x=>x.toUpperCase()).join(", ");if(!num(d.cvss,0,10))return"Skor dasar CVSS berkisar 0 sampai 10.";if(d.adv&&!/^https?:\/\//i.test(d.adv))return"Tautan advisori harus diawali http:// atau https://."}
+if(k==="urgency"&&d.kev&&d.ex!=="2")return"CVE dalam katalog KEV dihitung sebagai Eksploitasi Aktif (Tabel 3.5).";
+if(k==="evidence"){if(!/^[a-f0-9]{64}$/.test(cfNorm(d.digest)))return"Digest artefak harus berupa nilai SHA-256: 64 karakter heksadesimal, boleh diawali sha256:.";d.digest="sha256:"+cfNorm(d.digest);
+for(const x of["S","F","D"])if(!num(d[x],0,100))return x+" harus berupa angka 0 sampai 100.";if(d.reg&&d.result==="good")return"Regresi terkonfirmasi tidak dapat disertai hasil uji Baik.";if(d.intg==="fail"&&d.result==="good")return"Tanda tangan atau checksum yang gagal tidak dapat disertai hasil uji Baik."}
+if(k==="deploy"){const g=cfGate(s,d.ddig);if(g)return"Gate menolak deployment ini. "+g;d.ddig="sha256:"+cfNorm(d.ddig);
+if(d.method!=="rollback"){if(!(d.checks||[]).includes("d1"))return"Verifikasi versi yang berjalan di setiap target sebelum mencatat deployment.";if(s.U&&s.U.data.ex==="2"&&!(d.checks||[]).includes("d6"))return"Eksploitasi Aktif: catat pemeriksaan kompromi sebelum menutup rollout."}}
+if(k==="review"){if(!s.D||!recPost(s.D))return"Tidak ada penundaan yang perlu ditinjau.";if(s.R&&s.R.seq>s.D.seq)return"Penundaan ini sudah ditinjau; catat keputusan baru terlebih dahulu."}
+if(k==="close"&&d.reason==="deployed"&&!(s.P&&s.D&&s.P.seq>s.D.seq&&s.P.data.method!=="rollback"))return"Catat deployment sebelum menutup kasus sebagai di-deploy.";
+if(k==="close"&&d.reason==="dup"&&!/^CF-\d{4}-\d{4}$/.test(d.ref))return"Sebutkan kasus yang diduplikasi, misalnya CF-2026-0001.";
+return""}
+function cfGate(s,dig){const D=s.D;if(!D)return"Belum ada keputusan yang dicatat.";if(D.seq<Math.max(s.U?s.U.seq:0,s.E?s.E.seq:0))return"Input berubah setelah keputusan terakhir; catat keputusan baru terlebih dahulu.";
+if(s.R&&s.R.seq>D.seq)return"Ada tinjauan setelah keputusan terakhir; catat keputusan baru terlebih dahulu.";if(rankOf(D.final)<=0)return"Keputusan terakhir ("+D.final+") tidak mengizinkan deployment.";
+if(!s.E)return"Belum ada bukti staging yang dicatat.";if(cfNorm(dig)!==cfNorm(s.E.data.digest))return"Digest yang di-deploy berbeda dari digest yang diuji di staging.";
+if(D.data&&D.data.digest&&D.data.digest!==cfNorm(dig))return"Keputusan dibuat untuk digest artefak yang berbeda.";return""}
+function cfSuggestS(){const g=[...document.querySelectorAll('[data-g="cf_evidence_sInd"]:checked')].map(x=>x.value),na=$("cf_evidence_intg").value==="na";
+const lv=g.some(x=>["s1","s2","s3"].includes(x))?2:(na||g.some(x=>["s4","s5","s6"].includes(x)))?1:0;
+const val=[Math.round(cfg.t1/3),Math.round((cfg.t1+cfg.t2)/2),Math.round((cfg.t2+100)/2)][lv];$("cf_evidence_S").value=val;
+const m=$("cf_evidence_msg");m.className="msg";m.textContent="Saran S = "+val+" ("+LV[lv]+") dari indikator, dengan ambang saat ini "+cfg.t1+" dan "+cfg.t2+". Sesuaikan bila bukti Anda menunjukkan lain."}
+function cfDecHtml(s){const{c,r,b1}=cfRecom(s),ng=s.E&&s.E.data.result==="notgood",guard=r.g?GW[r.g]:"";
+let h='<div class="cf-recbox"><div class="cf-grid">'+
+'<div><span class="small mut">SSVC asli (B1)</span><b>'+esc(ON[r.key])+" → "+esc(b1)+'</b></div>'+
+'<div><span class="small mut">Rekomendasi SSVC-DR</span><b>'+esc(r.dec)+'</b></div>'+
+'<div><span class="small mut">Risiko pemasangan</span>UIRS '+r.u.toFixed(1)+" ("+esc(LV[r.lv])+"), aturan: "+esc({mean:"rata-rata berbobot",max:"maksimum dari S, F, D",dg:"rata-rata berbobot dengan guardrail drift"}[cfg.agg]||cfg.agg)+'</div>'+
+'<div><span class="small mut">Input</span>'+esc(EXL[c.ex]+", "+SXL[c.sx]+", "+AUL[c.au]+", "+HIL[c.hi])+" · S "+c.S+", F "+c.F+", D "+c.D+'</div></div>'+
+(guard?'<p class="note" style="color:var(--bad)">'+esc(guard)+"</p>":"")+(!s.E?'<p class="note">Belum ada bukti staging, sehingga rekomendasi menganggap bukti kritis tidak tersedia. Untuk kasus mendesak, catat kontrol kompensasi dan tanggal tinjauan yang singkat.</p>':"")+
+(ng?'<p class="note" style="color:var(--bad)">PIC melaporkan Tidak baik. Tetap melakukan deploy memerlukan justifikasi dan tanda tangan bersama pemilik risiko.</p>':"")+
+(cfg.agg!=="max"?'<p class="note">Proposal v5 menggunakan maksimum dari S, F, dan D; lab diatur ke aturan lain. Ubah di Pengaturan model pada tab Lab.</p>':"")+'</div>';
+h+='<label class="radio"><input type="radio" name="cfAct" value="approve" checked><span>Setujui rekomendasi</span></label><label class="radio"><input type="radio" name="cfAct" value="override"><span>Kesampingkan</span></label>'+
+'<div class="cf-grid"><div class="cf-f"><label for="cfFinal">Ganti menjadi</label><select id="cfFinal" disabled>'+ACTIONS.filter(a=>a!=="Pasang langsung").map(a=>"<option>"+esc(a)+"</option>").join("")+'</select></div>'+
+'<div class="cf-f"><label for="cfRole">Peran penyetuju</label><select id="cfRole"><option value="change">Manajer perubahan</option><option value="seclead">Pimpinan keamanan</option></select></div>'+
+'<div class="cf-f full"><label for="cfJust">Justifikasi (wajib untuk mengesampingkan)</label><textarea id="cfJust" style="min-height:70px" maxlength="600"></textarea></div></div>'+
+'<div class="dfbox" id="cfDef" hidden><p class="dfhead" id="cfDefHead"></p><div class="cf-grid">'+
+'<div class="cf-f full"><label for="cfCtl">Kontrol kompensasi selama patch ditunda *</label><textarea id="cfCtl" style="min-height:70px" maxlength="600" placeholder="Aturan WAF atau IPS, fitur dinonaktifkan, pembatasan jaringan, pemantauan tambahan"></textarea></div>'+
+'<div class="cf-f"><label for="cfOwner">Pemilik risiko *</label><input type="text" id="cfOwner" maxlength="120" placeholder="Nama dan peran"></div>'+
+'<div class="cf-f"><label for="cfReview">Tinjau paling lambat *</label><input type="date" id="cfReview" min="'+todayIso()+'"></div>'+
+'<div class="cf-f full"><label class="chk"><input type="checkbox" id="cfAccept"><span>Pemilik risiko menerima risiko residual sampai tanggal tinjauan</span></label></div></div></div>'+
+'<label class="chk"><input type="checkbox" id="cfCo"><span>Pemilik risiko ikut menandatangani keputusan ini</span></label><p class="note" id="cfCoWhy"></p>'+
+'<div class="msg err" id="cf_decision_err" role="alert"></div><div class="btns"><button class="pri" id="cfDecGo">Tandatangani dan catat keputusan</button></div><div class="msg" id="cf_decision_msg" role="status"></div>';
+return h}
+function cfDecPlan(){const s=cfState(cfSel),{r}=cfRecom(s),a=document.querySelector("input[name=cfAct]:checked"),ov=a&&a.value==="override",fin=ov?$("cfFinal").value:r.dec,ssvc=ON[r.key],post=isPost(fin,ssvc),ng=s.E&&s.E.data.result==="notgood";return{s,r,fin,ssvc,post,ov,ng,co:post||(ng&&rankOf(fin)>0)}}
+function cfDecUpd(){if(!$("cfDecGo"))return;const p=cfDecPlan(),b1=b1Of(p.ssvc);$("cfFinal").disabled=!p.ov;$("cfDef").hidden=!p.post;
+if(p.post)$("cfDefHead").textContent="Keputusan ini menunda patch ("+p.fin+(rankOf(p.fin)<rankOf(b1)?"; pohon SSVC asli akan memilih "+b1:"")+"). Catat kontrol, pemilik risiko, dan tanggal tinjauan (Tabel 3.7).";
+$("cfCoWhy").textContent=p.post?"Wajib: patch yang ditunda memerlukan tanda tangan pemilik risiko.":p.ng&&rankOf(p.fin)>0?"Wajib: mengesampingkan hasil uji Tidak baik memerlukan tanda tangan bersama pemilik risiko (syarat gate 6).":"Opsional untuk keputusan ini."}
+async function cfDecide(){const err=$("cf_decision_err"),msg=$("cf_decision_msg");err.textContent="";msg.textContent="";const p=cfDecPlan(),s=p.s;
+if(!s.U){err.textContent="Catat penilaian urgensi terlebih dahulu.";return}
+const just=$("cfJust").value.trim().slice(0,600);
+if(p.ov&&!just){err.textContent="Berikan justifikasi sebelum mengesampingkan rekomendasi.";$("cfJust").focus();return}
+if(p.ng&&rankOf(p.fin)>0&&!just){err.textContent="PIC melaporkan Tidak baik. Mengesampingkannya memerlukan justifikasi.";$("cfJust").focus();return}
+const ext={patch:cfPatchName(s.I),system:String(s.I.data.systems||"").slice(0,160),postponed:p.post};
+if(p.post){const ctl=$("cfCtl").value.trim(),own=$("cfOwner").value.trim(),rv=$("cfReview").value,dl=daysLeft(rv);
+if(!ctl||!own||dl==null||dl<0||!$("cfAccept").checked){err.textContent="Patch yang ditunda memerlukan kontrol kompensasi, pemilik risiko, tanggal tinjauan yang tidak di masa lalu, dan penerimaan pemilik risiko.";return}
+Object.assign(ext,{controls:ctl.slice(0,600),owner:own.slice(0,120),reviewBy:rv,accepted:true})}
+if(p.co&&!$("cfCo").checked){err.textContent="Keputusan ini memerlukan tanda tangan bersama pemilik risiko.";$("cfCo").focus();return}
+if(!subtle){err.textContent="Browser ini tidak dapat menandatangani rekaman (Web Crypto tidak tersedia).";return}
+const{c}=cfRecom(s),role=$("cfRole").value,co=$("cfCo").checked?"risk":null;
+const rec={caseId:s.id,label:String(s.I.data.title).slice(0,160),ssvc:p.ssvc,inputs:c,cfgHash:cfgHash(),uirs:p.r.u.toFixed(1),level:LV[p.r.lv],policy:p.r.dec,final:p.fin,action:p.ov?"override":"approve",justification:just,readerHash:s.E&&s.E.data.rh||null,ext,
+data:{cf:1,basis:{urgency:s.U.hash,evidence:s.E?s.E.hash:null},digest:s.E?cfNorm(s.E.data.digest):null,test:s.E?s.E.data.result:null,cvss:s.I.data.cvss,cve:s.I.data.cve,model:{rule:cfg.agg,t1:cfg.t1,t2:cfg.t2}}};
+$("cfDecGo").disabled=true;try{const x=await cfAppend(rec,role,co);cfOpen="";cfToast="Keputusan dicatat sebagai #"+x.seq+", ditandatangani oleh "+cfSigners(x)+"."}catch(e){err.textContent="Penandatanganan gagal di browser ini."}finally{renderFiles()}}
+let cfToast="";
+async function cfSubmit(k){const err=$("cf_"+k+"_err");err.textContent="";const{d,miss}=cfRead(k);
+if(miss.length){err.textContent="Lengkapi: "+miss.join(", ")+".";return}
+let id=cfSel===CF_NEW?null:cfSel;const s=id?cfState(id):null;
+if(k!=="intake"&&!s){err.textContent="Buka kasus terlebih dahulu.";return}
+const bad=cfCheck(k,d,s);if(bad){err.textContent=bad;return}
+if(!subtle){err.textContent="Browser ini tidak dapat menandatangani rekaman (Web Crypto tidak tersedia).";return}
+if("files"in d&&d.files==null){const prev=k!=="note"&&s&&cfLatest(s.rs,k);d.files=prev&&prev.data.files||[]}
+if(!id)id=cfNewId();const role=k==="note"?d.nrole:CFF[k].role,label=k==="intake"?d.title:s.I.data.title;
+const btn=$("cf_"+k+"_go");btn.disabled=true;
+try{const x=await cfAppend({caseId:id,label:String(label).slice(0,160),kind:k,data:d},role);Object.keys(cfFiles).forEach(f=>{if(f.startsWith("cf_"+k+"_"))delete cfFiles[f]});cfSel=id;cfOpen="";cfToast=(CFF[k].t.replace(/^\d+\.\s*/,""))+" disimpan sebagai rekaman #"+x.seq+", ditandatangani oleh "+cfSigners(x)+"."}
+catch(e){err.textContent="Penandatanganan gagal di browser ini.";btn.disabled=false;return}renderFiles()}
+function cfFormHtml(k,s,open,locked){const spec=CFF[k],last=s&&k!=="note"?cfLatest(s.rs,k):null,d=last?last.data:null,role=spec.role?ROLES[spec.role]:"peran yang Anda pilih";
+const nn=k==="note"&&cfSel&&cfSel!==CF_NEW?au.recs.filter(r=>r.caseId===cfSel&&r.kind==="note").length:0;
+const head=last?'<span class="pill p-ok">#'+last.seq+" · "+esc(ROLES[last.role]||last.role)+" · "+esc(last.ts)+"</span>":nn?'<span class="pill p-ok">'+nn+" catatan"+"</span>":'<span class="pill p-mut">'+(k==="note"?"belum ada":"belum dicatat")+"</span>";
+let body='<p class="note" style="margin-top:0">'+esc(spec.h)+"</p>";
+if(locked)body+='<p class="note">'+esc(locked)+"</p>";
+else body+='<div class="cf-grid">'+spec.f.map(f=>cfField(k,f,d)).join("")+'</div><div class="msg err" id="cf_'+k+'_err" role="alert"></div><div class="btns"><button class="pri" id="cf_'+k+'_go" data-go="'+k+'">'+(last?"Tandatangani dan simpan versi baru":"Tandatangani dan simpan")+" sebagai "+esc(role)+'</button></div><div class="msg" id="cf_'+k+'_msg" role="status"></div>';
+return'<details class="cf-form" id="cfd_'+k+'"'+(open?" open":"")+'><summary><h3>'+esc(spec.t)+"</h3>"+head+"</summary><div>"+body+"</div></details>"}
+function cfSteps(s){const post=s.rs.some(r=>!r.kind&&recPost(r)),last=s.D;
+const st=[["Registrasi",!!s.I],["Urgensi",!!s.U],["Bukti",!!s.E],["Rekomendasi",!!s.U],["Keputusan",!!(s.D&&s.D.seq>=Math.max(s.U?s.U.seq:0,s.E?s.E.seq:0)&&!(s.R&&s.R.seq>s.D.seq)&&!(s.P&&s.P.seq>s.D.seq&&s.P.data.method==="rollback"))],["Deployment",!!(s.P&&s.D&&s.P.seq>s.D.seq)],["Tinjauan",post?!!(s.R&&last&&s.R.seq>last.seq):null],["Penutupan",!!s.C]];
+const det=[s.I&&s.I.data.cve,s.U&&ON[T[(+s.U.data.ex)*24+(+s.U.data.sx)*8+(+s.U.data.au)*4+(+s.U.data.hi)]],s.E&&(s.E.data.result==="good"?"Uji Baik":"Uji Tidak baik"),s.U&&cfRecom(s).r.dec,s.D&&s.D.final,s.P&&s.P.data.dver,post?(s.D&&s.D.ext&&s.D.ext.reviewBy?"s.d. "+s.D.ext.reviewBy:""):"tidak perlu",s.C&&CF_CLOSE[s.C.data.reason]];
+return st.map((x,i)=>'<div class="'+(x[1]===null?"na":x[1]?"done":"")+(s.step===i+1?" now":"")+(i===6&&s.st==="Tinjauan terlambat"?" warn":"")+'"><b>'+(i+1)+" "+esc(x[0])+"</b>"+esc(det[i]||(x[1]===null?"":"belum"))+"</div>").join("")}
+function cfRow(s){const I=s.I.data,u=s.U?ON[T[(+s.U.data.ex)*24+(+s.U.data.sx)*8+(+s.U.data.au)*4+(+s.U.data.hi)]]:"—";
+return'<tr><td><button class="cf-link" data-cf="'+esc(s.id)+'">'+esc(s.id)+'</button><span class="ci">'+esc(I.title)+'</span></td><td>'+esc(I.cve)+'<span class="ci">CVSS '+esc(I.cvss)+" · "+esc(I.product)+" "+esc(I.fixVer)+'</span></td><td>'+esc(String(I.systems).slice(0,80))+'<span class="ci">'+esc((CF_TEAM[I.team]||"").split(" (")[0])+'</span></td><td>'+esc(u)+'</td><td>'+(s.D?esc(s.D.final):"—")+'</td><td><span class="pill '+s.tone+'">'+esc(s.st)+'</span></td><td class="small">'+esc(s.next)+"</td></tr>"}
+function cfRenderList(){const q=$("cfQ").value.trim().toLowerCase(),f=$("cfSt").value,all=cfIds().map(cfState).reverse();
+const rows=all.filter(s=>{const I=s.I.data,hay=(s.id+" "+I.title+" "+I.cve+" "+I.product+" "+I.systems+" "+I.vendor).toLowerCase();if(q&&!hay.includes(q))return false;
+if(f==="open")return!s.C;if(f==="post")return s.st==="Ditunda"||s.st==="Tinjauan terlambat";if(f==="over")return s.st==="Tinjauan terlambat";if(f==="closed")return!!s.C;return true});
+$("cfRows").innerHTML=rows.length?rows.map(cfRow).join(""):'<tr><td colspan="7" class="mut">'+(all.length?"Tidak ada kasus yang cocok dengan pencarian.":"Belum ada berkas kasus. Pilih Kasus baru ketika vendor merilis perbaikan.")+"</td></tr>";
+const od=all.filter(s=>s.st==="Tinjauan terlambat").length;$("cfSum").textContent=all.length+" berkas kasus, "+all.filter(s=>!s.C).length+" terbuka"+(od?", "+od+" dengan tinjauan terlambat":"")+". Ledger: "+au.recs.length+" rekaman bertanda tangan"+(cfV?(cfV.chain&&cfV.sig&&cfV.rekor&&cfV.l0?", semuanya terverifikasi.":", verifikasi GAGAL, lihat Jejak audit."):".")}
+function cfRenderCase(){const box=$("cfCase");if(!cfSel){box.hidden=true;return}box.hidden=false;
+if(cfSel===CF_NEW){$("cfCid").textContent="Kasus baru";$("cfTitle").textContent="Buka berkas kasus";$("cfStatus").innerHTML='<span class="small mut">ID kasus diberikan ketika Pimpinan keamanan menandatangani registrasi.</span>';
+$("cfSteps").innerHTML="";["cfLab","cfPrint","cfSave"].forEach(i=>$(i).hidden=true);$("cfForms").innerHTML=cfFormHtml("intake",null,true,"");$("cfTlPane").hidden=true;cfToastShow();return}
+const s=cfState(cfSel);if(!s.I){cfSel=null;box.hidden=true;return}
+["cfLab","cfSave"].forEach(i=>$(i).hidden=false);$("cfPrint").hidden=!canPrint();$("cfTlPane").hidden=false;
+$("cfCid").textContent=s.id+" · dibuka "+s.rs[0].ts;$("cfTitle").textContent=s.I.data.title;
+$("cfStatus").innerHTML='<span class="pill '+s.tone+'">'+esc(s.st)+'</span> <span class="small">Berikutnya: '+esc(s.next)+"</span>";
+$("cfSteps").innerHTML=cfSteps(s);
+const want=cfOpen||({1:"intake",2:"urgency",3:"evidence",5:"decision",6:"deploy",7:"review",8:"close"}[s.step]||"");
+const post=s.rs.some(r=>!r.kind&&recPost(r)),closed=!!s.C;
+let h=cfFormHtml("intake",s,want==="intake",closed?"Kasus sudah ditutup.":"")+cfFormHtml("urgency",s,want==="urgency",closed?"Kasus sudah ditutup.":"")+cfFormHtml("evidence",s,want==="evidence",closed?"Kasus sudah ditutup.":!s.U?"Catat urgensi terlebih dahulu.":"");
+const decs=s.rs.filter(r=>!r.kind);
+h+='<details class="cf-form" id="cfd_decision"'+(want==="decision"?" open":"")+'><summary><h3>4–5. Rekomendasi dan keputusan</h3>'+(s.D?'<span class="pill p-ok">#'+s.D.seq+" · "+esc(s.D.final)+"</span>":'<span class="pill p-mut">belum dicatat</span>')+'</summary><div><p class="note" style="margin-top:0">Kebijakan memberi rekomendasi; peran yang berwenang menyetujui atau mengesampingkan dengan pernyataan bertanda tangan. Setiap keputusan juga menjadi rekaman cetak di Jejak audit.</p>'+
+(decs.length?'<p class="small">Keputusan sebelumnya: '+decs.map(r=>"#"+r.seq+" "+esc(r.final)+" ("+esc(r.ts)+")").join("; ")+"</p>":"")+(closed?'<p class="note">Kasus sudah ditutup.</p>':!s.U?'<p class="note">Catat urgensi terlebih dahulu.</p>':cfDecHtml(s))+"</div></details>";
+h+=cfFormHtml("deploy",s,want==="deploy",closed?"Kasus sudah ditutup.":"");
+if(post)h+=cfFormHtml("review",s,want==="review",closed?"Kasus sudah ditutup.":"");
+h+=cfFormHtml("close",s,want==="close",closed?"Ditutup pada "+s.C.ts+".":"")+cfFormHtml("note",null,want==="note","");
+$("cfForms").innerHTML=h;cfDecUpd();
+const v=cfV;$("cfTl").innerHTML=s.rs.slice().reverse().map(r=>{const x=v?v.rows[au.recs.indexOf(r)]:null,ok=x&&x.self&&x.link&&x.sp&&x.sa&&x.sr!==false&&x.rk==="OK";
+return'<li><span class="cf-n">#'+r.seq+'</span><div>'+cfSum(r)+'<div class="cf-who">'+esc(r.ts)+" · "+esc(cfSigners(r))+' · <span class="pill '+(ok?"p-ok":"p-bad")+'">'+(ok?"terverifikasi":"GAGAL verifikasi")+'</span></div><div class="hash">hash '+esc(r.hash.slice(0,32))+"…</div></div></li>"}).join("");cfToastShow()}
+function cfToastShow(){if(!cfToast)return;const m=$("cfCaseMsg");m.className="msg okm";m.textContent=cfToast;cfToast=""}
+async function renderFiles(){cfV=au.recs.length?await verifyAll(au.recs,au.cps,au.reg):null;cfRenderList();cfRenderCase()}
+/* dossier and register */
+function cfFilesTable(s){const fs=[];s.rs.forEach(r=>(r.data&&r.data.files||[]).forEach(f=>fs.push([r.seq,f])));
+if(!fs.length)return"<p>"+esc("Tidak ada berkas yang dilampirkan.")+"</p>";
+return"<table><tr><th>Rekaman</th><th>Berkas</th><th>Ukuran</th><th>SHA-256</th></tr>"+fs.map(([q,f])=>"<tr><td>#"+q+"</td><td>"+esc(f.name)+"</td><td>"+esc(f.size)+' bita</td><td class="pd-mono">'+esc(f.sha256)+"</td></tr>").join("")+"</table>"}
+const cfBy=r=>r?"#"+r.seq+" · "+r.ts+" · "+cfSigners(r):"belum dicatat";
+async function cfDoc(){const s=cfState(cfSel),v=await verifyAll(au.recs,au.cps,au.reg),I=s.I.data,U=s.U&&s.U.data,E=s.E&&s.E.data,now=stamp();
+let h="<h1>Berkas kasus "+esc(s.id)+'</h1><p class="pd-meta">'+esc(I.title+" · dicetak "+now+" · "+PT.tool)+"</p>";
+if(s.st==="Tinjauan terlambat"||s.st==="Ditunda")h+='<div class="pd-flag">'+esc(s.st+": "+s.next)+"</div>";
+h+="<h2>1. Kasus</h2>"+kv([["Status",s.st],["Tindakan berikutnya",s.next],["CVE",I.cve],["CVSS",I.cvss+(I.vector?" ("+I.vector+")":"")],["Vendor dan produk",I.vendor+" · "+I.product],["Terpasang → perbaikan",(I.curVer||"belum dicatat")+" → "+I.fixVer],["Kerentanan dipublikasikan",I.vpub||"belum dicatat"],["Patch dirilis",I.rel],["Advisori",I.adv||"belum dicatat"],["Sistem terdampak",I.systems],["Tim pemilik",CF_TEAM[I.team]||I.team],["PIC",I.pic||"belum dicatat"],["Catatan",I.notes||"tidak ada"],["Rekaman registrasi",cfBy(s.I)]]);
+h+="<h2>2. Urgensi (SSVC Deployer)</h2>"+(U?kv([["Eksploitasi",EXL[U.ex]+(U.kev?" · dalam KEV"+(U.kevDate?" sejak "+U.kevDate:""):"")],["Bukti",U.exWhy],["EPSS (pendukung)",U.epss||"belum dicatat"],["Paparan sistem",SXL[U.sx]+" · "+U.sxWhy],["Dapat diotomasi",AUL[U.au]+" · "+U.auWhy],["Dampak manusia",HIL[U.hi]+" · "+U.hiWhy],["Keluaran SSVC",ON[T[(+U.ex)*24+(+U.sx)*8+(+U.au)*4+(+U.hi)]]],["Rekaman",cfBy(s.U)]]):"<p>Belum dicatat.</p>");
+h+="<h2>3. Bukti risiko pemasangan (staging)</h2>"+(E?kv([["Lingkungan staging",E.env||"belum dicatat"],["Digest artefak",E.digest,"mono"],["Tanda tangan dan checksum",CF_INTG[E.intg]+(E.intgHow?" · "+E.intgHow:"")],["Indikator S",(E.sInd||[]).map(x=>(CF_SIND.find(y=>y[0]===x)||["","",x])[2]).join("; ")||"tidak ada"],["S / F / D",E.S+" / "+E.F+" / "+E.D],["Log deviasi",E.fDev||"tidak ada"],["Regresi terkonfirmasi",E.reg?"ya":"tidak"],["Set uji kritis lengkap",E.crit?"ya":"tidak"],["Perubahan yang teramati",E.dObs||"tidak ada"],["Pembaca release notes",AIL[E.ai]+(E.rh?" · rekaman "+E.rh:"")],["Hasil uji PIC",E.result==="good"?"Baik":"Tidak baik"],["Rekaman",cfBy(s.E)]]):"<p>Belum dicatat.</p>");
+const decs=s.rs.filter(r=>!r.kind);h+="<h2>4. Rekomendasi dan keputusan</h2>";
+if(!decs.length)h+="<p>Belum ada keputusan yang dicatat.</p>";
+decs.forEach(r=>{const x=r.ext||{};h+=kv([["Rekaman","#"+r.seq+" · "+r.ts],["SSVC asli (B1)",r.ssvc+" → "+b1Of(r.ssvc)],["Rekomendasi SSVC-DR",r.policy+" (UIRS "+r.uirs+", "+r.level+")"],["Keputusan akhir","<b>"+esc(r.final)+"</b>",true],["Persetujuan",(r.action==="override"?"Dikesampingkan":"Disetujui")+" oleh "+(ROLES[r.role]||r.role)+(r.rkey?", ditandatangani bersama pemilik risiko":"")],["Justifikasi",r.justification||"tidak ada"],["Ditunda",x.postponed?"ya":"tidak"]].concat(x.postponed?[["Kontrol kompensasi",x.controls||""],["Pemilik risiko",x.owner||""],["Tinjau paling lambat",revText(x)],["Risiko diterima",x.accepted?"ya":"tidak"]]:[]).concat([["Berdasarkan",r.data&&r.data.basis?"urgensi "+String(r.data.basis.urgency).slice(0,16)+"… · bukti "+(r.data.basis.evidence?String(r.data.basis.evidence).slice(0,16)+"…":"tidak ada"):"input lab"]]))});
+const P=s.P&&s.P.data;h+="<h2>5. Deployment</h2>"+(P?kv([["Versi yang di-deploy",P.dver],["Digest yang di-deploy",P.ddig,"mono"],["Rollout",(CF_METH[P.method]||P.method)+" · "+P.dstart.replace("T"," ")+(P.dend?" sampai "+P.dend.replace("T"," "):"")],["Hasil canary",P.canary||"belum dicatat"],["Pemeriksaan dilakukan",(P.checks||[]).map(x=>(CF_DCHK.find(y=>y[0]===x)||["",x])[1]).join("; ")||"tidak ada"],["Catatan",P.notes||"tidak ada"],["Rekaman",cfBy(s.P)]]):"<p>Belum dicatat.</p>");
+const revs=s.rs.filter(r=>r.kind==="review");h+="<h2>6. Tinjauan</h2>"+(revs.length?revs.map(r=>kv([["Tinjauan",r.data.rdate+" · "+CF_OUT[r.data.outcome]],["Eksploitasi diperiksa ulang",r.data.rechk?"ya":"tidak"],["Pertimbangan",r.data.notes],["Rekaman",cfBy(r)]])).join(""):"<p>Tidak ada.</p>");
+h+="<h2>7. Penutupan</h2>"+(s.C?kv([["Alasan",CF_CLOSE[s.C.data.reason]+(s.C.data.ref?" ("+s.C.data.ref+")":"")],["Catatan",s.C.data.notes||"tidak ada"],["Rekaman",cfBy(s.C)]]):"<p>Terbuka.</p>");
+const notes=s.rs.filter(r=>r.kind==="note");if(notes.length)h+="<h2>8. Catatan</h2>"+notes.map(r=>kv([["Catatan",r.data.text],["Rekaman",cfBy(r)]])).join("");
+h+="<h2>"+(notes.length?9:8)+". Berkas bukti</h2>"+cfFilesTable(s);
+const ck=x=>x&&x.self&&x.link&&x.sp&&x.sa&&x.sr!==false&&x.rk==="OK";
+h+='<div class="pd-keep"><h2>'+(notes.length?10:9)+". Riwayat lengkap dan verifikasi ("+esc(now)+')</h2><table><tr><th>#</th><th>Ditandatangani</th><th>Langkah</th><th>Penanda tangan</th><th>Hash</th><th>Terverifikasi</th></tr>'+s.rs.map(r=>{const x=v.rows[au.recs.indexOf(r)];return"<tr><td>"+r.seq+"</td><td>"+esc(r.ts)+"</td><td>"+esc(r.kind?(CFF[r.kind]?CFF[r.kind].t.replace(/^[\d–.\s]+/,""):r.kind):"Keputusan: "+r.final)+"</td><td>"+esc(cfSigners(r))+'</td><td class="pd-mono">'+esc(r.hash.slice(0,24))+"…</td><td>"+(ck(x)?"✓ ya":'<span class="pd-bad">✗ tidak</span>')+"</td></tr>"}).join("")+"</table>";
+h+='<p class="pd-note">Seluruh ledger: '+au.recs.length+" rekaman; "+(v.chain&&v.sig&&v.rekor&&v.l0?"rantai hash utuh, setiap tanda tangan valid, setiap checkpoint cocok.":"verifikasi GAGAL.")+" Kunci: "+Object.keys(au.reg).length+" kunci publik dalam registri.</p></div>";
+h+='<div class="pd-keep"><h2>'+(notes.length?11:10)+'. Pengesahan</h2><table class="pd-sig"><tr><th style="width:34%">Peran</th><th>Nama</th><th>Tanda tangan</th><th style="width:16%">Tanggal</th></tr>'+["PIC (tim pemilik)","Pimpinan keamanan","Manajer perubahan","Pemilik risiko","Auditor"].map(t=>"<tr><td>"+esc(t)+"</td><td></td><td></td><td></td></tr>").join("")+"</table></div>";
+h+='<p class="pd-foot">'+esc(PT.tool)+". Setiap bagian di atas berasal dari rekaman bertanda tangan yang berantai hash; koreksi muncul sebagai versi baru dalam riwayat, tidak pernah sebagai suntingan.</p>";
+return{title:"Berkas kasus "+s.id,body:h,land:false,file:"berkas-kasus-"+s.id+"-"+todayIso()+".html"}}
+async function cfRegDoc(){const v=await verifyAll(au.recs,au.cps,au.reg),all=cfIds().map(cfState);
+let h='<h1>Register berkas kasus patch</h1><p class="pd-meta">'+esc("Dicetak "+stamp()+" · "+all.length+" kasus · ledger "+(v.chain&&v.sig&&v.rekor&&v.l0?"terverifikasi":"GAGAL verifikasi")+" · "+PT.tool)+"</p>";
+h+='<table class="pd-reg"><tr>'+["Kasus","Dibuka","Kerentanan","Patch","Sistem","Urgensi","Keputusan akhir","Status","Tinjau paling lambat"].map(t=>"<th>"+esc(t)+"</th>").join("")+"</tr>"+all.map(s=>{const I=s.I.data;return"<tr><td>"+esc(s.id)+"</td><td>"+esc(s.rs[0].ts)+"</td><td>"+esc(I.cve)+"<br>CVSS "+esc(I.cvss)+"</td><td>"+esc(I.product+" "+I.fixVer)+"</td><td>"+esc(String(I.systems).slice(0,120))+"</td><td>"+(s.U?esc(ON[T[(+s.U.data.ex)*24+(+s.U.data.sx)*8+(+s.U.data.au)*4+(+s.U.data.hi)]]):"—")+"</td><td>"+(s.D?esc(s.D.final):"—")+"</td><td>"+esc(s.st)+"</td><td>"+esc(s.D&&s.D.ext&&s.D.ext.reviewBy||"—")+"</td></tr>"}).join("")+"</table>";
+return{title:"Register berkas kasus patch",body:h+'<p class="pd-foot">'+esc(PT.tool)+".</p>",land:true,file:"register-kasus-"+todayIso()+".html"}}
+async function cfOut(d,el){if(!canPrint()){saveFile(d.file,docHtml(d),el);return}
+let root=$("printRoot");if(!root){root=document.createElement("div");root.id="printRoot";document.body.appendChild(root)}
+root.innerHTML="<style>"+docCss("#printRoot",d.land)+'</style><div class="pd-doc">'+d.body+"</div>";document.body.classList.add("pr");
+const done=()=>{document.body.classList.remove("pr");root.innerHTML=""};
+try{if(DSKW&&DSKW.window&&DSKW.window.print){await DSKW.window.print();done()}else{window.addEventListener("afterprint",done,{once:true});window.print();setTimeout(()=>{if(!matchMedia("print").matches)done()},60000)}el.className="msg";el.textContent=PT.prOpened}catch(e){done();el.className="msg err";el.textContent=PT.prFail}}
+/* export, verify and restore */
+function cfExport(){if(!au.recs.length){$("cfMsg").className="msg err";$("cfMsg").textContent="Ledger kosong.";return}
+saveFile("ssvc-dr-ledger-"+todayIso()+".json",JSON.stringify({schema:"ssvc-dr-ledger/1",exported:stamp(),tool:PT.tool,records:au.recs,checkpoints:au.cps,keys:au.reg},null,1),$("cfMsg"))}
+async function cfFileIn(f){const m=$("cfMsg");let o;try{o=JSON.parse(await f.text())}catch(e){m.className="msg err";m.textContent="Berkas ini bukan JSON.";return}
+if(!o||o.schema!=="ssvc-dr-ledger/1"||!Array.isArray(o.records)||!o.checkpoints||!o.keys){m.className="msg err";m.textContent="Ini bukan berkas ledger SSVC-DR.";return}
+if(!subtle){m.className="msg err";m.textContent="Browser ini tidak dapat memeriksa tanda tangan (Web Crypto tidak tersedia).";return}
+const v=await verifyAll(o.records,o.checkpoints,o.keys),ok=v.l0&&v.chain&&v.sig&&v.rekor&&!v.missing.length,bad=v.rows.findIndex(x=>!(x.self&&x.link&&x.sp&&x.sa&&x.sr!==false&&x.rk==="OK"));
+const nc=new Set(o.records.filter(r=>r.kind==="intake").map(r=>r.caseId)).size;
+const sum=f.name+": "+o.records.length+" rekaman, "+nc+" berkas kasus, diekspor "+(o.exported||"pada waktu yang tidak diketahui")+". "+(ok?"Rantai hash utuh, setiap tanda tangan valid, setiap checkpoint cocok.":"Verifikasi GAGAL"+(bad>=0?" pada rekaman #"+o.records[bad].seq:"")+(v.missing.length?"; checkpoint tanpa rekaman: "+v.missing.join(", "):"")+".");
+if(cfMode==="verify"){m.className=ok?"msg okm":"msg err";m.textContent=sum;return}
+if(!ok){m.className="msg err";m.textContent="Tidak dipulihkan. "+sum;return}
+cfPend=o;m.className="msg";m.innerHTML=esc(sum)+" Pemulihan mengganti ledger di browser ini ("+au.recs.length+' rekaman); kunci privat Anda tetap. <span class="btns" style="margin-top:6px"><button id="cfResOk" class="pri">Ganti ledger</button><button id="cfResNo">Batal</button></span>'}
+/* events */
+$("cfNew").addEventListener("click",()=>{cfSel=CF_NEW;cfOpen="intake";cfRenderCase();$("cfCase").scrollIntoView({behavior:"smooth",block:"start"})});
+$("cfQ").addEventListener("input",cfRenderList);$("cfSt").addEventListener("change",cfRenderList);
+$("cfRows").addEventListener("click",e=>{const b=e.target.closest("[data-cf]");if(!b)return;cfSel=b.dataset.cf;cfOpen="";cfRenderCase();$("cfCase").scrollIntoView({behavior:"smooth",block:"start"})});
+$("cfForms").addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g){cfOpen=g.dataset.go;cfSubmit(g.dataset.go);return}
+if(e.target.closest("[data-sug]")){cfSuggestS();return}
+if(e.target.closest("[data-rdr]")){const m=$("cf_evidence_msg"),h=cur.readerHash||(rd&&rd.rh)||"";if(!h){m.className="msg err";m.textContent="Jalankan pembaca di tab Pembaca AI terlebih dahulu.";return}$("cf_evidence_rh").value=h;if(rd&&rd.declared&&typeof rd.deff==="number"){$("cf_evidence_D").value=Math.round(rd.deff);$("cf_evidence_ai").value="0"}m.className="msg";m.textContent="Rekaman pembaca "+h.slice(0,12)+"… dan D yang disesuaikan telah disalin.";return}
+if(e.target.id==="cfDecGo")cfDecide()});
+$("cfForms").addEventListener("change",async e=>{const t=e.target;if(t.name==="cfAct"||t.id==="cfFinal"){cfDecUpd();return}
+if(t.type==="file"){const l=$(t.id+"_l"),out=[];if(!subtle){l.textContent="Browser ini tidak dapat meng-hash berkas.";return}l.textContent="Menghitung hash…";
+try{for(const f of t.files){const buf=await f.arrayBuffer(),hb=await subtle.digest("SHA-256",buf);out.push({name:f.name.slice(0,160),size:f.size,sha256:[...new Uint8Array(hb)].map(b=>b.toString(16).padStart(2,"0")).join("")})}cfFiles[t.id]=out;l.textContent=out.length?out.map(x=>x.name+" · "+x.sha256.slice(0,16)+"…").join(", "):"Belum ada berkas yang dipilih."}catch(err){l.textContent="Berkas tidak dapat dibaca."}}});
+$("cfLab").addEventListener("click",()=>{const s=cfState(cfSel);cur=Object.assign(cfInputs(s.U,s.E),{id:"custom",n:s.id});if(s.E&&s.E.data.rh)cur.readerHash=s.E.data.rh;preset="";saveLab();toInputs();markPresets();renderLab();location.hash="#lab"});
+$("cfSave").addEventListener("click",async()=>{const d=await cfDoc();saveFile(d.file,docHtml(d),$("cfCaseMsg"))});
+$("cfPrint").addEventListener("click",async()=>{cfOut(await cfDoc(),$("cfCaseMsg"))});
+$("cfRegSave").addEventListener("click",async()=>{const d=await cfRegDoc();saveFile(d.file,docHtml(d),$("cfMsg"))});
+$("cfExp").addEventListener("click",cfExport);
+$("cfVerBtn").addEventListener("click",()=>{cfMode="verify";$("cfFile").value="";$("cfFile").click()});
+$("cfResBtn").addEventListener("click",()=>{cfMode="restore";$("cfFile").value="";$("cfFile").click()});
+$("cfFile").addEventListener("change",e=>{const f=e.target.files[0];if(f)cfFileIn(f)});
+$("cfMsg").addEventListener("click",e=>{if(e.target.id==="cfResNo"){cfPend=null;$("cfMsg").className="msg";$("cfMsg").textContent="Pemulihan dibatalkan.";return}
+if(e.target.id==="cfResOk"&&cfPend){au.recs=cfPend.records;au.cps=cfPend.checkpoints;Object.entries(cfPend.keys).forEach(([k,x])=>{if(/^[0-9a-f]{16}$/.test(k)&&x&&x.pub)au.reg[k]=x});saveAu();cfPend=null;cfSel=null;$("cfMsg").className="msg okm";$("cfMsg").textContent="Ledger dipulihkan: "+au.recs.length+" rekaman.";renderFiles()}});
 
 /* ---------- start ---------- */
 libOptions();toInputs();markPresets();renderLab();route();
