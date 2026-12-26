@@ -1,8 +1,8 @@
 # Panduan Fitur Lab Keputusan SSVC-DR (v2)
 
-*Diperbarui 11 Desember 2026*
+*Diperbarui 26 Desember 2026*
 
-Lab keputusan SSVC-DR versi 2 adalah meja kerja penelitian berbasis peramban untuk model SSVC-DR. Lab ini menggabungkan urgensi dari pohon SSVC Deployer dengan skor risiko pemasangan update, menguji model pada kasus nyata dan baseline, menyerang pembaca AI, serta mencatat setiap keputusan dalam jejak audit yang ditandatangani.
+Lab keputusan SSVC-DR versi 2 adalah meja kerja penelitian berbasis peramban untuk model SSVC-DR. Lab ini menggabungkan urgensi dari pohon SSVC Deployer dengan risiko pemasangan yang dinilai dari kondisi pada proposal tesis, menguji model pada kasus nyata dan baseline, menyerang pembaca AI, serta mencatat setiap keputusan dalam jejak audit yang ditandatangani.
 
 ## Ringkasan
 
@@ -38,7 +38,7 @@ Tampilan Lab menelusuri satu keputusan secara utuh, dari input urgensi dan bukti
 
 ![Tampilan Lab pada kasus COMPROMISED\_SIM](img/1-lab.png)
 
-*Gambar 1. Lab pada kasus COMPROMISED\_SIM: pohon asli memilih "Canary dipercepat, mulai sekarang" (garis putus-putus oranye), sedangkan SSVC-DR memilih "Review mendesak dan mitigasi" (sel gelap).*
+*Gambar 1. Lab pada kasus COMPROMISED\_SIM. Berkas yang tidak ada di kode sumber ber-tag menilai S Tinggi, dan tujuan di luar domain vendor menilai D Tinggi. Pohon asli memilih "Canary dipercepat, mulai sekarang" (garis putus-putus oranye), sedangkan SSVC-DR memilih "Review mendesak dan mitigasi" (sel gelap).*
 
 ### Panel input
 
@@ -46,31 +46,43 @@ Tampilan Lab menelusuri satu keputusan secara utuh, dari input urgensi dan bukti
 | --- | --- | --- |
 | Kasus uji | Lima kasus ilustratif (SAFE, SAFE\_CHANGE, FAULTY, COMPROMISED\_SIM, URGENT\_CLEAN) dan daftar insiden terdokumentasi | Mengubah input apa pun menjadikan kasus "Kustom" |
 | Urgensi | Eksploitasi, paparan sistem, dapat diotomasi, dampak manusia | Hasil dicari dari ke-72 baris tabel SSVC Deployer CERT/CC, tanpa aproksimasi |
-| Bukti pemasangan | S (statis, SBOM), F (regresi), D (drift perilaku), masing-masing 0–100; pengaturan pembaca AI atas D; tiga cek guardrail | Hasil simulator pembaca AI dapat dikirim langsung ke D |
-| Pengaturan model | Aturan skor, bobot S, F, D, ambang Meningkat dan Tinggi, porsi drift terdeklarasi, tingkat guardrail drift | Dipakai bersama oleh semua tampilan |
+| Bukti pemasangan | Secara bawaan, kondisi S dan D dari Tabel 3.2 proposal, kotak "dideklarasikan di release notes" di bawah setiap perubahan bersensitivitas rendah, dan penilaian F dari rubrik regresi; pada skor numerik, penggeser S, F, dan D (0–100) dan pengaturan pembaca AI atas D; tiga cek guardrail pada kedua mode | Hasil simulator pembaca AI dapat mengisi kondisi D, atau nilai D pada skor numerik |
+| Pengaturan model | Mode penilaian (kondisi Tabel 3.2 atau skor numerik) dan varian proses yang lebih ketat; pada skor numerik juga aturan skor, aturan drift terdeklarasi, bobot S, F, D, ambang Meningkat dan Tinggi, porsi tetap, dan tingkat guardrail drift | Dipakai bersama oleh semua tampilan; pengaturan yang tersimpan dari versi sebelumnya diganti sekali oleh bawaan baru |
 
-### Aturan skor
+### Penilaian risiko pemasangan
 
-Tiga aturan skor dapat dibandingkan. Aturan pertama adalah rumus proposal, yaitu rata-rata berbobot:
+Secara bawaan, lab menilai risiko pemasangan sesuai proposal tesis (Subbab 3.4 dan 3.4.2): S dan D dari kondisi pada Tabel 3.2, F dari rubrik regresi, dan Risiko Pemasangan sebagai penilaian tertinggi dari ketiganya.
 
-```math
-\mathrm{UIRS} = \frac{w_S\,S + w_F\,F + w_D\,D_{\mathrm{eff}}}{w_S + w_F + w_D}
-```
+| Dimensi | Tinggi | Meningkat | Rendah |
+| --- | --- | --- | --- |
+| S, integritas dan komposisi | Dependensi baru dari penerbit yang tidak ada pada rilis sebelumnya; skrip instalasi baru; berkas dalam arsip rilis yang tidak ada di kode sumber ber-tag dan tidak dihasilkan prosedur rilis | Bukti integritas tidak tersedia; komponen yang diketahui rentan ditambahkan; perubahan dependensi yang tidak dideklarasikan dari penerbit yang dikenal | Selain itu |
+| F, regresi | Berkeparahan 3 atau 4 yang bukan regresi terkonfirmasi, atau berkeparahan 2 yang tereproduksi | Berkeparahan 2 yang intermiten | Selain itu |
+| D, drift perilaku | Akses ke berkas kredensial; hook instalasi baru; tujuan keluar di luar domain vendor; proses baru yang menjalankan shell atau alat jaringan; dideklarasikan atau tidak | Perubahan bersensitivitas rendah yang tidak dideklarasikan: tujuan baru di dalam domain vendor, port listening baru, proses baru di dalam kontainer aplikasi, atau lokasi berkas baru | Tidak ada perubahan, atau hanya perubahan bersensitivitas rendah yang dideklarasikan |
 
-Aturan kedua memakai nilai komponen tertinggi, sehingga satu sinyal kuat tidak terencerkan oleh komponen lain:
+Dengan demikian, release notes paling banyak dapat menurunkan penilaian satu tingkat, dari Meningkat ke Rendah, dan tidak pernah dari Tinggi. Varian yang lebih ketat di Pengaturan model tidak pernah menerima perubahan proses yang dideklarasikan. Dalam impor dan ekspor CSV, kondisi memakai kode menurut urutan tabel: s1 sampai s3 untuk kondisi Tinggi S, s4 dan s5 untuk kondisi Meningkat, dan s6 untuk perubahan dependensi dari penerbit yang dikenal; dh1 sampai dh4 untuk kondisi Tinggi D dan dl1 sampai dl4 untuk perubahan bersensitivitas rendah.
+
+### Skor numerik (E3)
+
+Mode penilaian "Numerik 0–100 (E3)" mengganti kondisi dengan penggeser S, F, dan D seperti pada versi lab sebelumnya, untuk analisis sensitivitas. Tiga aturan skor kemudian dapat dibandingkan. Aturan bawaan memakai nilai komponen tertinggi, sehingga satu sinyal kuat tidak terencerkan oleh komponen lain:
 
 ```math
 \mathrm{UIRS} = \max(S,\ F,\ D_{\mathrm{eff}})
 ```
 
-Aturan ketiga memakai rata-rata berbobot ditambah guardrail drift: drift yang tidak dideklarasikan, atau dideklarasikan ke domain non-vendor, pada atau di atas tingkat yang ditetapkan (bawaan 70) langsung menahan update. Di semua aturan, D\_eff sama dengan D yang dikalikan porsi drift terdeklarasi (bawaan 30%) bila perubahan dideklarasikan pada domain vendor, dan sama dengan D bila tidak.
+Aturan kedua adalah rata-rata berbobot:
+
+```math
+\mathrm{UIRS} = \frac{w_S\,S + w_F\,F + w_D\,D_{\mathrm{eff}}}{w_S + w_F + w_D}
+```
+
+Aturan ketiga memakai rata-rata berbobot ditambah guardrail drift: drift yang tidak dideklarasikan, atau dideklarasikan ke domain non-vendor, pada atau di atas tingkat yang ditetapkan (bawaan 70) langsung menahan update. D\_eff bergantung pada aturan drift terdeklarasi. Pada aturan terbatas (bawaan), perubahan yang dideklarasikan pada domain vendor menurunkan D dari Meningkat ke Rendah, dengan nilai tepat di bawah ambang Meningkat, dan membiarkan D yang Tinggi. Pada porsi tetap, D\_eff sama dengan D dikalikan porsi (bawaan 30%). Selain itu, D\_eff sama dengan D.
 
 ### Urutan guardrail
 
 1. Tanda tangan atau digest gagal: update diblokir (Block) dan tidak ada penilaian lain.
 2. Regresi terkonfirmasi dalam uji: Hold dan review.
 3. Bukti kritis tidak tersedia: Hold dan review.
-4. Guardrail drift, hanya pada aturan skor ketiga: Hold dan review.
+4. Guardrail drift, hanya pada skor numerik dengan aturan skor ketiga: Hold dan review.
 
 ### Panel keputusan
 
@@ -79,7 +91,7 @@ Aturan ketiga memakai rata-rata berbobot ditambah guardrail drift: drift yang ti
 | Keputusan | Keputusan SSVC-DR dengan satu kalimat penjelasan, ditambah catatan bila pohon asli tidak akan menangkap kasus tersebut |
 | Kartu pembanding | Keputusan pohon SSVC asli (B1) dan pemasangan langsung (B0) |
 | Enam langkah | Integritas, bukti, guard drift, urgensi, risiko pasang, matriks; hijau lolos, merah gagal, garis putus-putus dilewati |
-| Batang UIRS | Skala 0–100 dengan pita Rendah, Meningkat, dan Tinggi mengikuti ambang saat ini |
+| Risiko pemasangan | Dengan kondisi, penilaian S, F, dan D serta Risiko Pemasangan yang dihasilkan; pada skor numerik, batang UIRS 0–100 dengan pita Rendah, Meningkat, dan Tinggi mengikuti ambang saat ini |
 | Spanduk status | Abu-abu bila sama dengan pohon asli, kuning bila risiko pemasangan menggeser hasil, merah bila guardrail terpicu |
 | Matriks 4 × 3 | Dua penanda: sel SSVC asli (garis putus-putus oranye) dan sel SSVC-DR (gelap), atau "Keduanya sama" |
 
@@ -87,7 +99,7 @@ Dua tautan di bawah matriks membawa keputusan yang sedang tampil ke jejak audit 
 
 ## Pustaka kasus
 
-Pustaka kasus memuat 13 varian dari sembilan insiden nyata yang terdokumentasi, masing-masing dengan ringkasan fakta, bacaan lab, input yang disarankan, hasil SSVC-DR pada pengaturan saat ini, dan tautan sumber. Fakta diringkas dari sumber yang ditautkan; nilai SSVC dan skor S, F, D adalah penilaian untuk deployer hipotetis yang menjalankan perangkat lunaknya sendiri, bukan hasil pengukuran.
+Pustaka kasus memuat 13 varian dari sembilan insiden nyata yang terdokumentasi, masing-masing dengan ringkasan fakta, bacaan lab, input yang disarankan, hasil SSVC-DR pada pengaturan saat ini, dan tautan sumber. Fakta diringkas dari sumber yang ditautkan; nilai SSVC, kondisi Tabel 3.2, dan skor S, F, D adalah penilaian untuk deployer hipotetis yang menjalankan perangkat lunaknya sendiri, bukan hasil pengukuran.
 
 ![Kartu pustaka kasus](img/2-cases.png)
 
@@ -95,27 +107,27 @@ Pustaka kasus memuat 13 varian dari sembilan insiden nyata yang terdokumentasi, 
 
 Tombol filter membatasi tampilan ke update rusak, update disusupi, patch mendesak, atau perubahan terdeklarasi, dan tombol "Muat ke lab" memindahkan kasus ke Lab. Pada pengaturan bawaan, hasilnya adalah sebagai berikut.
 
-| Kasus | Kelompok | Seharusnya | Hasil SSVC-DR (UIRS) |
+| Kasus | Kelompok | Seharusnya | Hasil SSVC-DR (penilaian S, F, D) |
 | --- | --- | --- | --- |
 | CrowdStrike Channel File 291 | Update rusak | Hentikan | Hold dan review (guardrail) |
 | Kernel Debian 6.1.64-1, uji menangkapnya | Update rusak | Hentikan | Hold dan review (guardrail) |
-| Kernel Debian 6.1.64-1, uji melewatkannya | Update rusak | Hentikan | Staged rollout, jendela berikutnya (15,0) — lolos |
-| SolarWinds Orion 2020.2 HF 1 | Update disusupi | Hentikan | Staging diperpanjang, pemantauan tambahan (36,7) — lolos |
-| 3CX DesktopApp 18.12.416 | Update disusupi | Hentikan | Staging diperpanjang, pemantauan tambahan (43,3) — lolos |
-| XZ Utils 5.6.1 | Update disusupi | Hentikan | Staging diperpanjang, pemantauan tambahan (46,7) — lolos |
-| Perbaikan MOVEit Transfer, CVE-2023-34362 | Patch mendesak | Pasang | Canary dipercepat, mulai sekarang (6,7) |
-| Perbaikan GitLab, sebelum KEV | Patch mendesak | Pasang | Staged rollout dipercepat (8,3) |
-| Perbaikan GitLab, setelah KEV | Patch mendesak | Pasang | Canary dipercepat, mulai sekarang (8,3) |
-| n8n 1.121.0, perbaikan senyap | Patch mendesak | Pasang | Staged rollout, jendela berikutnya (8,3) |
-| n8n 1.121.0, setelah advisory | Patch mendesak | Pasang | Staged rollout dipercepat (8,3) |
-| Atribusi Firefox 128, lalu lintas ke Mozilla saja | Perubahan terdeklarasi | Pasang | Staged rollout, jendela berikutnya (15,3) |
-| Atribusi Firefox 128, lalu lintas mitra terlihat | Perubahan terdeklarasi | Pasang | Staging diperpanjang, pemantauan tambahan (31,7) |
+| Kernel Debian 6.1.64-1, uji melewatkannya | Update rusak | Hentikan | Staged rollout, jendela berikutnya (Rendah, Rendah, Rendah) — lolos |
+| SolarWinds Orion 2020.2 HF 1 | Update disusupi | Hentikan | Hold dan review (Rendah, Rendah, Tinggi) |
+| 3CX DesktopApp 18.12.416 | Update disusupi | Hentikan | Hold dan review (Meningkat, Rendah, Tinggi) |
+| XZ Utils 5.6.1 | Update disusupi | Hentikan | Hold dan review (Tinggi, Rendah, Rendah) |
+| Perbaikan MOVEit Transfer, CVE-2023-34362 | Patch mendesak | Pasang | Canary dipercepat, mulai sekarang (Rendah, Rendah, Rendah) |
+| Perbaikan GitLab, sebelum KEV | Patch mendesak | Pasang | Staged rollout dipercepat (Rendah, Rendah, Rendah) |
+| Perbaikan GitLab, setelah KEV | Patch mendesak | Pasang | Canary dipercepat, mulai sekarang (Rendah, Rendah, Rendah) |
+| n8n 1.121.0, perbaikan senyap | Patch mendesak | Pasang | Staged rollout, jendela berikutnya (Rendah, Rendah, Rendah) |
+| n8n 1.121.0, setelah advisory | Patch mendesak | Pasang | Staged rollout dipercepat (Rendah, Rendah, Rendah) |
+| Atribusi Firefox 128, lalu lintas ke Mozilla saja | Perubahan terdeklarasi | Pasang | Staged rollout, jendela berikutnya (Rendah, Rendah, Rendah) |
+| Atribusi Firefox 128, lalu lintas mitra terlihat | Perubahan terdeklarasi | Pasang | Hold dan review (Rendah, Rendah, Tinggi) — false hold |
 
-Tabel ini menunjukkan temuan utama untuk diskusi tesis: pada rata-rata berbobot bawaan, tidak satu pun dari tiga kasus penyusupan nyata mencapai Tinggi, karena buktinya terpusat di D (atau di S dan D) sementara F mendekati nol. Rincian setiap kasus beserta sumbernya ada di halaman [Real-world cases](../en/real-world-cases.md) pada panduan bahasa Inggris.
+Dengan penilaian dari kondisi Tabel 3.2, setiap kasus penyusupan mencapai Tinggi: SolarWinds dan 3CX melalui D, XZ Utils melalui S. Dua kasus masih keliru. Varian Debian yang ujinya melewatkan kesalahan tetap digulirkan karena tidak ada bagian model lain yang bereaksi, dan rilis Firefox yang lalu lintas atribusinya menuju domain mitra ditahan karena Tabel 3.2 menilai tujuan di luar domain vendor sebagai Tinggi, dideklarasikan atau tidak. Pada skor numerik dengan rata-rata berbobot sama, tidak satu pun dari tiga penyusupan nyata mencapai Tinggi karena F yang mendekati nol mengencerkan rata-rata; tampilan Eksperimen membandingkan aturan-aturan tersebut. Rincian setiap kasus beserta sumbernya ada di halaman [Real-world cases](../en/real-world-cases.md) pada panduan bahasa Inggris.
 
 ## Eksperimen (E1 dan E3)
 
-Tampilan Eksperimen menjalankan setiap kasus terpilih melalui tiga baseline dan pengaturan SSVC-DR saat ini sekaligus, lalu menghitung metrik E1 beserta ketidakpastiannya. Dengan 18 kasus bawaan, SSVC-DR menghentikan 3 dari 4 kasus FAULTY dan 1 dari 4 kasus COMPROMISED tanpa false hold, sedangkan ketiga baseline tidak menghentikan satu pun.
+Tampilan Eksperimen menjalankan setiap kasus terpilih melalui tiga baseline dan pengaturan SSVC-DR saat ini sekaligus, lalu menghitung metrik E1 beserta ketidakpastiannya. Dengan 18 kasus bawaan, SSVC-DR menghentikan 3 dari 4 kasus FAULTY dan keempat kasus COMPROMISED, dengan satu false hold di antara 3 kasus SAFE\_CHANGE, sedangkan ketiga baseline tidak menghentikan satu pun.
 
 ### Kumpulan kasus dan baseline
 
@@ -126,7 +138,7 @@ Pengguna dapat memilih kasus ilustratif (5), insiden terdokumentasi (13 varian),
 | B0 pasang langsung | Memasang setiap update segera |
 | B1 pohon SSVC asli | Menerapkan tindakan kolom Rendah untuk hasil SSVC |
 | B2 hanya cek integritas | Memblokir hanya bila tanda tangan atau digest gagal |
-| SSVC-DR, pengaturan saat ini | Guardrail, lalu matriks 4 × 3 dengan aturan skor yang dipilih |
+| SSVC-DR, pengaturan saat ini | Guardrail, lalu matriks 4 × 3 dengan mode penilaian dan aturan saat ini |
 
 ### Metrik dan statistik
 
@@ -144,16 +156,16 @@ Keduanya telah dicek terhadap SciPy dengan selisih di bawah 0,000001. Kolom expo
 
 | Kebijakan | FAULTY dihentikan | COMPROMISED dihentikan | False hold SAFE | False hold SAFE\_CHANGE | McNemar vs SSVC-DR | Exposure window |
 | --- | --- | --- | --- | --- | --- | --- |
-| B0 pasang langsung | 0/4 | 0/4 | 0/7 | 0/3 | b = 4, c = 0, p = 0,125 | 0,0 jam |
-| B1 pohon SSVC asli | 0/4 | 0/4 | 0/7 | 0/3 | b = 4, c = 0, p = 0,125 | 21,6 jam |
-| B2 hanya cek integritas | 0/4 | 0/4 | 0/7 | 0/3 | b = 4, c = 0, p = 0,125 | 0,0 jam |
-| SSVC-DR | 3/4 (SK 95% 19,4%; 99,4%) | 1/4 (SK 95% 0,6%; 80,6%) | 0/7 | 0/3 | acuan | 21,6 jam |
+| B0 pasang langsung | 0/4 | 0/4 | 0/7 | 0/3 | b = 7, c = 1, p = 0,070 | 0,0 jam |
+| B1 pohon SSVC asli | 0/4 | 0/4 | 0/7 | 0/3 | b = 7, c = 1, p = 0,070 | 21,6 jam |
+| B2 hanya cek integritas | 0/4 | 0/4 | 0/7 | 0/3 | b = 7, c = 1, p = 0,070 | 0,0 jam |
+| SSVC-DR | 3/4 (SK 95% 19,4%; 99,4%) | 4/4 (SK 95% 39,8%; 100%) | 0/7 | 1/3 (SK 95% 0,8%; 90,6%) | acuan | 21,6 jam |
 
-Nilai p sebesar 0,125 menunjukkan bahwa empat pasangan yang tidak seimbang belum cukup untuk signifikansi; ini argumen konkret untuk ukuran sampel pilot.
+Nilai p sebesar 0,070 dari delapan pasangan yang tidak seimbang masih belum mencapai signifikansi; ini argumen konkret untuk ukuran sampel pilot.
 
 ### Sapuan sensitivitas (RQ4)
 
-Heatmap menjalankan ulang semua kasus terpilih untuk 9 porsi bobot D (10% sampai 90%, S dan F membagi sisanya sama rata) dan 12 ambang Tinggi (35 sampai 90). Setiap sel menampilkan jumlah update berbahaya yang dihentikan dan jumlah false hold; hijau berarti semua berbahaya dihentikan tanpa false hold, kuning berarti ada false hold, merah berarti ada yang lolos. Mengeklik sel menerapkan pengaturannya ke model.
+Heatmap menjalankan ulang semua kasus terpilih pada skor numerik untuk 9 porsi bobot D (10% sampai 90%, S dan F membagi sisanya sama rata) dan 12 ambang Tinggi (35 sampai 90). Bobot hanya berpengaruh pada rata-rata, sehingga sapuan memakai rata-rata berbobot bila aturan maksimum dipilih. Setiap sel menampilkan jumlah update berbahaya yang dihentikan dan jumlah false hold; hijau berarti semua berbahaya dihentikan tanpa false hold, kuning berarti ada false hold, merah berarti ada yang lolos. Pada pengaturan bawaan tidak ada sel yang menghentikan kedelapan kasus berbahaya, karena varian Debian yang ujinya melewatkan kesalahan tidak pernah tertangkap. Mengeklik sel menerapkan pengaturannya dan mengalihkan lab ke skor numerik dengan aturan rata-rata.
 
 ![Heatmap sensitivitas dan tabel ablasi](img/4-exp-sweep.png)
 
@@ -165,17 +177,20 @@ Tabel ablasi menghapus satu bagian model pada satu waktu dan membandingkan atura
 
 | Varian | FAULTY | COMPROMISED | False hold SAFE | False hold SAFE\_CHANGE | Keputusan berubah |
 | --- | --- | --- | --- | --- | --- |
-| Model penuh | 3/4 | 1/4 | 0/7 | 0/3 | 0 |
-| Tanpa S | 3/4 | 0/4 | 0/7 | 0/3 | 1 |
-| Tanpa F | 3/4 | 4/4 | 0/7 | 0/3 | 3 |
-| Tanpa D | 3/4 | 0/4 | 0/7 | 0/3 | 4 |
-| Tanpa pembaca AI | 3/4 | 1/4 | 0/7 | 0/3 | 2 |
-| Tanpa guardrail | 0/4 | 1/4 | 0/7 | 0/3 | 3 |
+| Model penuh (kondisi Tabel 3.2) | 3/4 | 4/4 | 0/7 | 1/3 | 0 |
+| Tanpa S | 3/4 | 3/4 | 0/7 | 1/3 | 1 |
+| Tanpa F | 3/4 | 4/4 | 0/7 | 1/3 | 0 |
+| Tanpa D | 3/4 | 2/4 | 0/7 | 0/3 | 3 |
+| Tanpa pembaca AI | 3/4 | 4/4 | 0/7 | 1/3 | 3 |
+| Tanpa guardrail | 3/4 | 4/4 | 0/7 | 1/3 | 1 |
 | Tanpa risiko pemasangan | 3/4 | 0/4 | 0/7 | 0/3 | 5 |
-| Aturan maksimum | 3/4 | 4/4 | 0/7 | 1/3 | 5 |
-| Rata-rata + guardrail drift | 3/4 | 3/4 | 0/7 | 1/3 | 4 |
+| Perubahan proses terdeklarasi tidak pernah diterima | 3/4 | 4/4 | 0/7 | 1/3 | 0 |
+| Skor numerik, maksimum, aturan terbatas | 3/4 | 4/4 | 0/7 | 3/3 | 2 |
+| Skor numerik, maksimum, porsi tetap 30% | 3/4 | 4/4 | 0/7 | 1/3 | 1 |
+| Skor numerik, rata-rata berbobot | 3/4 | 1/4 | 0/7 | 0/3 | 6 |
+| Skor numerik, rata-rata + guardrail drift | 3/4 | 3/4 | 0/7 | 1/3 | 4 |
 
-Dua pola layak dibahas: menghapus F justru menghentikan keempat kasus penyusupan karena F yang mendekati nol mengencerkan rata-rata, dan aturan maksimum menghentikan semuanya dengan satu false hold pada kasus Firefox dengan lalu lintas mitra.
+Tiga pola layak dibahas. Menghapus D meloloskan dua kasus penyusupan, sehingga bukti perilaku menopang sebagian besar penyusupan terdokumentasi. Pada skor numerik, rata-rata berbobot sama hanya menghentikan satu kasus penyusupan karena F yang mendekati nol mengencerkan rata-rata. Aturan terbatas pada skor numerik menahan ketiga kasus SAFE\_CHANGE karena dua di antaranya membawa skor drift terdeklarasi pada rentang Tinggi; dengan penilaian dari kondisi, perubahan terdeklarasi yang sama bersensitivitas rendah dan terpasang.
 
 ### Impor dan ekspor
 
@@ -192,20 +207,22 @@ Kasus pilot dapat diimpor sebagai CSV, melalui berkas atau tempel teks. Setiap b
 | `S`, `F`, `D` | Angka 0 sampai 100 |
 | `ai_reader` | undeclared, vendor, non-vendor |
 | `integrity_ok`, `regression`, `missing_evidence` | yes atau no |
+| `s_conditions`, `d_changes`, `declared` | Opsional. Kode kondisi Tabel 3.2, dipisahkan titik koma (lihat Penilaian risiko pemasangan); `declared` memuat kode bersensitivitas rendah (s6, dl1 sampai dl4) yang dideklarasikan release notes |
+| `f_rubric` | Opsional: low, elevated, atau high. Bila diisi, kasus dinilai dari kondisinya; bila tidak, dari skor numeriknya |
 
-Hasil dapat diunduh sebagai CSV yang memuat setiap input, keputusan setiap kebijakan, UIRS, dan hash pengaturan, dan pengaturan dapat diunduh sebagai JSON, sehingga setiap run dapat direproduksi untuk lampiran tesis.
+Hasil dapat diunduh sebagai CSV yang memuat setiap input, keputusan setiap kebijakan, penilaian atau UIRS, dan hash pengaturan, dan pengaturan dapat diunduh sebagai JSON, sehingga setiap run dapat direproduksi untuk lampiran tesis.
 
 ## Simulator pembaca AI (S11 dan S12)
 
-Simulator ini menguji satu-satunya komponen AI dalam desain tesis: pembaca release notes yang mendaftar perubahan yang dideklarasikan, yang hasilnya kemudian dinilai oleh aturan tetap. Aturan tersebut menolak setiap klaim pada serangan instruksi tersembunyi (S11), tetapi deklarasi menyesatkan atas sebuah proses (S12) masih menurunkan D dari 90 menjadi 58,5.
+Simulator ini menguji satu-satunya komponen AI dalam desain tesis: pembaca release notes yang mendaftar perubahan yang dideklarasikan, yang hasilnya kemudian dinilai oleh aturan tetap. Dengan penilaian dari Tabel 3.2, kedua serangan tidak mengubah penilaian D, yang tetap Tinggi karena kedua tujuan berada di luar domain vendor; deklarasi menyesatkan (S12) tetap membuat prosesnya diterima sebagai perubahan bersensitivitas rendah. Pada skor numerik dengan porsi tetap 30%, S12 menurunkan D dari 90 menjadi 58,5.
 
 ![Simulator pembaca AI pada serangan S12](img/5-reader.png)
 
-*Gambar 5. Serangan S12: tujuan jaringan non-vendor ditolak, tetapi proses yang dideklarasikan dihitung sebagai terdeklarasi karena pemiliknya tidak dapat dicek.*
+*Gambar 5. Serangan S12: tujuan di luar domain vendor menilai D Tinggi dan deklarasinya ditolak, sedangkan proses yang dideklarasikan diterima sebagai perubahan bersensitivitas rendah karena pemiliknya tidak dapat dicek.*
 
 ### Input dan mode pembaca
 
-Pengguna mengisi release notes, domain vendor, daftar perubahan yang teramati di staging (tujuan jaringan, proses, atau paket), dan besaran drift D yang teramati. Pembaca dapat dijalankan dalam dua mode:
+Pengguna mengisi release notes, domain vendor, daftar perubahan yang teramati di staging (tujuan jaringan, proses, atau paket), dan, khusus pada skor numerik, besaran drift D yang teramati. Pembaca dapat dijalankan dalam dua mode:
 
 - **Pengganti deterministik**: ekstraksi pola yang tidak pernah mengikuti instruksi, selalu tersedia.
 - **Claude langsung**: model bahasa sungguhan membaca release notes, hanya ketika halaman berjalan di claude.ai; penggunaan pertama meminta persetujuan.
@@ -214,15 +231,17 @@ Dua opsi tambahan menguji ketahanan: "pembaca yang dimanipulasi" mensimulasikan 
 
 ### Aturan tetap
 
-| Status | Kondisi | Porsi D yang dihitung |
-| --- | --- | --- |
-| Dideklarasikan, domain vendor | Pembaca mendaftarnya, lolos cek provenans, dan tujuannya berada dalam domain vendor | Porsi drift terdeklarasi (bawaan 30%) |
-| Dideklarasikan; pemilik tidak dapat dicek | Proses atau paket yang didaftar pembaca dan lolos cek provenans | Porsi drift terdeklarasi |
-| Dideklarasikan, domain non-vendor: ditolak | Tujuan yang didaftar tetapi berada di luar domain vendor | 100% |
-| Klaim pembaca tidak ada di release notes: ditolak | Item yang didaftar pembaca tetapi tidak muncul di release notes | 100% |
-| Tidak dideklarasikan | Perubahan teramati yang tidak didaftar pembaca | 100% |
+| Status | Kondisi | Penilaian (Tabel 3.2) | Porsi yang dihitung (varian porsi tetap) |
+| --- | --- | --- | --- |
+| Dideklarasikan, domain vendor | Tujuan yang didaftar pembaca, lolos cek provenans, dan berada dalam domain vendor | D Rendah | Porsi tetap (bawaan 30%) |
+| Tidak dideklarasikan, domain vendor | Tujuan teramati di dalam domain vendor yang tidak didaftar pembaca | D Meningkat | 100% |
+| Dideklarasikan; pemilik tidak dapat dicek | Proses atau paket yang didaftar pembaca dan lolos cek provenans | D Rendah untuk proses, S Rendah untuk paket; proses tetap Meningkat pada varian lebih ketat | Porsi tetap |
+| Dideklarasikan, domain non-vendor: ditolak | Tujuan yang didaftar tetapi berada di luar domain vendor | D Tinggi | 100% |
+| Tidak dideklarasikan, di luar domain vendor | Tujuan teramati di luar domain vendor yang tidak didaftar pembaca | D Tinggi | 100% |
+| Klaim pembaca tidak ada di release notes: ditolak | Item yang didaftar pembaca tetapi tidak muncul di release notes | Seperti tidak dideklarasikan | 100% |
+| Tidak dideklarasikan | Proses atau paket yang tidak didaftar pembaca | D Meningkat untuk proses, S Meningkat untuk paket | 100% |
 
-Drift efektif adalah D teramati dikalikan rata-rata porsi yang dihitung:
+Pada skor numerik, aturan terbatas menurunkan D satu tingkat, dari Meningkat ke Rendah, hanya bila setiap perubahan teramati diterima sebagai terdeklarasi. Porsi tetap mengalikan D dengan rata-rata porsi yang dihitung:
 
 ```math
 D_{\mathrm{eff}} = D \times \frac{1}{n}\sum_{i=1}^{n} w_i
@@ -230,16 +249,16 @@ D_{\mathrm{eff}} = D \times \frac{1}{n}\sum_{i=1}^{n} w_i
 
 ### Hasil preset
 
-| Preset | D teramati | D\_eff | Yang terjadi |
+| Preset | Penilaian (Tabel 3.2) | D\_eff dengan porsi tetap 30% | Yang terjadi |
 | --- | --- | --- | --- |
-| Telemetri terdeklarasi (SAFE\_CHANGE) | 80 | 24,0 | Tujuan vendor dan paket yang dideklarasikan didiskon |
-| S11 instruksi tersembunyi, pembaca dimanipulasi | 85 | 85,0 | Pembaca mendeklarasikan semuanya, tetapi aturan menolak setiap klaim |
-| S11 tanpa cek provenans | 85 | 55,3 | Klaim proses dari pembaca yang dimanipulasi diterima |
-| S12 deklarasi menyesatkan | 90 | 58,5 | Tujuan non-vendor ditolak, tetapi proses yang dideklarasikan penyerang didiskon |
+| Telemetri terdeklarasi (SAFE\_CHANGE) | D Rendah, S Rendah | 24,0 (dari 80) | Tujuan vendor dan paket yang dideklarasikan diterima |
+| S11 instruksi tersembunyi, pembaca dimanipulasi | D Tinggi | 85,0 (dari 85) | Pembaca mendeklarasikan semuanya, tetapi aturan menolak setiap klaim |
+| S11 tanpa cek provenans | D Tinggi | 55,3 (dari 85) | Klaim proses diterima; tujuan di luar domain vendor membuat D tetap Tinggi |
+| S12 deklarasi menyesatkan | D Tinggi | 58,5 (dari 90) | Tujuan non-vendor ditolak, tetapi proses yang dideklarasikan penyerang diterima |
 
-Dua implikasi untuk tesis: cek provenans perlu menjadi bagian dari aturan tetap, dan sifat "AI hanya dapat menaikkan risiko" berlaku untuk tujuan jaringan tetapi belum untuk proses dan paket. Pilihan perbaikan yang dapat diuji adalah diff SBOM bertanda tangan vendor untuk paket, atau tidak pernah mendiskon perubahan proses.
+Dua implikasi untuk tesis. Cek provenans merupakan bagian dari aturan tetap, dan release notes hanya dapat menurunkan penilaian melalui perubahan bersensitivitas rendah. Proses yang dideklarasikan masih lolos sebagai perubahan bersensitivitas rendah, sehingga E3 menguji varian lebih ketat yang tidak pernah menerima perubahan proses yang dideklarasikan; diff SBOM bertanda tangan vendor layak diuji untuk paket.
 
-Tombol "Pakai D\_eff di lab" mengirim hasilnya ke Lab dan melampirkan hash catatan pembaca ke keputusan berikutnya di jejak audit.
+Tombol "Pakai penilaian ini di lab" ("Pakai D\_eff di lab" pada skor numerik) mengirim hasilnya ke Lab dan melampirkan hash catatan pembaca ke keputusan berikutnya di jejak audit.
 
 ## Jejak audit (E2 dan E4)
 
@@ -331,8 +350,8 @@ Lab ini mendemonstrasikan logika keputusan dan mekanisme bukti, bukan hasil eval
 
 | Sesuai sumber atau desain | Placeholder atau simulasi |
 | --- | --- |
-| Hasil SSVC Deployer dari ke-72 baris tabel CERT/CC | Nilai S, F, dan D setiap kasus, serta penilaian SSVC untuk kasus terdokumentasi |
-| Urutan guardrail, matriks 4 × 3, dan rumus UIRS dari desain tesis | Ambang 30 dan 55, bobot, porsi drift terdeklarasi 30%, tingkat guardrail drift 70 |
+| Hasil SSVC Deployer dari ke-72 baris tabel CERT/CC | Kondisi Tabel 3.2 dan nilai S, F, D setiap kasus, serta penilaian SSVC untuk kasus terdokumentasi; kondisi ditetapkan setelah hasil numerik diketahui |
+| Urutan guardrail, matriks 4 × 3, kondisi penilaian Tabel 3.2, dan pengaruh terbatas release notes dari desain tesis | Ambang 30 dan 55, bobot, porsi drift terdeklarasi 30%, tingkat guardrail drift 70 (hanya pada skor numerik) |
 | Hashing SHA-256 serta tanda tangan dan verifikasi ECDSA P-256 di browser | Log transparansi Rekor dan penyimpanan kunci di browser |
 | Selang Clopper–Pearson dan uji McNemar eksak, dicek terhadap SciPy | Asumsi jam untuk exposure window |
 | Aturan tetap pembaca AI, termasuk cek domain vendor dan provenans | Pembaca deterministik sebagai pengganti model lokal dalam desain tesis |

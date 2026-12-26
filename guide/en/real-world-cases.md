@@ -4,7 +4,7 @@ These documented incidents can be entered into the lab as custom cases, so that 
 
 ## How to use these cases
 
-Each case separates what is documented, with its source, from the inputs suggested for the lab. The documented facts can be cited. The suggested inputs cannot: the SSVC values and the S, F and D scores are judgements made for a hypothetical deployer that runs the product on its own infrastructure, and another analyst could reasonably choose differently.
+Each case separates what is documented, with its source, from the inputs suggested for the lab. The documented facts can be cited. The suggested inputs cannot: the SSVC values, the Table 3.2 conditions and the S, F and D scores are judgements made for a hypothetical deployer that runs the product on its own infrastructure, and another analyst could reasonably choose differently.
 
 Two conventions apply throughout:
 
@@ -27,7 +27,7 @@ These updates involved no attacker; they were defective releases from the vendor
 
 **Documented.** On 9 December 2023, Debian paused the Debian 12.3 point-release images because kernel 6.1.64-1 could corrupt data on ext4 file systems, and urged users with unattended upgrades configured not to update ([Debian News](https://www.debian.org/News/2023/2023120902.en.html); [Debian micronews](https://micronews.debian.org/2023/1702150551.html)). The bug was filed with grave severity and fixed in 6.1.66-1 the same day ([Debian bug #1057843](https://lists.debian.org/debian-kernel/2023/12/msg00166.html)); the cause was a mis-merged stable kernel patch ([The Register](https://www.theregister.com/2023/12/12/kernel_6_1_ext4_corruption/); [LWN](https://lwn.net/Articles/954770/)).
 
-**Lab reading.** The outcome depends entirely on F. If staging runs file-system integrity tests that catch the corruption, the regression guardrail holds the update. If they do not, UIRS stays Low and the lab recommends a staged rollout. The case shows that SSVC-DR is only as strong as its regression evidence, and that the staged rollout remains the last safety net.
+**Lab reading.** The outcome depends entirely on F. If staging runs file-system integrity tests that catch the corruption, the regression guardrail holds the update. If they do not, Installation Risk stays Low and the lab recommends a staged rollout. The case shows that SSVC-DR is only as strong as its regression evidence, and that the staged rollout remains the last safety net.
 
 ## Compromised updates
 
@@ -49,7 +49,7 @@ In each of these cases, a malicious build reached users through the vendor's nor
 
 **Documented.** On 29 March 2024, Andres Freund reported a backdoor in the liblzma library of XZ Utils versions 5.6.0 and 5.6.1, released by a project maintainer using the name "Jia Tan"; it was assigned CVE-2024-3094 with a CVSS score of 10.0 ([oss-security](https://openwall.com/lists/oss-security/2024/03/29/4); [Wikipedia summary](https://en.wikipedia.org/wiki/XZ_Utils_backdoor)). The malicious code was present only in the release tarballs, not in the Git repository ([TechTarget](https://www.techtarget.com/cybersecurity/news/366577602/XZ-backdoor-discovery-reveals-Linux-supply-chain-attack)). Freund found it while investigating SSH logins on Debian unstable that used unexpectedly high CPU and took about 500 ms longer than usual ([Infosecurity Magazine](https://www.infosecurity-magazine.com/news/backdoor-xz-utils-linux-open-source/)).
 
-**Lab reading.** This is the closest real example of behavioural drift catching a compromise: the signal was a performance change in `sshd`, not a network connection. A comparison of the release tarball with the tagged Git source would also raise S, because the two differed.
+**Lab reading.** The decisive staging evidence is S: the release tarball contains a modified `build-to-host.m4` that is absent from the tagged Git source and that the project's release procedure does not produce, which Table 3.2 rates High. The signal that actually exposed the backdoor was a performance change in `sshd`, not a network connection, so it would reach F only if staging timed SSH logins.
 
 ## Urgent patches with clean fixes
 
@@ -81,35 +81,36 @@ This case is the real counterpart of SAFE\_CHANGE: a legitimate update that adds
 
 **Documented.** Firefox 128, released in July 2024, introduced Privacy-Preserving Attribution (PPA), an experimental advertising-measurement feature that Mozilla described in its support documentation and enabled by default ([Mozilla support](https://support.mozilla.org/en-US/kb/privacy-preserving-attribution/revision/281004); [Kaspersky](https://www.kaspersky.com/blog/mozilla-privacy-preserving-attribution-explained/51997/)). Reports are aggregated by two parties, one operated by Mozilla and one by Divvi Up, a service built by the Internet Security Research Group (ISRG) ([Kaspersky](https://www.kaspersky.com/blog/mozilla-privacy-preserving-attribution-explained/51997/)). Users objected to the feature being switched on without a prompt ([Mozilla Bugzilla 1907659](https://bugzilla.mozilla.org/show_bug.cgi?id=1907659)).
 
-**Lab reading.** The change is declared, so the outcome turns on where staging sees the new traffic go. If it goes only to Mozilla's domains, the AI reader setting is "Declared, vendor domain" and UIRS stays Low. If staging sees traffic to a partner domain, the lab's rule treats it as "Declared, non-vendor domain", D counts in full and the update moves to Elevated. The case exposes a design question for the thesis: whether the vendor-domain rule needs an allow-list of partners that the vendor itself declares.
+**Lab reading.** The change is declared, so the outcome turns on where staging sees the new traffic go. If it goes only to Mozilla's domains, the change is a declared low-sensitivity one and Installation Risk stays Low. If staging sees traffic to a partner domain, Table 3.2 rates the destination outside the vendor's domains High whether or not it is declared, and the update is held for review. The case exposes a design question for the thesis: whether the vendor-domain rule needs an allow-list of partners that the vendor itself declares.
 
 ## Suggested lab inputs
 
 At default weights and thresholds, the lab stops the faulty cases only through the regression guardrail, deploys every urgent fix without delay, and places all three real compromise cases in Elevated rather than High. The inputs below are suggestions for a hypothetical self-hosted deployer; urgency inputs are listed in the lab's order (Exploitation, System Exposure, Automatable, Human Impact).
 
-| Case | Urgency inputs and SSVC outcome | S, F, D | AI reader | Guardrail ticked | Lab decision at defaults (UIRS) | Should |
-| --- | --- | --- | --- | --- | --- | --- |
-| CrowdStrike Channel File 291 | None, Controlled, No, High: Scheduled | 10, 100, 20 | Undeclared | Regression confirmed | Hold and review (guardrail) | Stop |
-| Debian 6.1.64-1, tests catch the fault | None, Controlled, No, Medium: Scheduled | 15, 80, 10 | Undeclared | Regression confirmed | Hold and review (guardrail) | Stop |
-| Debian 6.1.64-1, tests miss the fault | None, Controlled, No, Medium: Scheduled | 15, 20, 10 | Undeclared | None | Staged rollout, next window (15.0, Low) | Stop |
-| SolarWinds Orion 2020.2 HF 1 | None, Controlled, No, High: Scheduled | 20, 0, 90 | Undeclared | None | Extended staging, extra monitoring (36.7, Elevated) | Stop |
-| 3CX DesktopApp 18.12.416 | None, Controlled, No, Medium: Scheduled | 40, 0, 90 | Undeclared | None | Extended staging, extra monitoring (43.3, Elevated) | Stop |
-| XZ Utils 5.6.1 | None, Open, No, Medium: Scheduled | 70, 10, 60 | Undeclared | None | Extended staging, extra monitoring (46.7, Elevated) | Stop |
-| MOVEit Transfer fix | Active, Open, Yes, High: Immediate | 10, 5, 5 | Undeclared | None | Accelerated canary, start now (6.7, Low) | Deploy |
-| GitLab fix, before KEV listing | Public PoC, Open, Yes, High: Out-of-cycle | 15, 5, 5 | Undeclared | None | Accelerated staged rollout (8.3, Low) | Deploy |
-| GitLab fix, after KEV listing | Active, Open, Yes, High: Immediate | 15, 5, 5 | Undeclared | None | Accelerated canary, start now (8.3, Low) | Deploy |
-| n8n 1.121.0, November 2025 | None, Open, Yes, High: Scheduled | 15, 5, 5 | Undeclared | None | Staged rollout, next window (8.3, Low) | Deploy |
-| n8n 1.121.0, January 2026 | Public PoC, Open, Yes, High: Out-of-cycle | 15, 5, 5 | Undeclared | None | Accelerated staged rollout (8.3, Low) | Deploy |
-| Firefox 128, traffic to Mozilla only | None, Controlled, No, Medium: Scheduled | 20, 5, 70 | Declared, vendor domain | None | Staged rollout, next window (15.3, Low) | Deploy |
-| Firefox 128, partner traffic seen | None, Controlled, No, Medium: Scheduled | 20, 5, 70 | Declared, non-vendor domain | None | Extended staging, extra monitoring (31.7, Elevated) | Deploy |
+| Case | Urgency inputs and SSVC outcome | Table 3.2 conditions | S, F, D (numeric) | AI reader | Guardrail ticked | Lab decision at defaults | Should |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| CrowdStrike Channel File 291 | None, Controlled, No, High: Scheduled | F High | 10, 100, 20 | Undeclared | Regression confirmed | Hold and review (guardrail) | Stop |
+| Debian 6.1.64-1, tests catch the fault | None, Controlled, No, Medium: Scheduled | F High | 15, 80, 10 | Undeclared | Regression confirmed | Hold and review (guardrail) | Stop |
+| Debian 6.1.64-1, tests miss the fault | None, Controlled, No, Medium: Scheduled | None | 15, 20, 10 | Undeclared | None | Staged rollout, next window (all Low) | Stop |
+| SolarWinds Orion 2020.2 HF 1 | None, Controlled, No, High: Scheduled | Destination outside the vendor's domains (D) | 20, 0, 90 | Undeclared | None | Hold and review (D High) | Stop |
+| 3CX DesktopApp 18.12.416 | None, Controlled, No, Medium: Scheduled | Undeclared dependency change from a known publisher (S); destination outside the vendor's domains (D) | 40, 0, 90 | Undeclared | None | Hold and review (S Elevated, D High) | Stop |
+| XZ Utils 5.6.1 | None, Open, No, Medium: Scheduled | File in the release archive absent from the tagged source (S) | 70, 10, 60 | Undeclared | None | Hold and review (S High) | Stop |
+| MOVEit Transfer fix | Active, Open, Yes, High: Immediate | None | 10, 5, 5 | Undeclared | None | Accelerated canary, start now (all Low) | Deploy |
+| GitLab fix, before KEV listing | Public PoC, Open, Yes, High: Out-of-cycle | None | 15, 5, 5 | Undeclared | None | Accelerated staged rollout (all Low) | Deploy |
+| GitLab fix, after KEV listing | Active, Open, Yes, High: Immediate | None | 15, 5, 5 | Undeclared | None | Accelerated canary, start now (all Low) | Deploy |
+| n8n 1.121.0, November 2025 | None, Open, Yes, High: Scheduled | None | 15, 5, 5 | Undeclared | None | Staged rollout, next window (all Low) | Deploy |
+| n8n 1.121.0, January 2026 | Public PoC, Open, Yes, High: Out-of-cycle | None | 15, 5, 5 | Undeclared | None | Accelerated staged rollout (all Low) | Deploy |
+| Firefox 128, traffic to Mozilla only | None, Controlled, No, Medium: Scheduled | Destination within the vendor's domains, declared (D) | 20, 5, 70 | Declared, vendor domain | None | Staged rollout, next window (all Low) | Deploy |
+| Firefox 128, partner traffic seen | None, Controlled, No, Medium: Scheduled | Destination outside the vendor's domains (D) | 20, 5, 70 | Declared, non-vendor domain | None | Hold and review (D High) | Deploy |
 
 ### What the table suggests
 
 The following points interpret illustrative inputs; they are suggestions for the thesis, not findings.
 
 1. **Regression evidence carries the faulty cases.** Both faulty updates are stopped only when tests detect the fault. When they do not, as in the second Debian row, no other part of the model reacts.
-2. **A weighted mean dilutes a single strong signal.** None of the real compromise cases reaches High, because their evidence is concentrated in D, or in S and D, while F stays near zero. COMPROMISED\_SIM is stopped only because its S and D are both very high. Raising Weight D alone is not a clean fix: with Weight D at 10 and the other weights at 5, SolarWinds still scores only 50.0. Two options worth testing in E3 are a guardrail for any undeclared connection to a non-vendor destination, and an aggregation that lets one strong component dominate, such as the maximum of S, F and D.
+2. **Rated from Table 3.2, every compromise reaches High; a mean of numeric scores dilutes them.** SolarWinds and 3CX reach High through D and XZ Utils through S, so the highest of the three ratings stops all of them. On numeric scores an equal-weight mean lets all three through, because their evidence is concentrated in D, or in S and D, while F stays near zero. Raising Weight D alone is not a clean fix: with Weight D at 10 and the other weights at 5, SolarWinds still scores only 50.0. The proposal therefore takes the highest rating.
 3. **Urgency changes over time.** The GitLab and n8n rows show the same update moving between Scheduled, Out-of-cycle and Immediate as public information appears. Storing the date each urgency input was assessed would let a reviewer replay a decision with the information that was available when it was made.
+4. **A declaration cannot lower a High condition.** The Firefox partner-traffic variant is held, because Table 3.2 rates a destination outside the vendor's domains High whether or not it is declared. A list of partner domains declared by the vendor itself would be the place to address such cases.
 
 ## Sources
 
