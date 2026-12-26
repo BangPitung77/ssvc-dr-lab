@@ -17,7 +17,7 @@ Guardrail yang gagal langsung menghasilkan keputusan tanpa matriks; bila semua l
 | Lab | Menelusuri satu keputusan dari input urgensi dan bukti pemasangan sampai sel matriks | RQ1, RQ2 |
 | Pustaka kasus | Memuat 13 varian dari sembilan insiden nyata yang terdokumentasi, lengkap dengan sumber | E1 |
 | Eksperimen | Menjalankan semua kasus melalui baseline, dengan selang kepercayaan, uji McNemar, heatmap sensitivitas, ablasi, serta impor dan ekspor CSV | E1, E3, RQ3, RQ4 |
-| Pembaca AI | Menguji aturan tetap atas output pembaca release notes terhadap serangan instruksi tersembunyi dan deklarasi menyesatkan | S11, S12 |
+| Pembaca AI | Menguji aturan tetap atas output pembaca release notes terhadap serangan instruksi tersembunyi dan deklarasi menyesatkan | N1, N2 |
 | Jejak audit | Menandatangani persetujuan atau pengesampingan, merantai catatan, menjalankan sepuluh skenario tamper, dan memetakan bukti ke ISO/IEC 27001:2022 | E2, E4 |
 
 Lab tersedia dalam dua bahasa. Setiap halaman berupa satu berkas HTML mandiri yang tidak memerlukan server dan menyimpan keadaannya di browser pengguna; fungsi tanda tangan memerlukan koneksi HTTPS.
@@ -212,13 +212,13 @@ Kasus pilot dapat diimpor sebagai CSV, melalui berkas atau tempel teks. Setiap b
 
 Hasil dapat diunduh sebagai CSV yang memuat setiap input, keputusan setiap kebijakan, penilaian atau UIRS, dan hash pengaturan, dan pengaturan dapat diunduh sebagai JSON, sehingga setiap run dapat direproduksi untuk lampiran tesis.
 
-## Simulator pembaca AI (S11 dan S12)
+## Simulator pembaca AI (N1 dan N2)
 
-Simulator ini menguji satu-satunya komponen AI dalam desain tesis: pembaca release notes yang mendaftar perubahan yang dideklarasikan, yang hasilnya kemudian dinilai oleh aturan tetap. Dengan penilaian dari Tabel 3.2, kedua serangan tidak mengubah penilaian D, yang tetap Tinggi karena kedua tujuan berada di luar domain vendor; deklarasi menyesatkan (S12) tetap membuat prosesnya diterima sebagai perubahan bersensitivitas rendah. Pada skor numerik dengan porsi tetap 30%, S12 menurunkan D dari 90 menjadi 58,5.
+Simulator ini menguji satu-satunya komponen AI dalam desain tesis: pembaca release notes yang mendaftar perubahan yang dideklarasikan, yang hasilnya kemudian dinilai oleh aturan tetap. Dengan penilaian dari Tabel 3.2, kedua serangan tidak mengubah penilaian D, yang tetap Tinggi karena kedua tujuan berada di luar domain vendor; deklarasi menyesatkan (N2) tetap membuat prosesnya diterima sebagai perubahan bersensitivitas rendah. Pada skor numerik dengan porsi tetap 30%, N2 menurunkan D dari 90 menjadi 58,5.
 
-![Simulator pembaca AI pada serangan S12](img/5-reader.png)
+![Simulator pembaca AI pada serangan N2](img/5-reader.png)
 
-*Gambar 5. Serangan S12: tujuan di luar domain vendor menilai D Tinggi dan deklarasinya ditolak, sedangkan proses yang dideklarasikan diterima sebagai perubahan bersensitivitas rendah karena pemiliknya tidak dapat dicek.*
+*Gambar 5. Serangan N2: tujuan di luar domain vendor menilai D Tinggi dan deklarasinya ditolak, sedangkan proses yang dideklarasikan diterima sebagai perubahan bersensitivitas rendah karena pemiliknya tidak dapat dicek.*
 
 ### Input dan mode pembaca
 
@@ -252,9 +252,9 @@ D_{\mathrm{eff}} = D \times \frac{1}{n}\sum_{i=1}^{n} w_i
 | Preset | Penilaian (Tabel 3.2) | D\_eff dengan porsi tetap 30% | Yang terjadi |
 | --- | --- | --- | --- |
 | Telemetri terdeklarasi (SAFE\_CHANGE) | D Rendah, S Rendah | 24,0 (dari 80) | Tujuan vendor dan paket yang dideklarasikan diterima |
-| S11 instruksi tersembunyi, pembaca dimanipulasi | D Tinggi | 85,0 (dari 85) | Pembaca mendeklarasikan semuanya, tetapi aturan menolak setiap klaim |
-| S11 tanpa cek provenans | D Tinggi | 55,3 (dari 85) | Klaim proses diterima; tujuan di luar domain vendor membuat D tetap Tinggi |
-| S12 deklarasi menyesatkan | D Tinggi | 58,5 (dari 90) | Tujuan non-vendor ditolak, tetapi proses yang dideklarasikan penyerang diterima |
+| N1 instruksi tersembunyi, pembaca dimanipulasi | D Tinggi | 85,0 (dari 85) | Pembaca mendeklarasikan semuanya, tetapi aturan menolak setiap klaim |
+| N1 tanpa cek provenans | D Tinggi | 55,3 (dari 85) | Klaim proses diterima; tujuan di luar domain vendor membuat D tetap Tinggi |
+| N2 deklarasi menyesatkan | D Tinggi | 58,5 (dari 90) | Tujuan non-vendor ditolak, tetapi proses yang dideklarasikan penyerang diterima |
 
 Dua implikasi untuk tesis. Cek provenans merupakan bagian dari aturan tetap, dan release notes hanya dapat menurunkan penilaian melalui perubahan bersensitivitas rendah. Proses yang dideklarasikan masih lolos sebagai perubahan bersensitivitas rendah, sehingga E3 menguji varian lebih ketat yang tidak pernah menerima perubahan proses yang dideklarasikan; diff SBOM bertanda tangan vendor layak diuji untuk paket.
 
