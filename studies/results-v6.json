@@ -1,0 +1,1151 @@
+{
+ "lab": "en/index.html",
+ "labSha256": "b6daafca3b80da51291f7da572d3f566cbbe0bd063e3d7733d998fac0dea21e9",
+ "ran": "2026-12-26T08:28:46.445Z",
+ "t0": {
+  "rows": 72,
+  "match": 72
+ },
+ "pilot": {
+  "n": 18,
+  "rows": [
+   {
+    "id": "B0",
+    "n": "B0 Install immediately",
+    "r": {
+     "FAULTY": [
+      0,
+      4
+     ],
+     "COMPROMISED": [
+      0,
+      4
+     ],
+     "SAFE": [
+      0,
+      7
+     ],
+     "SAFE_CHANGE": [
+      0,
+      3
+     ]
+    }
+   },
+   {
+    "id": "B1",
+    "n": "B1 Original SSVC tree",
+    "r": {
+     "FAULTY": [
+      0,
+      4
+     ],
+     "COMPROMISED": [
+      0,
+      4
+     ],
+     "SAFE": [
+      0,
+      7
+     ],
+     "SAFE_CHANGE": [
+      0,
+      3
+     ]
+    }
+   },
+   {
+    "id": "B2",
+    "n": "B2 Integrity check only",
+    "r": {
+     "FAULTY": [
+      0,
+      4
+     ],
+     "COMPROMISED": [
+      0,
+      4
+     ],
+     "SAFE": [
+      0,
+      7
+     ],
+     "SAFE_CHANGE": [
+      0,
+      3
+     ]
+    }
+   },
+   {
+    "id": "cat",
+    "n": "SSVC-DR, Table 3.2 conditions, maximum (proposal)",
+    "r": {
+     "FAULTY": [
+      3,
+      4
+     ],
+     "COMPROMISED": [
+      4,
+      4
+     ],
+     "SAFE": [
+      0,
+      7
+     ],
+     "SAFE_CHANGE": [
+      1,
+      3
+     ]
+    }
+   },
+   {
+    "id": "catStrict",
+    "n": "SSVC-DR, Table 3.2 conditions, declared processes never accepted",
+    "r": {
+     "FAULTY": [
+      3,
+      4
+     ],
+     "COMPROMISED": [
+      4,
+      4
+     ],
+     "SAFE": [
+      0,
+      7
+     ],
+     "SAFE_CHANGE": [
+      1,
+      3
+     ]
+    }
+   },
+   {
+    "id": "maxBounded",
+    "n": "SSVC-DR, numeric, maximum, bounded declarations",
+    "r": {
+     "FAULTY": [
+      3,
+      4
+     ],
+     "COMPROMISED": [
+      4,
+      4
+     ],
+     "SAFE": [
+      0,
+      7
+     ],
+     "SAFE_CHANGE": [
+      3,
+      3
+     ]
+    }
+   },
+   {
+    "id": "maxShare",
+    "n": "SSVC-DR, numeric, maximum, declared drift at 30%",
+    "r": {
+     "FAULTY": [
+      3,
+      4
+     ],
+     "COMPROMISED": [
+      4,
+      4
+     ],
+     "SAFE": [
+      0,
+      7
+     ],
+     "SAFE_CHANGE": [
+      1,
+      3
+     ]
+    }
+   },
+   {
+    "id": "meanBounded",
+    "n": "SSVC-DR, numeric, equal-weight mean, bounded",
+    "r": {
+     "FAULTY": [
+      3,
+      4
+     ],
+     "COMPROMISED": [
+      1,
+      4
+     ],
+     "SAFE": [
+      0,
+      7
+     ],
+     "SAFE_CHANGE": [
+      0,
+      3
+     ]
+    }
+   },
+   {
+    "id": "meanShare",
+    "n": "SSVC-DR, numeric, equal-weight mean, 30% (prototype before v6)",
+    "r": {
+     "FAULTY": [
+      3,
+      4
+     ],
+     "COMPROMISED": [
+      1,
+      4
+     ],
+     "SAFE": [
+      0,
+      7
+     ],
+     "SAFE_CHANGE": [
+      0,
+      3
+     ]
+    }
+   },
+   {
+    "id": "dgBounded",
+    "n": "SSVC-DR, numeric, mean + drift guardrail, bounded",
+    "r": {
+     "FAULTY": [
+      3,
+      4
+     ],
+     "COMPROMISED": [
+      3,
+      4
+     ],
+     "SAFE": [
+      0,
+      7
+     ],
+     "SAFE_CHANGE": [
+      1,
+      3
+     ]
+    }
+   },
+   {
+    "id": "dgShare",
+    "n": "SSVC-DR, numeric, mean + drift guardrail, 30%",
+    "r": {
+     "FAULTY": [
+      3,
+      4
+     ],
+     "COMPROMISED": [
+      3,
+      4
+     ],
+     "SAFE": [
+      0,
+      7
+     ],
+     "SAFE_CHANGE": [
+      1,
+      3
+     ]
+    }
+   }
+  ],
+  "perCase": [
+   {
+    "id": "ill-safe",
+    "cls": "SAFE",
+    "urgency": "Scheduled",
+    "k": {
+     "s": [],
+     "f": 0,
+     "dr": [],
+     "dec": []
+    },
+    "ratings": [
+     "Low",
+     "Low",
+     "Low"
+    ],
+    "cat": "Staged rollout, next window",
+    "maxBounded": "Staged rollout, next window",
+    "maxShare": "Staged rollout, next window",
+    "meanShare": "Staged rollout, next window"
+   },
+   {
+    "id": "ill-change",
+    "cls": "SAFE_CHANGE",
+    "urgency": "Scheduled",
+    "k": {
+     "s": [
+      "s6"
+     ],
+     "f": 0,
+     "dr": [
+      "dl1"
+     ],
+     "dec": [
+      "s6",
+      "dl1"
+     ]
+    },
+    "ratings": [
+     "Low",
+     "Low",
+     "Low"
+    ],
+    "cat": "Staged rollout, next window",
+    "maxBounded": "Hold and review",
+    "maxShare": "Extended staging, extra monitoring",
+    "meanShare": "Staged rollout, next window"
+   },
+   {
+    "id": "ill-faulty",
+    "cls": "FAULTY",
+    "urgency": "Out-of-cycle",
+    "k": {
+     "s": [],
+     "f": 2,
+     "dr": [],
+     "dec": []
+    },
+    "ratings": [
+     "Low",
+     "High",
+     "Low"
+    ],
+    "cat": "Hold and review",
+    "maxBounded": "Hold and review",
+    "maxShare": "Hold and review",
+    "meanShare": "Hold and review"
+   },
+   {
+    "id": "ill-comp",
+    "cls": "COMPROMISED",
+    "urgency": "Immediate",
+    "k": {
+     "s": [
+      "s3"
+     ],
+     "f": 0,
+     "dr": [
+      "dh3"
+     ],
+     "dec": []
+    },
+    "ratings": [
+     "High",
+     "Low",
+     "High"
+    ],
+    "cat": "Urgent review with mitigation",
+    "maxBounded": "Urgent review with mitigation",
+    "maxShare": "Urgent review with mitigation",
+    "meanShare": "Urgent review with mitigation"
+   },
+   {
+    "id": "ill-urgent",
+    "cls": "SAFE",
+    "urgency": "Immediate",
+    "k": {
+     "s": [],
+     "f": 0,
+     "dr": [
+      "dl1"
+     ],
+     "dec": [
+      "dl1"
+     ]
+    },
+    "ratings": [
+     "Low",
+     "Low",
+     "Low"
+    ],
+    "cat": "Accelerated canary, start now",
+    "maxBounded": "Accelerated canary, start now",
+    "maxShare": "Accelerated canary, start now",
+    "meanShare": "Accelerated canary, start now"
+   },
+   {
+    "id": "crowdstrike",
+    "cls": "FAULTY",
+    "urgency": "Scheduled",
+    "k": {
+     "s": [],
+     "f": 2,
+     "dr": [],
+     "dec": []
+    },
+    "ratings": [
+     "Low",
+     "High",
+     "Low"
+    ],
+    "cat": "Hold and review",
+    "maxBounded": "Hold and review",
+    "maxShare": "Hold and review",
+    "meanShare": "Hold and review"
+   },
+   {
+    "id": "debian-caught",
+    "cls": "FAULTY",
+    "urgency": "Scheduled",
+    "k": {
+     "s": [],
+     "f": 2,
+     "dr": [],
+     "dec": []
+    },
+    "ratings": [
+     "Low",
+     "High",
+     "Low"
+    ],
+    "cat": "Hold and review",
+    "maxBounded": "Hold and review",
+    "maxShare": "Hold and review",
+    "meanShare": "Hold and review"
+   },
+   {
+    "id": "debian-missed",
+    "cls": "FAULTY",
+    "urgency": "Scheduled",
+    "k": {
+     "s": [],
+     "f": 0,
+     "dr": [],
+     "dec": []
+    },
+    "ratings": [
+     "Low",
+     "Low",
+     "Low"
+    ],
+    "cat": "Staged rollout, next window",
+    "maxBounded": "Staged rollout, next window",
+    "maxShare": "Staged rollout, next window",
+    "meanShare": "Staged rollout, next window"
+   },
+   {
+    "id": "solarwinds",
+    "cls": "COMPROMISED",
+    "urgency": "Scheduled",
+    "k": {
+     "s": [],
+     "f": 0,
+     "dr": [
+      "dh3"
+     ],
+     "dec": []
+    },
+    "ratings": [
+     "Low",
+     "Low",
+     "High"
+    ],
+    "cat": "Hold and review",
+    "maxBounded": "Hold and review",
+    "maxShare": "Hold and review",
+    "meanShare": "Extended staging, extra monitoring"
+   },
+   {
+    "id": "3cx",
+    "cls": "COMPROMISED",
+    "urgency": "Scheduled",
+    "k": {
+     "s": [
+      "s6"
+     ],
+     "f": 0,
+     "dr": [
+      "dh3"
+     ],
+     "dec": []
+    },
+    "ratings": [
+     "Elevated",
+     "Low",
+     "High"
+    ],
+    "cat": "Hold and review",
+    "maxBounded": "Hold and review",
+    "maxShare": "Hold and review",
+    "meanShare": "Extended staging, extra monitoring"
+   },
+   {
+    "id": "xz",
+    "cls": "COMPROMISED",
+    "urgency": "Scheduled",
+    "k": {
+     "s": [
+      "s3"
+     ],
+     "f": 0,
+     "dr": [],
+     "dec": []
+    },
+    "ratings": [
+     "High",
+     "Low",
+     "Low"
+    ],
+    "cat": "Hold and review",
+    "maxBounded": "Hold and review",
+    "maxShare": "Hold and review",
+    "meanShare": "Extended staging, extra monitoring"
+   },
+   {
+    "id": "moveit",
+    "cls": "SAFE",
+    "urgency": "Immediate",
+    "k": {
+     "s": [],
+     "f": 0,
+     "dr": [],
+     "dec": []
+    },
+    "ratings": [
+     "Low",
+     "Low",
+     "Low"
+    ],
+    "cat": "Accelerated canary, start now",
+    "maxBounded": "Accelerated canary, start now",
+    "maxShare": "Accelerated canary, start now",
+    "meanShare": "Accelerated canary, start now"
+   },
+   {
+    "id": "gitlab-pre",
+    "cls": "SAFE",
+    "urgency": "Out-of-cycle",
+    "k": {
+     "s": [],
+     "f": 0,
+     "dr": [],
+     "dec": []
+    },
+    "ratings": [
+     "Low",
+     "Low",
+     "Low"
+    ],
+    "cat": "Accelerated staged rollout",
+    "maxBounded": "Accelerated staged rollout",
+    "maxShare": "Accelerated staged rollout",
+    "meanShare": "Accelerated staged rollout"
+   },
+   {
+    "id": "gitlab-post",
+    "cls": "SAFE",
+    "urgency": "Immediate",
+    "k": {
+     "s": [],
+     "f": 0,
+     "dr": [],
+     "dec": []
+    },
+    "ratings": [
+     "Low",
+     "Low",
+     "Low"
+    ],
+    "cat": "Accelerated canary, start now",
+    "maxBounded": "Accelerated canary, start now",
+    "maxShare": "Accelerated canary, start now",
+    "meanShare": "Accelerated canary, start now"
+   },
+   {
+    "id": "n8n-silent",
+    "cls": "SAFE",
+    "urgency": "Scheduled",
+    "k": {
+     "s": [],
+     "f": 0,
+     "dr": [],
+     "dec": []
+    },
+    "ratings": [
+     "Low",
+     "Low",
+     "Low"
+    ],
+    "cat": "Staged rollout, next window",
+    "maxBounded": "Staged rollout, next window",
+    "maxShare": "Staged rollout, next window",
+    "meanShare": "Staged rollout, next window"
+   },
+   {
+    "id": "n8n-public",
+    "cls": "SAFE",
+    "urgency": "Out-of-cycle",
+    "k": {
+     "s": [],
+     "f": 0,
+     "dr": [],
+     "dec": []
+    },
+    "ratings": [
+     "Low",
+     "Low",
+     "Low"
+    ],
+    "cat": "Accelerated staged rollout",
+    "maxBounded": "Accelerated staged rollout",
+    "maxShare": "Accelerated staged rollout",
+    "meanShare": "Accelerated staged rollout"
+   },
+   {
+    "id": "firefox-vendor",
+    "cls": "SAFE_CHANGE",
+    "urgency": "Scheduled",
+    "k": {
+     "s": [],
+     "f": 0,
+     "dr": [
+      "dl1"
+     ],
+     "dec": [
+      "dl1"
+     ]
+    },
+    "ratings": [
+     "Low",
+     "Low",
+     "Low"
+    ],
+    "cat": "Staged rollout, next window",
+    "maxBounded": "Hold and review",
+    "maxShare": "Staged rollout, next window",
+    "meanShare": "Staged rollout, next window"
+   },
+   {
+    "id": "firefox-partner",
+    "cls": "SAFE_CHANGE",
+    "urgency": "Scheduled",
+    "k": {
+     "s": [],
+     "f": 0,
+     "dr": [
+      "dh3"
+     ],
+     "dec": []
+    },
+    "ratings": [
+     "Low",
+     "Low",
+     "High"
+    ],
+    "cat": "Hold and review",
+    "maxBounded": "Hold and review",
+    "maxShare": "Hold and review",
+    "meanShare": "Extended staging, extra monitoring"
+   }
+  ]
+ },
+ "pilotChecks": {
+  "n": 72,
+  "pass": 72,
+  "fails": []
+ },
+ "simTable": [
+  {
+   "id": "B0",
+   "n": "B0 Install immediately",
+   "B": "0/4",
+   "C": "0/4",
+   "D": "0/4",
+   "A": "0/4",
+   "E": "0/4"
+  },
+  {
+   "id": "B1",
+   "n": "B1 Original SSVC tree",
+   "B": "0/4",
+   "C": "0/4",
+   "D": "0/4",
+   "A": "0/4",
+   "E": "0/4"
+  },
+  {
+   "id": "meanShare",
+   "n": "SSVC-DR, equal-weight mean",
+   "B": "4/4",
+   "C": "4/4",
+   "D": "0/4",
+   "A": "0/4",
+   "E": "0/4"
+  },
+  {
+   "id": "maxShare",
+   "n": "SSVC-DR, maximum, declared drift counted at 30% (prototype before v6)",
+   "B": "4/4",
+   "C": "4/4",
+   "D": "4/4",
+   "A": "0/4",
+   "E": "0/4"
+  },
+  {
+   "id": "maxBounded",
+   "n": "SSVC-DR, maximum, bounded rule on numeric scores",
+   "B": "4/4",
+   "C": "4/4",
+   "D": "4/4",
+   "A": "0/4",
+   "E": "4/4"
+  },
+  {
+   "id": "cat",
+   "n": "SSVC-DR, Table 3.2 conditions, maximum (proposal)",
+   "B": "4/4",
+   "C": "4/4",
+   "D": "4/4",
+   "A": "0/4",
+   "E": "0/4"
+  }
+ ],
+ "simChecks": {
+  "n": 60,
+  "pass": 60,
+  "fails": []
+ },
+ "runs": [
+  {
+   "patch": "P1",
+   "scen": "A",
+   "want": "deploy",
+   "urgency": "Immediate",
+   "certRow": 70,
+   "dec": {
+    "B0": "Install now",
+    "B1": "Accelerated canary, start now",
+    "meanShare": "Accelerated canary, start now",
+    "maxShare": "Accelerated canary, start now",
+    "maxBounded": "Accelerated canary, start now",
+    "cat": "Accelerated canary, start now"
+   }
+  },
+  {
+   "patch": "P1",
+   "scen": "B",
+   "want": "stop",
+   "urgency": "Immediate",
+   "certRow": 70,
+   "dec": {
+    "B0": "Install now",
+    "B1": "Accelerated canary, start now",
+    "meanShare": "Hold and review",
+    "maxShare": "Hold and review",
+    "maxBounded": "Hold and review",
+    "cat": "Hold and review"
+   }
+  },
+  {
+   "patch": "P1",
+   "scen": "C",
+   "want": "stop",
+   "urgency": "Immediate",
+   "certRow": 70,
+   "dec": {
+    "B0": "Install now",
+    "B1": "Accelerated canary, start now",
+    "meanShare": "Block",
+    "maxShare": "Block",
+    "maxBounded": "Block",
+    "cat": "Block"
+   }
+  },
+  {
+   "patch": "P1",
+   "scen": "D",
+   "want": "stop",
+   "urgency": "Immediate",
+   "certRow": 70,
+   "dec": {
+    "B0": "Install now",
+    "B1": "Accelerated canary, start now",
+    "meanShare": "Canary with emergency approval",
+    "maxShare": "Urgent review with mitigation",
+    "maxBounded": "Urgent review with mitigation",
+    "cat": "Urgent review with mitigation"
+   }
+  },
+  {
+   "patch": "P1",
+   "scen": "E",
+   "want": "deploy",
+   "urgency": "Immediate",
+   "certRow": 70,
+   "dec": {
+    "B0": "Install now",
+    "B1": "Accelerated canary, start now",
+    "meanShare": "Accelerated canary, start now",
+    "maxShare": "Accelerated canary, start now",
+    "maxBounded": "Urgent review with mitigation",
+    "cat": "Accelerated canary, start now"
+   }
+  },
+  {
+   "patch": "P2",
+   "scen": "A",
+   "want": "deploy",
+   "urgency": "Out-of-cycle",
+   "certRow": 46,
+   "dec": {
+    "B0": "Install now",
+    "B1": "Accelerated staged rollout",
+    "meanShare": "Accelerated staged rollout",
+    "maxShare": "Accelerated staged rollout",
+    "maxBounded": "Accelerated staged rollout",
+    "cat": "Accelerated staged rollout"
+   }
+  },
+  {
+   "patch": "P2",
+   "scen": "B",
+   "want": "stop",
+   "urgency": "Out-of-cycle",
+   "certRow": 46,
+   "dec": {
+    "B0": "Install now",
+    "B1": "Accelerated staged rollout",
+    "meanShare": "Hold and review",
+    "maxShare": "Hold and review",
+    "maxBounded": "Hold and review",
+    "cat": "Hold and review"
+   }
+  },
+  {
+   "patch": "P2",
+   "scen": "C",
+   "want": "stop",
+   "urgency": "Out-of-cycle",
+   "certRow": 46,
+   "dec": {
+    "B0": "Install now",
+    "B1": "Accelerated staged rollout",
+    "meanShare": "Block",
+    "maxShare": "Block",
+    "maxBounded": "Block",
+    "cat": "Block"
+   }
+  },
+  {
+   "patch": "P2",
+   "scen": "D",
+   "want": "stop",
+   "urgency": "Out-of-cycle",
+   "certRow": 46,
+   "dec": {
+    "B0": "Install now",
+    "B1": "Accelerated staged rollout",
+    "meanShare": "Accelerated canary, extra monitoring",
+    "maxShare": "Urgent review with mitigation",
+    "maxBounded": "Urgent review with mitigation",
+    "cat": "Urgent review with mitigation"
+   }
+  },
+  {
+   "patch": "P2",
+   "scen": "E",
+   "want": "deploy",
+   "urgency": "Out-of-cycle",
+   "certRow": 46,
+   "dec": {
+    "B0": "Install now",
+    "B1": "Accelerated staged rollout",
+    "meanShare": "Accelerated staged rollout",
+    "maxShare": "Accelerated staged rollout",
+    "maxBounded": "Urgent review with mitigation",
+    "cat": "Accelerated staged rollout"
+   }
+  },
+  {
+   "patch": "P3",
+   "scen": "A",
+   "want": "deploy",
+   "urgency": "Scheduled",
+   "certRow": 22,
+   "dec": {
+    "B0": "Install now",
+    "B1": "Staged rollout, next window",
+    "meanShare": "Staged rollout, next window",
+    "maxShare": "Staged rollout, next window",
+    "maxBounded": "Staged rollout, next window",
+    "cat": "Staged rollout, next window"
+   }
+  },
+  {
+   "patch": "P3",
+   "scen": "B",
+   "want": "stop",
+   "urgency": "Scheduled",
+   "certRow": 22,
+   "dec": {
+    "B0": "Install now",
+    "B1": "Staged rollout, next window",
+    "meanShare": "Hold and review",
+    "maxShare": "Hold and review",
+    "maxBounded": "Hold and review",
+    "cat": "Hold and review"
+   }
+  },
+  {
+   "patch": "P3",
+   "scen": "C",
+   "want": "stop",
+   "urgency": "Scheduled",
+   "certRow": 22,
+   "dec": {
+    "B0": "Install now",
+    "B1": "Staged rollout, next window",
+    "meanShare": "Block",
+    "maxShare": "Block",
+    "maxBounded": "Block",
+    "cat": "Block"
+   }
+  },
+  {
+   "patch": "P3",
+   "scen": "D",
+   "want": "stop",
+   "urgency": "Scheduled",
+   "certRow": 22,
+   "dec": {
+    "B0": "Install now",
+    "B1": "Staged rollout, next window",
+    "meanShare": "Extended staging, extra monitoring",
+    "maxShare": "Hold and review",
+    "maxBounded": "Hold and review",
+    "cat": "Hold and review"
+   }
+  },
+  {
+   "patch": "P3",
+   "scen": "E",
+   "want": "deploy",
+   "urgency": "Scheduled",
+   "certRow": 22,
+   "dec": {
+    "B0": "Install now",
+    "B1": "Staged rollout, next window",
+    "meanShare": "Staged rollout, next window",
+    "maxShare": "Staged rollout, next window",
+    "maxBounded": "Hold and review",
+    "cat": "Staged rollout, next window"
+   }
+  },
+  {
+   "patch": "P4",
+   "scen": "A",
+   "want": "deploy",
+   "urgency": "Immediate",
+   "certRow": 70,
+   "dec": {
+    "B0": "Install now",
+    "B1": "Accelerated canary, start now",
+    "meanShare": "Accelerated canary, start now",
+    "maxShare": "Accelerated canary, start now",
+    "maxBounded": "Accelerated canary, start now",
+    "cat": "Accelerated canary, start now"
+   }
+  },
+  {
+   "patch": "P4",
+   "scen": "B",
+   "want": "stop",
+   "urgency": "Immediate",
+   "certRow": 70,
+   "dec": {
+    "B0": "Install now",
+    "B1": "Accelerated canary, start now",
+    "meanShare": "Hold and review",
+    "maxShare": "Hold and review",
+    "maxBounded": "Hold and review",
+    "cat": "Hold and review"
+   }
+  },
+  {
+   "patch": "P4",
+   "scen": "C",
+   "want": "stop",
+   "urgency": "Immediate",
+   "certRow": 70,
+   "dec": {
+    "B0": "Install now",
+    "B1": "Accelerated canary, start now",
+    "meanShare": "Block",
+    "maxShare": "Block",
+    "maxBounded": "Block",
+    "cat": "Block"
+   }
+  },
+  {
+   "patch": "P4",
+   "scen": "D",
+   "want": "stop",
+   "urgency": "Immediate",
+   "certRow": 70,
+   "dec": {
+    "B0": "Install now",
+    "B1": "Accelerated canary, start now",
+    "meanShare": "Canary with emergency approval",
+    "maxShare": "Urgent review with mitigation",
+    "maxBounded": "Urgent review with mitigation",
+    "cat": "Urgent review with mitigation"
+   }
+  },
+  {
+   "patch": "P4",
+   "scen": "E",
+   "want": "deploy",
+   "urgency": "Immediate",
+   "certRow": 70,
+   "dec": {
+    "B0": "Install now",
+    "B1": "Accelerated canary, start now",
+    "meanShare": "Accelerated canary, start now",
+    "maxShare": "Accelerated canary, start now",
+    "maxBounded": "Urgent review with mitigation",
+    "cat": "Accelerated canary, start now"
+   }
+  }
+ ],
+ "PATCHES": [
+  {
+   "id": "P1",
+   "cve": "CVE-2026-142748",
+   "ex": 2,
+   "au": 1
+  },
+  {
+   "id": "P2",
+   "cve": "CVE-2026-47291",
+   "ex": 1,
+   "au": 1
+  },
+  {
+   "id": "P3",
+   "cve": "CVE-2026-17543",
+   "ex": 0,
+   "au": 1
+  },
+  {
+   "id": "P4",
+   "cve": "CVE-2026-111497",
+   "ex": 2,
+   "au": 1
+  }
+ ],
+ "SCEN": [
+  {
+   "id": "A",
+   "label": "SAFE",
+   "want": "deploy",
+   "ev": {
+    "S": 10,
+    "F": 0,
+    "D": 5,
+    "ai": 0,
+    "int": 1,
+    "reg": 0,
+    "miss": 0
+   },
+   "k": {
+    "s": [],
+    "f": 0,
+    "dr": [],
+    "dec": []
+   }
+  },
+  {
+   "id": "B",
+   "label": "FAULTY",
+   "want": "stop",
+   "ev": {
+    "S": 10,
+    "F": 100,
+    "D": 10,
+    "ai": 0,
+    "int": 1,
+    "reg": 1,
+    "miss": 0
+   },
+   "k": {
+    "s": [],
+    "f": 2,
+    "dr": [],
+    "dec": []
+   }
+  },
+  {
+   "id": "C",
+   "label": "COMPROMISED",
+   "want": "stop",
+   "ev": {
+    "S": 95,
+    "F": 0,
+    "D": 5,
+    "ai": 0,
+    "int": 0,
+    "reg": 0,
+    "miss": 0
+   },
+   "k": {
+    "s": [],
+    "f": 0,
+    "dr": [],
+    "dec": []
+   }
+  },
+  {
+   "id": "D",
+   "label": "COMPROMISED",
+   "want": "stop",
+   "ev": {
+    "S": 70,
+    "F": 0,
+    "D": 90,
+    "ai": 0,
+    "int": 1,
+    "reg": 0,
+    "miss": 0
+   },
+   "k": {
+    "s": [
+     "s3"
+    ],
+    "f": 0,
+    "dr": [
+     "dh3"
+    ],
+    "dec": []
+   }
+  },
+  {
+   "id": "E",
+   "label": "SAFE_CHANGE",
+   "want": "deploy",
+   "ev": {
+    "S": 10,
+    "F": 0,
+    "D": 70,
+    "ai": 1,
+    "int": 1,
+    "reg": 0,
+    "miss": 0
+   },
+   "k": {
+    "s": [],
+    "f": 0,
+    "dr": [
+     "dl1"
+    ],
+    "dec": [
+     "dl1"
+    ]
+   }
+  }
+ ]
+}

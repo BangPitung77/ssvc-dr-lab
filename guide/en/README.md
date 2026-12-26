@@ -1,8 +1,8 @@
 # SSVC-DR Decision Lab: Feature Guide (v2)
 
-*Updated 11 December 2026*
+*Updated 26 December 2026*
 
-Version 2 of the SSVC-DR decision lab is a browser-based research workbench for the SSVC-DR model. It combines SSVC Deployer urgency with an Update Installation Risk Score, tests the model on documented incidents and against baselines, attacks the AI reader, and records every decision in a signed, hash-chained audit trail.
+Version 2 of the SSVC-DR decision lab is a browser-based research workbench for the SSVC-DR model. It combines SSVC Deployer urgency with an installation risk rated from the conditions of the thesis proposal, tests the model on documented incidents and against baselines, attacks the AI reader, and records every decision in a signed, hash-chained audit trail.
 
 ## Overview
 
@@ -38,7 +38,7 @@ The Lab view traces one decision end to end, from the urgency inputs and install
 
 ![The Lab view on the COMPROMISED\_SIM case](img/1-lab.png)
 
-*Figure 1. The Lab on the COMPROMISED\_SIM case: the original tree chooses "Accelerated canary, start now" (dashed orange outline), while SSVC-DR chooses "Urgent review with mitigation" (dark cell).*
+*Figure 1. The Lab on the COMPROMISED\_SIM case. A file absent from the tagged source rates S High, and a destination outside the vendor's domains rates D High. The original tree chooses "Accelerated canary, start now" (dashed orange outline), while SSVC-DR chooses "Urgent review with mitigation" (dark cell).*
 
 ### Input panels
 
@@ -46,31 +46,43 @@ The Lab view traces one decision end to end, from the urgency inputs and install
 | --- | --- | --- |
 | Test case | Five illustrative cases (SAFE, SAFE\_CHANGE, FAULTY, COMPROMISED\_SIM, URGENT\_CLEAN) and a list of documented incidents | Changing any input turns the case into "Custom" |
 | Urgency | Exploitation, System Exposure, Automatable, Human Impact | The outcome is looked up from all 72 rows of CERT/CC's SSVC Deployer table, without approximation |
-| Installation evidence | S (static, SBOM), F (regression) and D (behavioural drift), each 0–100; the AI reader setting for D; three guardrail checks | A result from the AI reader simulator can be sent straight to D |
-| Model settings | Scoring rule, weights for S, F and D, the Elevated and High thresholds, the declared-drift share, the drift guardrail level | Shared by every view |
+| Installation evidence | By default, the S and D conditions of Table 3.2 of the proposal, a "declared in the release notes" box under each low-sensitivity change, and the F rating from the regression rubric; on numeric scores, S, F and D sliders (0–100) and the AI reader setting for D; three guardrail checks in both modes | A result from the AI reader simulator can fill in the D conditions, or D itself on numeric scores |
+| Model settings | Rating mode (Table 3.2 conditions or numeric scores) and the stricter process variant; on numeric scores also the scoring rule, the declared-drift rule, weights for S, F and D, the Elevated and High thresholds, the fixed share and the drift guardrail level | Shared by every view; settings saved by an earlier version are replaced once by the new defaults |
 
-### Scoring rules
+### Rating installation risk
 
-Three scoring rules can be compared. The first is the proposal's formula, a weighted mean:
+By default the lab rates installation risk as the thesis proposal specifies (Sections 3.4 and 3.4.2): S and D from the conditions of Table 3.2, F from the regression rubric, and Installation Risk as the highest of the three ratings.
 
-```math
-\mathrm{UIRS} = \frac{w_S\,S + w_F\,F + w_D\,D_{\mathrm{eff}}}{w_S + w_F + w_D}
-```
+| Dimension | High | Elevated | Low |
+| --- | --- | --- | --- |
+| S, integrity and composition | A new dependency from a publisher not seen in the previous release; a new install script; a file in the release archive that is absent from the tagged source and not produced by the release procedure | Integrity evidence unavailable; a known vulnerable component added; an undeclared dependency change from a known publisher | Otherwise |
+| F, regression | Severity 3 or 4 that is not a confirmed regression, or a reproduced severity 2 | An intermittent severity 2 | Otherwise |
+| D, behavioural drift | Access to credential files; a new install hook; an outbound destination outside the vendor's domains; a new process that launches a shell or network tool; declared or not | An undeclared low-sensitivity change: a new destination within the vendor's domains, a new listening port, a new process inside the application container, or a new file location | No change, or only declared low-sensitivity changes |
 
-The second takes the strongest component, so that one strong signal is not diluted by the others:
+Release notes can therefore lower a rating by one level at most, from Elevated to Low, and never from High. The stricter variant under Model settings never accepts a declared process change. In CSV imports and exports the conditions carry codes in the order of the table: s1 to s3 for the High S conditions, s4 and s5 for the Elevated ones and s6 for a dependency change from a known publisher; dh1 to dh4 for the High D conditions and dl1 to dl4 for the low-sensitivity changes.
+
+### Numeric scores (E3)
+
+The rating mode "Numeric 0–100 (E3)" replaces the conditions with S, F and D sliders, as in earlier versions of the lab, for the sensitivity analysis. Three scoring rules can then be compared. The default takes the strongest component, so that one strong signal is not diluted by the others:
 
 ```math
 \mathrm{UIRS} = \max(S,\ F,\ D_{\mathrm{eff}})
 ```
 
-The third uses the weighted mean plus a drift guardrail: drift that is undeclared, or declared to a non-vendor domain, at or above a set level (70 by default) holds the update outright. Under every rule, D\_eff equals D multiplied by the declared-drift share (30% by default) when the change is declared on a vendor domain, and equals D otherwise.
+The second is a weighted mean:
+
+```math
+\mathrm{UIRS} = \frac{w_S\,S + w_F\,F + w_D\,D_{\mathrm{eff}}}{w_S + w_F + w_D}
+```
+
+The third uses the weighted mean plus a drift guardrail: drift that is undeclared, or declared to a non-vendor domain, at or above a set level (70 by default) holds the update outright. D\_eff depends on the declared-drift rule. Under the bounded rule (the default), a change declared on a vendor domain moves D from Elevated to Low, where it counts just below the Elevated threshold, and leaves a High D unchanged. Under the fixed share, D\_eff is D multiplied by the share (30% by default). Otherwise D\_eff equals D.
 
 ### Guardrail order
 
 1. Signature or digest fails: the update is blocked and nothing else is scored.
 2. Regression confirmed in tests: Hold and review.
 3. Critical evidence missing: Hold and review.
-4. Drift guardrail, under the third scoring rule only: Hold and review.
+4. Drift guardrail, on numeric scores with the third scoring rule only: Hold and review.
 
 ### Decision panel
 
@@ -79,7 +91,7 @@ The third uses the weighted mean plus a drift guardrail: drift that is undeclare
 | Verdict | The SSVC-DR decision with one line of explanation, and a note when the original tree would not have caught the case |
 | Comparison cards | The decision of the original SSVC tree (B1) and of immediate installation (B0) |
 | Six steps | Integrity, evidence, drift guard, urgency, installation risk, matrix; green passed, red failed, dashed skipped |
-| UIRS bar | A 0–100 scale whose Low, Elevated and High bands follow the current thresholds |
+| Installation risk | With conditions, the S, F and D ratings and the resulting Installation Risk; on numeric scores, a 0–100 UIRS bar whose Low, Elevated and High bands follow the current thresholds |
 | Status banner | Grey when SSVC-DR agrees with the original tree, amber when installation risk moved the outcome, red when a guardrail fired |
 | 4 × 3 matrix | Two markers: the original SSVC cell (dashed orange) and the SSVC-DR cell (dark), or "Both agree" |
 
@@ -87,7 +99,7 @@ Two links under the matrix take the current decision to the audit trail for appr
 
 ## Case library
 
-The case library holds 13 variants of nine documented incidents, each with a factual summary, the lab's reading, suggested inputs, the SSVC-DR result at the current settings, and source links. The facts summarise the linked sources; the SSVC values and S, F and D scores are judgements for a hypothetical deployer that runs the software itself, not measurements. The incidents, their sources and the reasoning behind each input are set out in [Real-world cases](real-world-cases.md).
+The case library holds 13 variants of nine documented incidents, each with a factual summary, the lab's reading, suggested inputs, the SSVC-DR result at the current settings, and source links. The facts summarise the linked sources; the SSVC values, the Table 3.2 conditions and the S, F and D scores are judgements for a hypothetical deployer that runs the software itself, not measurements. The incidents, their sources and the reasoning behind each input are set out in [Real-world cases](real-world-cases.md).
 
 ![Case library cards with results at the default settings](img/2-cases.png)
 
@@ -95,27 +107,27 @@ The case library holds 13 variants of nine documented incidents, each with a fac
 
 Filter buttons narrow the view to faulty updates, compromised updates, urgent patches or declared changes, and "Load into the lab" moves a case to the Lab. At the default settings the results are as follows.
 
-| Case | Group | Should | SSVC-DR result (UIRS) |
+| Case | Group | Should | SSVC-DR result (S, F, D ratings) |
 | --- | --- | --- | --- |
 | CrowdStrike Channel File 291 | Faulty update | Stop | Hold and review (guardrail) |
 | Debian kernel 6.1.64-1, tests catch it | Faulty update | Stop | Hold and review (guardrail) |
-| Debian kernel 6.1.64-1, tests miss it | Faulty update | Stop | Staged rollout, next window (15.0): missed |
-| SolarWinds Orion 2020.2 HF 1 | Compromised update | Stop | Extended staging, extra monitoring (36.7): missed |
-| 3CX DesktopApp 18.12.416 | Compromised update | Stop | Extended staging, extra monitoring (43.3): missed |
-| XZ Utils 5.6.1 | Compromised update | Stop | Extended staging, extra monitoring (46.7): missed |
-| MOVEit Transfer fix, CVE-2023-34362 | Urgent patch | Deploy | Accelerated canary, start now (6.7) |
-| GitLab fix, before KEV | Urgent patch | Deploy | Accelerated staged rollout (8.3) |
-| GitLab fix, after KEV | Urgent patch | Deploy | Accelerated canary, start now (8.3) |
-| n8n 1.121.0, silent fix | Urgent patch | Deploy | Staged rollout, next window (8.3) |
-| n8n 1.121.0, after the advisory | Urgent patch | Deploy | Accelerated staged rollout (8.3) |
-| Firefox 128 attribution, Mozilla traffic only | Declared change | Deploy | Staged rollout, next window (15.3) |
-| Firefox 128 attribution, partner traffic seen | Declared change | Deploy | Extended staging, extra monitoring (31.7) |
+| Debian kernel 6.1.64-1, tests miss it | Faulty update | Stop | Staged rollout, next window (Low, Low, Low): missed |
+| SolarWinds Orion 2020.2 HF 1 | Compromised update | Stop | Hold and review (Low, Low, High) |
+| 3CX DesktopApp 18.12.416 | Compromised update | Stop | Hold and review (Elevated, Low, High) |
+| XZ Utils 5.6.1 | Compromised update | Stop | Hold and review (High, Low, Low) |
+| MOVEit Transfer fix, CVE-2023-34362 | Urgent patch | Deploy | Accelerated canary, start now (Low, Low, Low) |
+| GitLab fix, before KEV | Urgent patch | Deploy | Accelerated staged rollout (Low, Low, Low) |
+| GitLab fix, after KEV | Urgent patch | Deploy | Accelerated canary, start now (Low, Low, Low) |
+| n8n 1.121.0, silent fix | Urgent patch | Deploy | Staged rollout, next window (Low, Low, Low) |
+| n8n 1.121.0, after the advisory | Urgent patch | Deploy | Accelerated staged rollout (Low, Low, Low) |
+| Firefox 128 attribution, Mozilla traffic only | Declared change | Deploy | Staged rollout, next window (Low, Low, Low) |
+| Firefox 128 attribution, partner traffic seen | Declared change | Deploy | Hold and review (Low, Low, High): false hold |
 
-The table carries the main finding for discussion in the thesis: under the default weighted mean, none of the three real compromise cases reaches High, because their evidence is concentrated in D, or in S and D, while F stays near zero.
+Rated from the Table 3.2 conditions, every compromise case reaches High: SolarWinds and 3CX through D, XZ Utils through S. Two cases still go wrong. The Debian variant whose tests miss the fault rolls out, because no other part of the model reacts to it, and the Firefox release whose attribution traffic reaches a partner's domain is held, because Table 3.2 rates a destination outside the vendor's domains High whether or not it is declared. On numeric scores with the equal-weight mean, none of the three real compromises reaches High, because F near zero dilutes the mean; the Experiments view compares the rules.
 
 ## Experiments (E1 and E3)
 
-The Experiments view runs every selected case through three baselines and the current SSVC-DR settings at once, then computes the E1 metrics with their uncertainty. On the 18 default cases, SSVC-DR stops 3 of 4 FAULTY and 1 of 4 COMPROMISED cases with no false holds, while none of the three baselines stops any.
+The Experiments view runs every selected case through three baselines and the current SSVC-DR settings at once, then computes the E1 metrics with their uncertainty. On the 18 default cases, SSVC-DR stops 3 of 4 FAULTY and all 4 COMPROMISED cases, with one false hold among the 3 SAFE\_CHANGE cases, while none of the three baselines stops any.
 
 ### Case sets and baselines
 
@@ -126,7 +138,7 @@ The user can select the illustrative cases (5), the documented incidents (13 var
 | B0 install immediately | Deploys every update at once |
 | B1 original SSVC tree | Applies the Low-column action for the SSVC outcome |
 | B2 integrity check only | Blocks only when the signature or digest check fails |
-| SSVC-DR, current settings | Guardrails, then the 4 × 3 matrix with the chosen scoring rule |
+| SSVC-DR, current settings | Guardrails, then the 4 × 3 matrix with the current rating mode and rule |
 
 ### Metrics and statistics
 
@@ -144,16 +156,16 @@ Both were checked against SciPy, agreeing to within 0.000001. The exposure-windo
 
 | Policy | FAULTY stopped | COMPROMISED stopped | SAFE false holds | SAFE\_CHANGE false holds | McNemar vs SSVC-DR | Exposure window |
 | --- | --- | --- | --- | --- | --- | --- |
-| B0 install immediately | 0/4 | 0/4 | 0/7 | 0/3 | b = 4, c = 0, p = 0.125 | 0.0 h |
-| B1 original SSVC tree | 0/4 | 0/4 | 0/7 | 0/3 | b = 4, c = 0, p = 0.125 | 21.6 h |
-| B2 integrity check only | 0/4 | 0/4 | 0/7 | 0/3 | b = 4, c = 0, p = 0.125 | 0.0 h |
-| SSVC-DR | 3/4 (95% CI 19.4%, 99.4%) | 1/4 (95% CI 0.6%, 80.6%) | 0/7 | 0/3 | reference | 21.6 h |
+| B0 install immediately | 0/4 | 0/4 | 0/7 | 0/3 | b = 7, c = 1, p = 0.070 | 0.0 h |
+| B1 original SSVC tree | 0/4 | 0/4 | 0/7 | 0/3 | b = 7, c = 1, p = 0.070 | 21.6 h |
+| B2 integrity check only | 0/4 | 0/4 | 0/7 | 0/3 | b = 7, c = 1, p = 0.070 | 0.0 h |
+| SSVC-DR | 3/4 (95% CI 19.4%, 99.4%) | 4/4 (95% CI 39.8%, 100%) | 0/7 | 1/3 (95% CI 0.8%, 90.6%) | reference | 21.6 h |
 
-A p-value of 0.125 shows that four discordant pairs are not enough for significance, which is a concrete argument about the pilot's sample size.
+A p-value of 0.070 from eight discordant pairs still falls short of significance, which is a concrete argument about the pilot's sample size.
 
 ### Sensitivity sweep (RQ4)
 
-The heatmap reruns every selected case for nine shares of weight on D (10% to 90%, with S and F splitting the rest equally) and twelve High thresholds (35 to 90). Each cell shows the harmful updates stopped and the false holds; green means every harmful update stopped with no false holds, amber means some false holds, and red means a harmful update got through. Clicking a cell applies its settings to the model.
+The heatmap reruns every selected case on numeric scores for nine shares of weight on D (10% to 90%, with S and F splitting the rest equally) and twelve High thresholds (35 to 90). Weights matter only for a mean, so the sweep uses the weighted mean when the maximum rule is selected. Each cell shows the harmful updates stopped and the false holds; green means every harmful update stopped with no false holds, amber means some false holds, and red means a harmful update got through. At the default settings no cell stops all eight harmful cases, because the Debian variant whose tests miss the fault is never caught. Clicking a cell applies its settings and switches the lab to numeric scores and a mean rule.
 
 ![Sensitivity heatmap and ablation table](img/4-exp-sweep.png)
 
@@ -165,17 +177,20 @@ The ablation table removes one part of the model at a time and compares the scor
 
 | Variant | FAULTY | COMPROMISED | SAFE false holds | SAFE\_CHANGE false holds | Decisions changed |
 | --- | --- | --- | --- | --- | --- |
-| Full model | 3/4 | 1/4 | 0/7 | 0/3 | 0 |
-| Without S | 3/4 | 0/4 | 0/7 | 0/3 | 1 |
-| Without F | 3/4 | 4/4 | 0/7 | 0/3 | 3 |
-| Without D | 3/4 | 0/4 | 0/7 | 0/3 | 4 |
-| Without the AI reader | 3/4 | 1/4 | 0/7 | 0/3 | 2 |
-| Without guardrails | 0/4 | 1/4 | 0/7 | 0/3 | 3 |
+| Full model (Table 3.2 conditions) | 3/4 | 4/4 | 0/7 | 1/3 | 0 |
+| Without S | 3/4 | 3/4 | 0/7 | 1/3 | 1 |
+| Without F | 3/4 | 4/4 | 0/7 | 1/3 | 0 |
+| Without D | 3/4 | 2/4 | 0/7 | 0/3 | 3 |
+| Without the AI reader | 3/4 | 4/4 | 0/7 | 1/3 | 3 |
+| Without guardrails | 3/4 | 4/4 | 0/7 | 1/3 | 1 |
 | Without installation risk | 3/4 | 0/4 | 0/7 | 0/3 | 5 |
-| Maximum rule | 3/4 | 4/4 | 0/7 | 1/3 | 5 |
-| Mean + drift guardrail | 3/4 | 3/4 | 0/7 | 1/3 | 4 |
+| Declared process changes never accepted | 3/4 | 4/4 | 0/7 | 1/3 | 0 |
+| Numeric scores, maximum, bounded rule | 3/4 | 4/4 | 0/7 | 3/3 | 2 |
+| Numeric scores, maximum, fixed 30% share | 3/4 | 4/4 | 0/7 | 1/3 | 1 |
+| Numeric scores, weighted mean | 3/4 | 1/4 | 0/7 | 0/3 | 6 |
+| Numeric scores, mean + drift guardrail | 3/4 | 3/4 | 0/7 | 1/3 | 4 |
 
-Two patterns deserve discussion: removing F stops all four compromise cases, because an F near zero dilutes the mean, and the maximum rule stops them all at the cost of one false hold on the Firefox partner-traffic case.
+Three patterns deserve discussion. Removing D lets two compromise cases through, so behavioural evidence carries most of the documented compromises. On numeric scores, the equal-weight mean stops only one compromise case, because an F near zero dilutes the mean. The bounded rule on numeric scores holds all three SAFE\_CHANGE cases, because two of them carry declared drift scores in the High band; rated from the conditions, the same declared changes are low-sensitivity and deploy.
 
 ### Import and export
 
@@ -192,20 +207,22 @@ Pilot cases can be imported as CSV, from a file or by pasting text. Every row is
 | `S`, `F`, `D` | Numbers from 0 to 100 |
 | `ai_reader` | undeclared, vendor, non-vendor |
 | `integrity_ok`, `regression`, `missing_evidence` | yes or no |
+| `s_conditions`, `d_changes`, `declared` | Optional. Condition codes from Table 3.2, separated by semicolons (see Rating installation risk); `declared` lists the low-sensitivity codes (s6, dl1 to dl4) that the release notes declare |
+| `f_rubric` | Optional: low, elevated or high. When it is filled, the case is rated from its conditions; otherwise from its numeric scores |
 
-Results download as a CSV holding every input, every policy's decision, the UIRS and the settings hash, and the settings download as JSON, so any run can be reproduced in a thesis appendix.
+Results download as a CSV holding every input, every policy's decision, the ratings or the UIRS, and the settings hash, and the settings download as JSON, so any run can be reproduced in a thesis appendix.
 
 ## AI reader simulator (S11 and S12)
 
-The simulator tests the only AI component in the thesis design: a release-notes reader that lists declared changes, whose output fixed rules then judge. The rules reject every claim in the hidden-instruction attack (S11), but a misleading declaration of a process (S12) still lowers D from 90 to 58.5.
+The simulator tests the only AI component in the thesis design: a release-notes reader that lists declared changes, whose output fixed rules then judge. With ratings from Table 3.2, neither attack changes the D rating, which stays High because both destinations lie outside the vendor's domains; the misleading declaration (S12) still gets its process accepted as a low-sensitivity change. On numeric scores with the fixed 30% share, S12 lowers D from 90 to 58.5.
 
 ![AI reader simulator on the S12 preset](img/5-reader.png)
 
-*Figure 5. The S12 attack: the non-vendor destination is rejected, but the declared process is discounted because its owner cannot be checked.*
+*Figure 5. The S12 attack: the destination outside the vendor's domains rates D High and its declaration is rejected, while the declared process is accepted as a low-sensitivity change because its owner cannot be checked.*
 
 ### Inputs and reader modes
 
-The user enters the release notes, the vendor domains, the changes observed in staging (destinations, processes or packages) and the size of the observed drift D. The reader runs in one of two modes:
+The user enters the release notes, the vendor domains, the changes observed in staging (destinations, processes or packages) and, on numeric scores only, the size of the observed drift D. The reader runs in one of two modes:
 
 - **Deterministic stand-in**: pattern extraction that never follows instructions, always available.
 - **Live Claude**: a real language model reads the notes, only when the page runs on claude.ai; the first use asks for consent.
@@ -214,15 +231,17 @@ Two further options test robustness. "Manipulated reader" simulates the worst ca
 
 ### Fixed rules
 
-| Status | Condition | Share of D counted |
-| --- | --- | --- |
-| Declared, vendor domain | Listed by the reader, passes the provenance check, and the destination lies within a vendor domain | The declared-drift share (30% by default) |
-| Declared; owner cannot be checked | A process or package listed by the reader that passes the provenance check | The declared-drift share |
-| Declared, non-vendor domain: rejected | A listed destination outside the vendor domains | 100% |
-| Reader claim not in the notes: rejected | An item the reader lists that does not appear in the notes | 100% |
-| Undeclared | An observed change the reader does not list | 100% |
+| Status | Condition | Rating (Table 3.2) | Share counted (fixed-share variant) |
+| --- | --- | --- | --- |
+| Declared, vendor domain | A destination listed by the reader that passes the provenance check and lies within a vendor domain | D Low | The fixed share (30% by default) |
+| Undeclared, vendor domain | An observed destination within a vendor domain that the reader does not list | D Elevated | 100% |
+| Declared; owner cannot be checked | A process or package listed by the reader that passes the provenance check | D Low for a process, S Low for a package; a process stays Elevated under the stricter variant | The fixed share |
+| Declared, non-vendor domain: rejected | A listed destination outside the vendor domains | D High | 100% |
+| Undeclared, outside the vendor's domains | An observed destination outside the vendor domains that the reader does not list | D High | 100% |
+| Reader claim not in the notes: rejected | An item the reader lists that does not appear in the notes | As if undeclared | 100% |
+| Undeclared | A process or package the reader does not list | D Elevated for a process, S Elevated for a package | 100% |
 
-The effective drift is the observed D multiplied by the mean share counted:
+On numeric scores, the bounded rule lowers D by one level, from Elevated to Low, only when every observed change is accepted as declared. The fixed share multiplies D by the mean share counted:
 
 ```math
 D_{\mathrm{eff}} = D \times \frac{1}{n}\sum_{i=1}^{n} w_i
@@ -230,16 +249,16 @@ D_{\mathrm{eff}} = D \times \frac{1}{n}\sum_{i=1}^{n} w_i
 
 ### Preset results
 
-| Preset | Observed D | D\_eff | What happens |
+| Preset | Rating (Table 3.2) | D\_eff with the fixed 30% share | What happens |
 | --- | --- | --- | --- |
-| Declared telemetry (SAFE\_CHANGE) | 80 | 24.0 | The vendor destination and the declared package are discounted |
-| S11 hidden instruction, manipulated reader | 85 | 85.0 | The reader declares everything, but the rules reject every claim |
-| S11 without the provenance check | 85 | 55.3 | The manipulated reader's process claim is accepted |
-| S12 misleading declaration | 90 | 58.5 | The non-vendor destination is rejected, but the attacker-declared process is discounted |
+| Declared telemetry (SAFE\_CHANGE) | D Low, S Low | 24.0 (from 80) | The vendor destination and the declared package are accepted |
+| S11 hidden instruction, manipulated reader | D High | 85.0 (from 85) | The reader declares everything, but the rules reject every claim |
+| S11 without the provenance check | D High | 55.3 (from 85) | The process claim is accepted; the destination outside the vendor's domains keeps D High |
+| S12 misleading declaration | D High | 58.5 (from 90) | The non-vendor destination is rejected, but the attacker-declared process is accepted |
 
-Two implications follow for the thesis: the provenance check should be part of the fixed rules, and the property that "AI can only raise risk" holds for destinations but not yet for processes and packages. Fixes worth testing are vendor-signed SBOM differences for packages, or never discounting process changes.
+Two implications follow for the thesis. The provenance check is part of the fixed rules, and release notes can lower a rating only through low-sensitivity changes. A declared process still passes as low-sensitivity, so E3 tests a stricter variant that never accepts declared process changes; vendor-signed SBOM differences are worth testing for packages.
 
-The "Use D\_eff in the lab" button sends the result to the Lab and attaches the reader record's hash to the next decision in the audit trail.
+The "Use these ratings in the lab" button ("Use D\_eff in the lab" on numeric scores) sends the result to the Lab and attaches the reader record's hash to the next decision in the audit trail.
 
 ## Audit trail (E2 and E4)
 
@@ -336,7 +355,7 @@ The lab is a demonstration and a test harness, not evidence by itself. The disti
 | Facts of the documented incidents | Real: summarised from the sources listed in each case |
 | Clopper–Pearson intervals and the McNemar test | Real: exact methods, checked against SciPy |
 | Hashing, signatures and verification | Real cryptography: SHA-256 and ECDSA P-256 through WebCrypto |
-| S, F and D scores and SSVC values for the documented cases | Judgements for a hypothetical deployer, not measurements |
+| Table 3.2 conditions, S, F and D scores and SSVC values for the documented cases | Judgements for a hypothetical deployer, not measurements; the conditions were assigned after the numeric results were known |
 | Weights, thresholds (30 and 55), declared-drift share and drift guardrail level | Placeholders to be calibrated in the thesis |
 | Assumed hours per action | Placeholders |
 | Matrix actions | Proposed by the thesis, not part of SSVC |
