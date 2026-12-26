@@ -28,7 +28,7 @@ Each guide explains every view of the lab, with screenshots of the lab in its ow
 | Lab | One decision: SSVC inputs, S/F/D evidence rated from the Table 3.2 conditions (or numeric scores with three scoring rules), guardrails, the 4×3 matrix | RQ1, RQ2 |
 | Case library | 13 variants of 9 documented incidents (CrowdStrike, Debian, SolarWinds, 3CX, XZ Utils, MOVEit, GitLab, n8n, Firefox) with sources | E1 |
 | Experiments | All cases × baselines B0–B2 and SSVC-DR; Clopper–Pearson 95% intervals; exact McNemar; exposure window; weight × threshold heatmap; ablation; CSV import and export | E1, E3, RQ3, RQ4 |
-| AI reader | Release-notes reader with fixed matching rules, vendor-domain and provenance checks; hidden-instruction and misleading-declaration attacks; optional live Claude reader on claude.ai | S11, S12 |
+| AI reader | Release-notes reader with fixed matching rules, vendor-domain and provenance checks; hidden-instruction and misleading-declaration attacks; optional live Claude reader on claude.ai | N1, N2 |
 | Case files (EN) / Berkas kasus (ID) | One file per real patch decision: intake, SSVC urgency with evidence, staging evidence, recommendation and decision, deployment behind a digest gate, review of postponements, closure; each step signed by its role (Security lead, PIC, Change manager, Risk owner) in the same hash chain; case dossier, case register, ledger export with verification and restore | RQ3, RQ4 |
 | Audit trail | ECDSA P-256 role keys, approve or override with justification, hash chain, simulated transparency-log checkpoints, ten tamper scenarios, verification report, proposed ISO/IEC 27001:2022 evidence mapping | E2, E4 |
 

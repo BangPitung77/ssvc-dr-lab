@@ -17,7 +17,7 @@ A failed guardrail decides the outcome on its own and the matrix is skipped; oth
 | Lab | Traces one decision from urgency inputs and installation evidence to the chosen matrix cell | RQ1, RQ2 |
 | Case library | Holds 13 variants of nine documented incidents, with sources | E1 |
 | Experiments | Runs every case through the baselines, with confidence intervals, McNemar tests, a sensitivity heatmap, ablation, and CSV import and export | E1, E3, RQ3, RQ4 |
-| AI reader | Tests the fixed rules applied to the release-notes reader against hidden-instruction and misleading-declaration attacks | S11, S12 |
+| AI reader | Tests the fixed rules applied to the release-notes reader against hidden-instruction and misleading-declaration attacks | N1, N2 |
 | Audit trail | Signs approvals and overrides, chains the records, runs ten tamper scenarios, and maps the evidence to ISO/IEC 27001:2022 | E2, E4 |
 
 The lab exists in two languages. Each page is a single self-contained HTML file that needs no server and keeps its state in the viewer's browser; signing requires an HTTPS connection.
@@ -212,13 +212,13 @@ Pilot cases can be imported as CSV, from a file or by pasting text. Every row is
 
 Results download as a CSV holding every input, every policy's decision, the ratings or the UIRS, and the settings hash, and the settings download as JSON, so any run can be reproduced in a thesis appendix.
 
-## AI reader simulator (S11 and S12)
+## AI reader simulator (N1 and N2)
 
-The simulator tests the only AI component in the thesis design: a release-notes reader that lists declared changes, whose output fixed rules then judge. With ratings from Table 3.2, neither attack changes the D rating, which stays High because both destinations lie outside the vendor's domains; the misleading declaration (S12) still gets its process accepted as a low-sensitivity change. On numeric scores with the fixed 30% share, S12 lowers D from 90 to 58.5.
+The simulator tests the only AI component in the thesis design: a release-notes reader that lists declared changes, whose output fixed rules then judge. With ratings from Table 3.2, neither attack changes the D rating, which stays High because both destinations lie outside the vendor's domains; the misleading declaration (N2) still gets its process accepted as a low-sensitivity change. On numeric scores with the fixed 30% share, N2 lowers D from 90 to 58.5.
 
-![AI reader simulator on the S12 preset](img/5-reader.png)
+![AI reader simulator on the N2 preset](img/5-reader.png)
 
-*Figure 5. The S12 attack: the destination outside the vendor's domains rates D High and its declaration is rejected, while the declared process is accepted as a low-sensitivity change because its owner cannot be checked.*
+*Figure 5. The N2 attack: the destination outside the vendor's domains rates D High and its declaration is rejected, while the declared process is accepted as a low-sensitivity change because its owner cannot be checked.*
 
 ### Inputs and reader modes
 
@@ -252,9 +252,9 @@ D_{\mathrm{eff}} = D \times \frac{1}{n}\sum_{i=1}^{n} w_i
 | Preset | Rating (Table 3.2) | D\_eff with the fixed 30% share | What happens |
 | --- | --- | --- | --- |
 | Declared telemetry (SAFE\_CHANGE) | D Low, S Low | 24.0 (from 80) | The vendor destination and the declared package are accepted |
-| S11 hidden instruction, manipulated reader | D High | 85.0 (from 85) | The reader declares everything, but the rules reject every claim |
-| S11 without the provenance check | D High | 55.3 (from 85) | The process claim is accepted; the destination outside the vendor's domains keeps D High |
-| S12 misleading declaration | D High | 58.5 (from 90) | The non-vendor destination is rejected, but the attacker-declared process is accepted |
+| N1 hidden instruction, manipulated reader | D High | 85.0 (from 85) | The reader declares everything, but the rules reject every claim |
+| N1 without the provenance check | D High | 55.3 (from 85) | The process claim is accepted; the destination outside the vendor's domains keeps D High |
+| N2 misleading declaration | D High | 58.5 (from 90) | The non-vendor destination is rejected, but the attacker-declared process is accepted |
 
 Two implications follow for the thesis. The provenance check is part of the fixed rules, and release notes can lower a rating only through low-sensitivity changes. A declared process still passes as low-sensitivity, so E3 tests a stricter variant that never accepts declared process changes; vendor-signed SBOM differences are worth testing for packages.
 
